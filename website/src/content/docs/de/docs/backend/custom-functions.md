@@ -1,5 +1,5 @@
 ---
-sourceHash: 818ff6cb062af6ee
+sourceHash: 4d39d684171078d4
 title: Custom Functions
 sidebar_label: Custom Functions
 description: Fügen Sie benutzerdefinierte Hono-API-Endpunkte neben Ihren Corabase-CRUD-Routen hinzu. Automatisch aus einem Verzeichnis erkannt, mit vollem Zugriff auf die Backend-Instanz.
@@ -172,7 +172,7 @@ export default function () {
 }
 ```
 
-`defineFunction` gibt genau die Hono-App zurück, die diese manuell erstellen, sodass die drei Varianten austauschbar sind. Es erspart Ihnen die Deklaration von `Hono<HonoEnv>` und stellt Ihnen das `rebase`-Singleton im Callback bereit.
+<span class="since-badge" data-since="0.42">Seit 0.42</span> `defineFunction` gibt genau die Hono-App zurück, die diese manuell erstellen, sodass die drei Varianten austauschbar sind. Es erspart Ihnen die Deklaration von `Hono<HonoEnv>` und stellt Ihnen das `corabase`-Singleton im Callback bereit.
 
 ---
 
@@ -296,7 +296,7 @@ Wenn eine externe Anfrage den Service-Key über den Authorization-Header (`Autho
 
 ### Interne Selbst-Authentifizierung
 
-Wenn Sie keinen `CORABASE_SERVICE_KEY` konfiguriert haben, generiert Corabase einen zufälligen **internen Schlüssel pro Boot-Vorgang**. Das `rebase`-Singleton verwendet diesen Schlüssel automatisch beim Aufruf der servereigenen Control-Plane-APIs (wie `rebase.auth` oder `rebase.storage`). Das bedeutet, dass Ihre serverseitige Logik auch ohne manuell konfigurierten Service-Key jederzeit administrative Aufgaben ausführen kann.
+<span class="since-badge" data-since="0.42">Seit 0.42</span> Wenn Sie keinen `CORABASE_SERVICE_KEY` konfiguriert haben, generiert Corabase einen zufälligen **internen Schlüssel pro Boot-Vorgang**. Das `corabase`-Singleton verwendet diesen Schlüssel automatisch beim Aufruf der servereigenen Control-Plane-APIs (wie `corabase.auth` oder `corabase.storage`). Das bedeutet, dass Ihre serverseitige Logik auch ohne manuell konfigurierten Service-Key jederzeit administrative Aufgaben ausführen kann.
 
 ## Zugriff auf Datenbank & Services
 
@@ -320,15 +320,15 @@ export default defineFunction((app) => {
 
 `fetchCollection` und `fetchOne` geben dieselben Zeilen zurück, die auch `GET /api/data/<table>` zurückgibt: Datumsangaben als RFC-3339-Strings, ein `belongsTo` als dessen Fremdschlüssel (`authorId`) und eine zugehörige Zeile nur dann, wenn `include` sie benennt – `driver.fetchOne({ path: "articles", id, include: ["author"] })`.
 
-### 2. `rebase.dataAsAdmin` – für vertrauenswürdige Hintergrundarbeiten
+### 2. `corabase.dataAsAdmin` – für vertrauenswürdige Hintergrundarbeiten
 
 ```typescript
 import { defineFunction, requireAuth, requireAdmin } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/:id/approve", requireAuth, requireAdmin, async (c) => {
         const id = c.req.param("id");
-        await rebase.dataAsAdmin.table<Record<string, unknown>>("jobs").update(id, {
+        await corabase.dataAsAdmin.table<Record<string, unknown>>("jobs").update(id, {
             status: "published",
             approved_at: new Date().toISOString(),
         });
@@ -337,20 +337,20 @@ export default defineFunction((app, { rebase }) => {
 });
 ```
 
-`rebase.dataAsAdmin` ist nicht typisiert, bis Sie Ihre [generierte `Database` registrieren](/docs/backend/typed-server-data).
+`corabase.dataAsAdmin` ist nicht typisiert, bis Sie Ihre [generierte `Database` registrieren](/docs/backend/typed-server-data).
 
 ### RLS-beschränkter Driver vs. Corabase-Singleton
 
-|                     | `getDriver(c)` (anfragebezogen)                | `rebase.dataAsAdmin` (Service-Identität)                         |
+|                     | `getDriver(c)` (anfragebezogen)                | `corabase.dataAsAdmin` (Service-Identität)                         |
 | ------------------- | ---------------------------------------------- | ---------------------------------------------------------------- |
 | **Wird ausgeführt als** | Aufrufer (`uid`, dessen Rollen)            | `{ uid: "service", roles: ["admin"] }`                            |
 | **RLS-Durchsetzung** | ✅ Ja (wird gegen den Aufrufer ausgewertet)      | ✅ Ja (wird gegen die Service-Identität ausgewertet)              |
 | **Ideal für...**    | Allgemeine Benutzer-CRUD-Operationen, Suche und Abfragen | Hintergrundjobs, System-Trigger, Webhooks                        |
-| **API-Stil**       | Methoden auf Driver-Ebene (`fetchCollection`, `save`) | Fluent Table Accessors (`rebase.dataAsAdmin.jobs.find`)          |
+| **API-Stil**       | Methoden auf Driver-Ebene (`fetchCollection`, `save`) | Fluent Table Accessors (`corabase.dataAsAdmin.jobs.find`)          |
 
 #### Was `dataAsAdmin` genau ist
 
-`rebase.dataAsAdmin` ist **auf Admin-Ebene beschränkt, umgeht jedoch nicht RLS**. Der Driver wird einmalig beim Booten mit `withAuth({ uid: "service", roles: ["admin"] })` konfiguriert, sodass jeder Lese- und Schreibvorgang innerhalb einer Transaktion ausgeführt wird, die zur eingeschränkten Rolle `cora_user` mit `app.uid = 'service'` gewechselt hat. Ihre Richtlinien werden ausgewertet – und zwar gegen diese Identität.
+`corabase.dataAsAdmin` ist **auf Admin-Ebene beschränkt, umgeht jedoch nicht RLS**. Der Driver wird einmalig beim Booten mit `withAuth({ uid: "service", roles: ["admin"] })` konfiguriert, sodass jeder Lese- und Schreibvorgang innerhalb einer Transaktion ausgeführt wird, die zur eingeschränkten Rolle `cora_user` mit `app.uid = 'service'` gewechselt hat. Ihre Richtlinien werden ausgewertet – und zwar gegen diese Identität.
 
 Bei den meisten Projekten fällt dieser Unterschied nie auf, da die Standardrichtlinien, die Corabase in jede Tabelle einfügt, `serverContext() OR rolesOverlap(['admin'])` zulassen und die Service-Identität den zweiten Zweig erfüllt. Er wird jedoch in dem Moment relevant, in dem Sie eigene Richtlinien schreiben:
 
@@ -384,19 +384,19 @@ Die Anweisung wird in der eigenen Transaktion des Aufrufers als eingeschränkte 
 - **Was es mit dem SDK teilt.** Die Richtlinien sowie drei Regeln, die Postgres für beide anwendet: Eine [Materialized View](/docs/collections/views/#materialized-views) liefert ihre Zeilen nur an ihre berechtigten `roles` aus; eine Zeile einer Tabelle, die `tenant` deklariert, kann nicht zu einem anderen Mandanten verschoben werden, außer durch einen Aufrufer mit `bypassRoles` (`TENANT_IMMUTABLE`); und servereigene Funktionen (`cora.record_history`, `cora.enqueue_job`) werden verweigert. Eine Spalte, die der Aufrufer nicht lesen darf – `.private()` oder ein `.access({ read })`, das ihm fehlt –, wird aus den Zeilen entfernt, so wie die API sie entfernt, sofern es sich um eine direkte Referenz auf die Spalte handelt (`SELECT *`, `password_hash AS h`); ein daraus *berechneter* Wert (`md5(password_hash)`) wird nicht erkannt, berechnen Sie also nichts daraus.
 - **Was es nicht teilt.** `beforeQuery` und `afterRead`, Validierung, Save-Hooks und Historie befinden sich in Node und werden nicht ausgeführt.
 
-Aus einem Skript heraus bietet [`openCorabase`](/docs/backend/embedding-postgres-driver/) dasselbe: `(await rebase.withAuth(user)).sql(…)`.
+Aus einem Skript heraus bietet [`openCorabase`](/docs/backend/embedding-postgres-driver/) dasselbe: `(await corabase.withAuth(user)).sql(…)`.
 
-#### `rebase.sqlAsAdmin()` – SQL als Service-Identität
+#### `corabase.sqlAsAdmin()` – SQL als Service-Identität
 
-Eine Funktion, die eigene Regeln (ein Ticket pro Tag, eine Zeitprüfung) über Tabellen erzwingt, die nur Admins lesen dürfen, kann `getSql(c)` nicht nutzen: Der Aufrufer bräuchte Richtlinien, die ihn zulassen, und dieselben Richtlinien würden die Tabellen auch in der öffentlichen Daten-API öffnen. `rebase.sqlAsAdmin` führt das Statement als `{ uid: "service", roles: ["admin"] }` aus – die Identität, die auch `rebase.dataAsAdmin` nutzt –, unter derselben Row-Level Security:
+<span class="since-badge" data-since="0.42">Seit 0.42</span> Eine Funktion, die eigene Regeln (ein Ticket pro Tag, eine Zeitprüfung) über Tabellen erzwingt, die nur Admins lesen dürfen, kann `getSql(c)` nicht nutzen: Der Aufrufer bräuchte Richtlinien, die ihn zulassen, und dieselben Richtlinien würden die Tabellen auch in der öffentlichen Daten-API öffnen. `corabase.sqlAsAdmin` führt das Statement als `{ uid: "service", roles: ["admin"] }` aus – die Identität, die auch `corabase.dataAsAdmin` nutzt –, unter derselben Row-Level Security:
 
 ```typescript
-import { defineFunction, rebase } from "@corabase/server/functions";
+import { defineFunction, corabase } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.post("/claim", async (c) => {
         const { device } = await c.req.json();
-        const rows = await rebase.sqlAsAdmin(
+        const rows = await corabase.sqlAsAdmin(
             "INSERT INTO tickets (device, day) VALUES ($1, current_date) ON CONFLICT DO NOTHING RETURNING id",
             { params: [device], write: true }
         );
@@ -405,20 +405,20 @@ export default defineFunction((app) => {
 });
 ```
 
-Es handelt sich um `getSql(c)` mit einer anderen Identität: die eingeschränkte Request-Rolle, der Admin-Zweig Ihrer Richtlinien, schreibgeschützt, sofern nicht `{ write: true }` übergeben wird, und derselbe `SQL_NOT_ALLOWED`-Schutz. Im Gegensatz zum Owner-basierten `rebase.sql()` kann es kein DDL ausführen, und vom Auth-Speicher erreicht es nur das, was ein Admin über die Users-Collection erreicht: Sessions, Keys und MFA-Geheimnisse werden der Request-Rolle vorenthalten, und ein Passwort-Hash wird aus den Zeilen entfernt. Ein einzelnes Statement kostet einen Roundtrip, genau wie `rebase.sql()`. Über ein Skript verfügt auch `openCorabase()` darüber.
+Es handelt sich um `getSql(c)` mit einer anderen Identität: die eingeschränkte Request-Rolle, der Admin-Zweig Ihrer Richtlinien, schreibgeschützt, sofern nicht `{ write: true }` übergeben wird, und derselbe `SQL_NOT_ALLOWED`-Schutz. Im Gegensatz zum Owner-basierten `corabase.sql()` kann es kein DDL ausführen, und vom Auth-Speicher erreicht es nur das, was ein Admin über die Users-Collection erreicht: Sessions, Keys und MFA-Geheimnisse werden der Request-Rolle vorenthalten, und ein Passwort-Hash wird aus den Zeilen entfernt. Ein einzelnes Statement kostet einen Roundtrip, genau wie `corabase.sql()`. Über ein Skript verfügt auch `openCorabase()` darüber.
 
-### 4. `rebase.sql()` – Owner-SQL und der einzige reine Node-Accessor
+### 4. `corabase.sql()` – Owner-SQL und der einzige reine Node-Accessor
 
-Wenn Sie wirklich einen bedingungslosen Bypass benötigen, ist `rebase.sql()` genau dafür da: Raw SQL über die Owner-Verbindung, keine Richtlinien, alle Zeilen. Es ist das privilegierteste Element im Kontext einer Funktion – noch privilegierter als der Accessor mit „admin“ im Namen.
+Wenn Sie wirklich einen bedingungslosen Bypass benötigen, ist `corabase.sql()` genau dafür da: Raw SQL über die Owner-Verbindung, keine Richtlinien, alle Zeilen. Es ist das privilegierteste Element im Kontext einer Funktion – noch privilegierter als der Accessor mit „admin“ im Namen.
 
-Es ist nicht zum Erstellen von Tabellen gedacht. Eine Tabelle wird mit `defineTable` in `backend/schema/` [deklariert](/docs/schema/) und beim Booten erstellt; eine Tabelle, die mit `CREATE TABLE` in einer Funktion angelegt wird, verfügt über keinerlei Validierung, Hooks, Row-Level-Security-Konfiguration, Admin-Ansicht oder SDK-Typisierung. `rebase.sql()` führt eine solche Anweisung zwar aus, protokolliert jedoch eine Warnung mit dem Hinweis, welche Tabelle stattdessen deklariert werden sollte.
+Es ist nicht zum Erstellen von Tabellen gedacht. Eine Tabelle wird mit `defineTable` in `backend/schema/` [deklariert](/docs/schema/) und beim Booten erstellt; eine Tabelle, die mit `CREATE TABLE` in einer Funktion angelegt wird, verfügt über keinerlei Validierung, Hooks, Row-Level-Security-Konfiguration, Admin-Ansicht oder SDK-Typisierung. `corabase.sql()` führt eine solche Anweisung zwar aus, protokolliert jedoch eine Warnung mit dem Hinweis, welche Tabelle stattdessen deklariert werden sollte.
 
 ```typescript
 import { defineFunction, requireAuth, requireAdmin } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.get("/stats", requireAuth, requireAdmin, async (c) => {
-        const rows = await rebase.sql(
+        const rows = await corabase.sql(
             "SELECT count(*) AS total FROM jobs WHERE status = $1",
             { params: ["published"] }
         );
@@ -432,7 +432,7 @@ Es läuft über eine TCP-Verbindung zu Ihrer Datenbank, was es zum einzigen Acce
 :::caution[Direkter Drizzle-Zugriff ist nur unter Node möglich]
 Sie können auch Ihre eigene Drizzle-Instanz importieren und direkt abfragen (`db.execute(sql\`…\`)`). Das funktioniert und ist bei einem selbst gehosteten oder verwalteten Node-Deployment völlig in Ordnung.
 
-Es lohnt sich jedoch zu wissen, was dies mit sich bringt: Eine Funktion, die `drizzle-orm` und einen `pg`-Pool importiert, ist dauerhaft eine reine Node-Funktion; sie umgeht Ihre Tabellen-Hooks, die von `rebase.data` ausgeführt werden (keines von beiden prüft `.validate()`, was für [API-Anfragen](/docs/collections/validation-and-conditions/#where-validation-runs) gilt), und sie bezieht ihre Verbindung von außerhalb der Anfrage. `rebase.sql()` bietet Ihnen dasselbe Raw SQL über die frameworkeigene Verbindung, und `getSql(c)` stellt es Ihnen unter den Richtlinien des Aufrufers bereit. Bevorzugen Sie diese Varianten.
+Es lohnt sich jedoch zu wissen, was dies mit sich bringt: Eine Funktion, die `drizzle-orm` und einen `pg`-Pool importiert, ist dauerhaft eine reine Node-Funktion; sie umgeht Ihre Tabellen-Hooks, die von `corabase.data` ausgeführt werden (keines von beiden prüft `.validate()`, was für [API-Anfragen](/docs/collections/validation-and-conditions/#where-validation-runs) gilt), und sie bezieht ihre Verbindung von außerhalb der Anfrage. `corabase.sql()` bietet Ihnen dasselbe Raw SQL über die frameworkeigene Verbindung, und `getSql(c)` stellt es Ihnen unter den Richtlinien des Aufrufers bereit. Bevorzugen Sie diese Varianten.
 :::
 
 ## Konfiguration und Secrets
@@ -480,7 +480,7 @@ Auf eine eigene Seite verschoben: [Hintergrundaufgaben](/docs/backend/background
 
 ## Laufzeit-Portabilität
 
-Eine Custom Function ist eine Hono-App. Ob sie außerhalb eines Node-Prozesses ausgeführt werden kann, hängt also davon ab, was ihre eigene Datei importiert. `rebase.sql()`, ein direkt importierter Datenbank-Client und Node-Built-ins binden sie an Node; der Rest von `rebase` und der Web-Plattform tun dies nicht, und keines von beiden führt heute zu Fehlern. Unter [Laufzeit-Portabilität](/docs/backend/runtime-portability/) ist aufgelistet, was portabel ist, wie `cora build` und `cora doctor` dies melden und wie Sie nach Laufzeitumgebung verzweigen.
+<span class="since-badge" data-since="0.42">Seit 0.42</span> Eine Custom Function ist eine Hono-App. Ob sie außerhalb eines Node-Prozesses ausgeführt werden kann, hängt also davon ab, was ihre eigene Datei importiert. `corabase.sql()`, ein direkt importierter Datenbank-Client und Node-Built-ins binden sie an Node; der Rest von `corabase` und der Web-Plattform tun dies nicht, und keines von beiden führt heute zu Fehlern. Unter [Laufzeit-Portabilität](/docs/backend/runtime-portability/) ist aufgelistet, was portabel ist, wie `cora build` und `cora doctor` dies melden und wie Sie nach Laufzeitumgebung verzweigen.
 
 ## Reihenfolge der Routen-Registrierung
 
@@ -518,7 +518,7 @@ import { defineFunction, requireEnv, waitUntil, lazyResource } from "@corabase/s
 /** Constructed on the first request, from that request's configuration. */
 const secret = lazyResource((env) => env.STRIPE_WEBHOOK_SECRET ?? "");
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     // Deliberately public: Stripe has no token to send. The signature is the
     // authentication, so verify it before doing anything else.
     app.post("/", async (c) => {
@@ -533,7 +533,7 @@ export default defineFunction((app, { rebase }) => {
 
         if (event.type === "checkout.session.completed") {
             const session = event.data.object;
-            await rebase.dataAsAdmin.table("subscriptions").create({
+            await corabase.dataAsAdmin.table("subscriptions").create({
                 user_id: session.client_reference_id,
                 stripe_id: session.subscription,
                 status: "active",

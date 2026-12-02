@@ -28,7 +28,7 @@ a geopoint as `{ latitude, longitude }`, a `bytea` as a
 `data:application/octet-stream;base64,` URL. A to-one relation written as an
 object (`{ "author": { "id": 5 } }`) is a `400 VALIDATION_INVALID_VALUE`
 ("'posts.author' links one 'authors' row: write that row's key …"), and so is a
-vector written as `{ "value": [...] }`. In process, `rebase.data` also takes a
+vector written as `{ "value": [...] }`. In process, `corabase.data` also takes a
 `Date` and a `Buffer` / `Uint8Array`.
 
 Writing a `hasMany` or `hasOne` relation from the parent (`{ "replies": [1, 2] }`
@@ -41,7 +41,7 @@ rows of 'replies'"), as a write of the key on the child does.
 An update cannot change a row's key. A body that names the key with another
 value is a `400 KEY_IMMUTABLE`, before any hook runs and with nothing written,
 whichever way the update arrives: REST, the realtime socket, MCP or the
-in-process `rebase.data`. The key the row already has is accepted, as a form
+in-process `corabase.data`. The key the row already has is accepted, as a form
 that sends the whole row back sends it. To move a row to a new key, create it
 there and delete the old one.
 
@@ -181,7 +181,7 @@ bound. Two concurrent decrements of a stock of 1 cannot both succeed, because
 the second is judged against the row the first committed. An unset number counts
 as `0` and an unset array as empty. A refused operation writes nothing, not even
 the plain values beside it in the body. Because the check is part of the
-statement, it also holds for in-process writes through `rebase.data`, which skip
+statement, it also holds for in-process writes through `corabase.data`, which skip
 the request-level validation.
 
 ### Upsert on a natural key

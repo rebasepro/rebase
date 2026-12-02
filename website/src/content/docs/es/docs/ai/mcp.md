@@ -1,5 +1,5 @@
 ---
-sourceHash: cb96aeda44e983fb
+sourceHash: 6b06b38f72cfb3b1
 title: Servidor MCP
 sidebar_label: Servidor MCP
 description: Conecta Claude Code, Cursor, Gemini CLI o cualquier cliente MCP a un proyecto de Corabase — las 53 herramientas que expone, la credencial con la que se autentica y la compuerta de loopback que se interpone entre un agente y producción.
@@ -428,7 +428,7 @@ Si un asistente parece estar leyendo la base de datos incorrecta, llama primero 
 
 ### Sobre qué proyecto actúa una llamada
 
-`activeProject` es global para toda la máquina, y a menudo un servidor se instala una sola vez para toda la máquina. Por lo tanto, cada herramienta que actúa sobre un proyecto (todas excepto las herramientas de registro `rebase_project_*`, `corabase_cloud_projects_list`, `corabase_cloud_provision` y `corabase_dev_logs`) resuelve su proyecto **por llamada**, y acepta un `project` opcional: el nombre de un proyecto registrado, o un slug o id de Corabase Cloud. La llamada se comprueba contra el enlace de Cloud (`.rebase/cloud.json`) del directorio en el que trabaja la sesión: la primera [raíz (root)](https://modelcontextprotocol.io/specification/latest/client/roots) del cliente, o en su defecto el directorio de trabajo del servidor.
+`activeProject` es global para toda la máquina, y a menudo un servidor se instala una sola vez para toda la máquina. Por lo tanto, cada herramienta que actúa sobre un proyecto (todas excepto las herramientas de registro `corabase_project_*`, `corabase_cloud_projects_list`, `corabase_cloud_provision` y `corabase_dev_logs`) resuelve su proyecto **por llamada**, y acepta un `project` opcional: el nombre de un proyecto registrado, o un slug o id de Corabase Cloud. La llamada se comprueba contra el enlace de Cloud (`.rebase/cloud.json`) del directorio en el que trabaja la sesión: la primera [raíz (root)](https://modelcontextprotocol.io/specification/latest/client/roots) del cliente, o en su defecto el directorio de trabajo del servidor.
 
 | La llamada | El directorio de la sesión | Resultado |
 |---|---|---|

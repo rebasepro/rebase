@@ -1,5 +1,5 @@
 ---
-sourceHash: de088377ab143a28
+sourceHash: 2d385d9de8489796
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: Corabase Cloud è lo stesso Corabase, gestito per te. Cos'è, come collegare ed eseguire il deploy di un progetto, e cosa la beta privata non include ancora.
@@ -56,7 +56,7 @@ da aprire sulla tua macchina.
 flag ed entrambi sono obbligatori — da terminale vengono richiesti interattivamente, mentre
 un'esecuzione headless che omette uno dei due termina con `input_required` anziché inventarne
 uno. **Il sottodominio non è modificabile in seguito:** è l'host
-`<slug>.rebase.website` su cui il progetto risponderà, quindi sceglilo con attenzione.
+`<slug>.corabase.net` su cui il progetto risponderà, quindi sceglilo con attenzione.
 
 `--link` collega questa directory al progetto nella stessa chiamata, evitando un
 passaggio `link` separato. Crea il file `.rebase/cloud.json`, che registra l'ID e lo slug
@@ -151,8 +151,8 @@ attiva:
 ```text
   ✓ Deployed songbuzz in 1m 12s  (deployment fb3c7442-9937-4179-8d3c-88a106da149d)
 
-    game     static   https://songbuzz.rebase.website      live
-    backend  backend  https://songbuzz.rebase.website/api  live
+    game     static   https://songbuzz.corabase.net      live
+    backend  backend  https://songbuzz.corabase.net/api  live
 
   ✓ Live: the new version answers on every address above.
   Something wrong? `cora cloud rollback` puts the previous deployment back.
@@ -271,7 +271,7 @@ cora cloud deploy --preview
 ```
 
 Questo comando compila e carica esattamente ciò che farebbe `deploy`, ma rende disponibile l'app a un indirizzo
-dedicato, ad esempio `https://shop--k3x9ab.rebase.website`. L'ambiente di produzione continua
+dedicato, ad esempio `https://shop--k3x9ab.corabase.net`. L'ambiente di produzione continua
 a servire la versione precedente. Il deploy mostra l'indirizzo della preview al termine
 della compilazione.
 

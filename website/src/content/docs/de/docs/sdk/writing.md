@@ -1,5 +1,5 @@
 ---
-sourceHash: 06d39578ab94d20d
+sourceHash: 018a1eda6e24111d
 title: Daten schreiben
 sidebar_label: Daten schreiben
 description: create, upsert, update und delete mit dem SDK — Feldoperationen, bedingte Schreibvorgänge, Idempotenzschlüssel, Batch-Schreibvorgänge und tabellenübergreifendes Schreiben in einer einzigen Transaktion.
@@ -429,7 +429,7 @@ dessen Treiber dies nicht atomar ausführen kann, antwortet mit `BATCH_UNSUPPORT
 
 `idempotencyKey` und `returning` funktionieren genauso wie bei jedem anderen Schreibvorgang.
 
-Serverseitig akzeptieren `rebase.dataAsAdmin.batch([...])` und `context.data.batch([...])`
+Serverseitig akzeptieren `corabase.dataAsAdmin.batch([...])` und `context.data.batch([...])`
 dieselben Operationen und liefern dasselbe Ergebnis in der eigenen Transaktion des Aufrufers.
 `batch` ist dort ebenso wie `table` reserviert: Eine Tabelle, deren Accessor `batch` lautet,
 wird über `data.table("batch")` erreicht.

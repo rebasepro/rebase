@@ -1,5 +1,5 @@
 ---
-sourceHash: 4c853421f48123c8
+sourceHash: addcfce6d28710cc
 title: Views
 sidebar_label: Views
 description: "Disponibilize uma view SQL ou uma view materializada somente leitura com defineView: views security_invoker governadas pelas tabelas que leem, views materializadas restritas por papéis, atualizadas sob demanda, criadas por db push."
@@ -71,9 +71,9 @@ export const langs = defineView("langs", {
 
 O Postgres não aplica segurança a nível de linha em uma view materializada: quem tiver permissão para lê-la lê tudo. Portanto, o Corabase a disponibiliza apenas para chamadores que possuam uma das `roles` (`["admin"]` quando omitido, que o `dataAsAdmin` detém) e recusa todos os outros com `403 VIEW_NOT_READABLE`. Não coloque nada em uma view materializada que seus leitores não devam ver.
 
-A regra também é mantida no banco de dados, de modo que o [SQL executado como chamador](/docs/backend/custom-functions/#3-getsqlc--sql-as-the-caller) também a cumpre. As linhas são armazenadas sob `<view>_rebase_rows`, que apenas o proprietário do banco de dados pode ler, e o próprio nome da view é uma view sobre elas que retorna linhas apenas para um chamador que possua uma das `roles`, e para o próprio servidor (`rebase.sql()`, crons). Consulte o nome da view, nunca as linhas armazenadas.
+A regra também é mantida no banco de dados, de modo que o [SQL executado como chamador](/docs/backend/custom-functions/#3-getsqlc--sql-as-the-caller) também a cumpre. As linhas são armazenadas sob `<view>_rebase_rows`, que apenas o proprietário do banco de dados pode ler, e o próprio nome da view é uma view sobre elas que retorna linhas apenas para um chamador que possua uma das `roles`, e para o próprio servidor (`corabase.sql()`, crons). Consulte o nome da view, nunca as linhas armazenadas.
 
-As linhas refletem o estado da última atualização. Atualize com `refresh()` — no servidor como `rebase.dataAsAdmin.langs.refresh()`, ou a partir de um cliente autenticado com uma das roles — ou via HTTP:
+As linhas refletem o estado da última atualização. Atualize com `refresh()` — no servidor como `corabase.dataAsAdmin.langs.refresh()`, ou a partir de um cliente autenticado com uma das roles — ou via HTTP:
 
 ```typescript
 await client.data.langs.refresh();

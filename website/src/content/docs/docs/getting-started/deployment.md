@@ -6,7 +6,7 @@ description: Deploy your Corabase project to production using Docker, cloud plat
 
 ## What a Deployment Serves
 
-A Corabase project deploys as **one server** (on Corabase Cloud: `https://<project>.rebase.website`). That server handles:
+A Corabase project deploys as **one server** (on Corabase Cloud: `https://<project>.corabase.net`). That server handles:
 
 - **`/api/*`** — the data API, authentication, realtime, and storage
 - **everything else** — your built `frontend/` as a static SPA

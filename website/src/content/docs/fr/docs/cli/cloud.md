@@ -1,5 +1,5 @@
 ---
-sourceHash: 3c37deeecfad8fc8
+sourceHash: f14d9b17622da29a
 title: cora cloud
 sidebar_label: cora cloud
 description: Les groupes de commandes pour Corabase Cloud dans la CLI — auth, liaison de projet, déploiements, notifications, configuration, organisations, bases de données, ressources, calcul, stockage, clusters, facturation et utilisation.
@@ -170,7 +170,7 @@ réussi se termine par la commande de retour arrière, `cora cloud rollback`. Un
 seule ne peut pas encore faire l'objet d'un rollback ; consultez
 [Retour arrière](/docs/deployment/cloud#roll-back).
 
-`--preview` sert le build à l'adresse `https://<project>--<name>.rebase.website` et
+`--preview` sert le build à l'adresse `https://<project>--<name>.corabase.net` et
 ne touche pas à la production. Une prévisualisation du backend exécute son propre backend, sur
 sa propre base de données vide, avec ses applications statiques intégrées. Une application statique ne peut pas
 encore être prévisualisée seule sur Corabase Cloud : `cora cloud deploy <app> --preview`

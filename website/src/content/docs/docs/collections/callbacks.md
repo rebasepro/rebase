@@ -7,7 +7,7 @@ description: "Run server-side code at every step of a table's lifecycle with hoo
 A table's `hooks` run on the server at each step of a row's life: before a
 read, on each row leaving the server, before and after a write, and before and
 after a delete. They run for every door into the table — REST, the SDK,
-realtime, MCP and server code through `rebase.data` — and their code never
+realtime, MCP and server code through `corabase.data` — and their code never
 leaves the server, so an API key or a `process.env` read in a hook is safe.
 
 ```ts

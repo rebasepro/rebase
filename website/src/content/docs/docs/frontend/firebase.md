@@ -206,12 +206,12 @@ development.
 
 ## A Firestore-only panel
 
-`RebaseFirebaseApp` is a complete panel over Firebase alone: Firebase Auth
+`CorabaseFirebaseApp` is a complete panel over Firebase alone: Firebase Auth
 sign-in, routing and the collections you pass, with no Corabase backend at all.
 
 ```tsx
 import React from "react";
-import { RebaseFirebaseApp, defineFirestoreCollection } from "@corabase/firebase";
+import { CorabaseFirebaseApp, defineFirestoreCollection } from "@corabase/firebase";
 
 const firebaseConfig = { projectId: "acme-ops", apiKey: "…", appId: "…" };
 
@@ -225,7 +225,7 @@ const events = defineFirestoreCollection({
 });
 
 export default function App() {
-    return <RebaseFirebaseApp
+    return <CorabaseFirebaseApp
         name="My Project"
         firebaseConfig={firebaseConfig}
         collections={[events]}

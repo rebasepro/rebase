@@ -1,5 +1,5 @@
 ---
-sourceHash: 915ce2b46e824816
+sourceHash: 5d3d9fdc2d192b2f
 title: Interrogazione dei dati
 sidebar_label: Interrogazione dei dati
 description: Operazioni CRUD, fluent query builder, operatori di filtro, ordinamento, selezione delle colonne e aggregazioni con l'SDK tipizzato di Corabase.
@@ -524,7 +524,7 @@ byCustomer.meta; // { limit: 200, offset: 0, hasMore: true } — page on with of
 Il risultato rimane un array di righe; `meta` è una proprietà non enumerabile, per cui uno spread operator
 o `JSON.stringify` vedrà solo le righe. È presente ogni volta che i gruppi sono stati limitati da un `limit`.
 Senza un `groupBy` è presente una sola riga, `limit` non ha effetto e `offset` viene rifiutato. In una server
-function (`rebase.data`, `context.data`), un'aggregazione raggruppata senza `limit` restituisce tutti i gruppi.
+function (`corabase.data`, `context.data`), un'aggregazione raggruppata senza `limit` restituisce tutti i gruppi.
 `include` non viene inviato con un'aggregazione: non ci sono relazioni da caricare. I gruppi possono essere ordinati
 con `orderBy`, tramite una colonna di `groupBy` o la chiave di un'aggregazione — vedi
 [Aggregazioni e ricerca](/docs/sdk/aggregates-and-search/).

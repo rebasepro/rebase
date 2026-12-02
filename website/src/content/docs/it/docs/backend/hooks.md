@@ -1,5 +1,5 @@
 ---
-sourceHash: b01f59bbc8c498c9
+sourceHash: 4a8766fa9b21cfb7
 title: Hook di backend globali
 sidebar_label: Hook globali
 description: "Applica hook del ciclo di vita trasversali a ogni tabella a livello di server: esporta gli hook da backend/hooks.ts, con la stessa struttura TableHooks utilizzata dagli hook della tabella stessa."
@@ -11,7 +11,7 @@ Corabase esegue gli hook di tabella a due livelli, entrambi di tipo `TableHooks`
 `@corabase/server/schema`:
 
 - **[Hook di tabella](/docs/collections/callbacks)**: la chiave `hooks` di un `defineTable`. Vengono eseguiti solo per quella tabella.
-- **Hook globali**: esportati come `hooks` da `backend/hooks.ts`. Vengono attivati su **ogni** tabella, su ogni percorso dati (API REST, WebSocket / realtime, MCP, `rebase.dataAsAdmin` lato server). L'unico scrittore che non intercettano è il sistema di autenticazione: registrazione, accesso OAuth e la gestione utenti dell'amministratore scrivono direttamente le righe degli utenti ed eseguono invece gli [hook di autenticazione](/docs/backend/authentication/) (`afterUserCreate`, …).
+- **Hook globali**: esportati come `hooks` da `backend/hooks.ts`. Vengono attivati su **ogni** tabella, su ogni percorso dati (API REST, WebSocket / realtime, MCP, `corabase.dataAsAdmin` lato server). L'unico scrittore che non intercettano è il sistema di autenticazione: registrazione, accesso OAuth e la gestione utenti dell'amministratore scrivono direttamente le righe degli utenti ed eseguono invece gli [hook di autenticazione](/docs/backend/authentication/) (`afterUserCreate`, …).
 
 Usa gli hook globali per:
 - **Scoping delle righe** — `beforeQuery` su ogni tabella, in modo che le letture di un tenant vengano ristrette in un unico punto invece che per ciascuna tabella. Consulta [`beforeQuery`](/docs/collections/callbacks#beforequery).
@@ -103,7 +103,7 @@ Ogni hook riceve un singolo oggetto props. Campi comuni:
 
 `context.user` contiene l'utente autenticato (`uid`, `roles`, ecc.). Una richiesta senza token, dove l'API ne consente l'accesso, trasmette l'identità anonima `{ uid: "anonymous", roles: ["anon"] }` invece di `undefined`.
 
-`context.credential` indica la chiave API con cui è stata effettuata una scrittura: `{ kind, id, name }`, dove `kind` è `"personal"` o `"service"`. Una chiave personale agisce come il suo proprietario, quindi `context.user` è il proprietario sia se ha salvato manualmente sia se un job CI ha scritto con la sua chiave; `context.credential` distingue i due casi. È impostato sulle API dati, sul socket realtime e su `/mcp`, ed è assente per una sessione, per la chiave di servizio, per le operazioni nel contesto del server (`rebase.dataAsAdmin`, cron) e nel browser. Non contiene mai il segreto.
+`context.credential` indica la chiave API con cui è stata effettuata una scrittura: `{ kind, id, name }`, dove `kind` è `"personal"` o `"service"`. Una chiave personale agisce come il suo proprietario, quindi `context.user` è il proprietario sia se ha salvato manualmente sia se un job CI ha scritto con la sua chiave; `context.credential` distingue i due casi. È impostato sulle API dati, sul socket realtime e su `/mcp`, ed è assente per una sessione, per la chiave di servizio, per le operazioni nel contesto del server (`corabase.dataAsAdmin`, cron) e nel browser. Non contiene mai il segreto.
 
 `table` è sempre presente. Un hook globale viene eseguito per ogni tabella, quindi è l'unico
 livello registrato indipendentemente da ciascuna di esse, ma non riceve comunque mai
@@ -233,10 +233,10 @@ export const hooks: TableHooks = {
 // ✓ The read and the audit row are two operations, and only the second writes.
 import { defineFunction, getUserId, requireAuth, requireDriver } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.get("/:id", requireAuth, async (c) => {
         const article = await requireDriver(c).fetchOne({ path: "articles", id: c.req.param("id") });
-        await rebase.dataAsAdmin.read_log.create({ path: "articles", uid: getUserId(c) });
+        await corabase.dataAsAdmin.read_log.create({ path: "articles", uid: getUserId(c) });
         return c.json(article);
     });
 });

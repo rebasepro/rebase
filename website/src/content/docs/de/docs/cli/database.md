@@ -1,8 +1,8 @@
 ---
-sourceHash: d9736854429bc074
+sourceHash: 297bcb2e3eb6983c
 title: Datenbank-Befehle
 sidebar_label: Datenbank-Befehle
-description: Die rebase db-Befehle – push, generate und migrate, Backups und Wiederherstellungen, Abrufen einer Kopie, der Connection-String, die verwaltete Entwicklungsdatenbank und Branches.
+description: Die cora db-Befehle – push, generate und migrate, Backups und Wiederherstellungen, Abrufen einer Kopie, der Connection-String, die verwaltete Entwicklungsdatenbank und Branches.
 ---
 
 ## Übersicht
@@ -137,7 +137,7 @@ Stellen Sie es in Postgres in Docker wieder her (`cora db restore <dump> --docke
 und kopieren Sie es anschließend mit `cora db pull --from "$(cora db url --docker)" --yes` in
 die verwaltete Datenbank. Ein Backup der verwalteten Datenbank belässt diese unberührt.
 Relative Pfade
-und der Standard `./backups` werden relativ zu dem Verzeichnis aufgelöst, aus dem Sie `rebase`
+und der Standard `./backups` werden relativ zu dem Verzeichnis aufgelöst, aus dem Sie `cora`
 ausführen, sodass die drei obigen Zeilen im selben Verzeichnis zusammenlaufen; eine Option, die ein Befehl
 nicht unterstützt, wird abgelehnt, bevor irgendetwas ausgeführt wird.
 Der Dump und seine Rollendatei sind nur für Sie lesbar (0600), und
@@ -312,7 +312,7 @@ cora db provision --print > request-role.sql
 
 Für jede Request-Rolle gibt der Befehl die Anweisungen aus, die die Rolle erstellen, der
 Verbindungsrolle das Recht geben, zu ihr zu wechseln, und ihr unter der Standardeinstellung
-`grants: "schema"` Rechte für die Schemas `public` und `rebase` gewähren. Die Rollen entsprechen
+`grants: "schema"` Rechte für die Schemas `public` und `cora` gewähren. Die Rollen entsprechen
 `CORABASE_RLS_REQUEST_ROLE`, wenn gesetzt, andernfalls denjenigen, die ein Boot in der Datenbank
 aufgezeichnet hat, andernfalls `cora_user`. Die Erklärung ist als SQL-Kommentare verfasst, sodass
 die Ausgabe direkt ausgeführt werden kann. Der Befehl liest die Verbindungsrolle und führt nichts weiter aus.

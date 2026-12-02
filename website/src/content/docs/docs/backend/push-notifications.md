@@ -1,7 +1,7 @@
 ---
 title: Push notifications
 sidebar_label: Push notifications
-description: Web Push to your users' browsers — Chrome, Firefox, Edge and Safari on iPhone, iPad and Mac — sent from functions and cron jobs with rebase.push.
+description: Web Push to your users' browsers — Chrome, Firefox, Edge and Safari on iPhone, iPad and Mac — sent from functions and cron jobs with corabase.push.
 ---
 
 ## Overview
@@ -19,7 +19,7 @@ It takes three pieces:
 
 1. The server switches push on and has a key pair.
 2. The browser registers a service worker and subscribes through the SDK.
-3. Your server code sends with `rebase.push`.
+3. Your server code sends with `corabase.push`.
 
 ## Turning it on
 
@@ -148,18 +148,19 @@ const subscription = await client.push.getSubscription(); // null now
 ```
 
 ## Sending
+<span class="since-badge" data-since="0.42">Since 0.42</span>
 
-`rebase.push` is there in functions, cron jobs, table hooks and job
-handlers, like `rebase.email`.
+`corabase.push` is there in functions, cron jobs, table hooks and job
+handlers, like `corabase.email`.
 
 ```typescript
-import { defineCron, rebase } from "@corabase/server";
+import { defineCron, corabase } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 9 * * *",
     name: "Morning nudge",
     async handler() {
-        const result = await rebase.push.sendToUser("user-123", {
+        const result = await corabase.push.sendToUser("user-123", {
             title: "Your daily puzzle is ready",
             body: "Tap to play",
             url: "/daily"
@@ -184,19 +185,20 @@ result matters, or hand it to `waitUntil` in a function to answer the request
 first.
 
 ### A message in each browser's language
+<span class="since-badge" data-since="0.42">Since 0.42</span>
 
 Pass a function instead of an object, and it is called once per browser with
 that subscription:
 
 ```typescript
-import { rebase } from "@corabase/server";
+import { corabase } from "@corabase/server";
 
 const words: Record<string, { title: string; body: string }> = {
     en: { title: "Ada is asking you to a game", body: "Tap to join" },
     es: { title: "Ada te invita a una partida", body: "Toca para unirte" }
 };
 
-await rebase.push.sendToUser("user-123", (subscription) => ({
+await corabase.push.sendToUser("user-123", (subscription) => ({
     ...(words[subscription.lang ?? "en"] ?? words.en),
     url: "/join?room=ABCD"
 }), { urgency: "high", ttl: 30 * 60, topic: "invite-ada", tag: "invite-ada" });
@@ -215,11 +217,12 @@ A payload is at most 3993 bytes as JSON, Web Push's limit. A larger one throws
 before anything is sent, as does an invalid option.
 
 ### Who has notifications on
+<span class="since-badge" data-since="0.42">Since 0.42</span>
 
 ```typescript
-import { rebase } from "@corabase/server";
+import { corabase } from "@corabase/server";
 
-const browsers = await rebase.push.subscriptionsOf("user-123");
+const browsers = await corabase.push.subscriptionsOf("user-123");
 // [{ id, userId, endpointHost: "web.push.apple.com", lang: "es", createdAt, lastSentAt }]
 ```
 
@@ -227,10 +230,11 @@ const browsers = await rebase.push.subscriptionsOf("user-123");
 Android, `updates.push.services.mozilla.com` for Firefox, `*.push.apple.com` for
 Safari, `*.notify.windows.com` for Edge.
 
-`rebase.push.isConfigured()` is `false` when push is off or has no keys. Check
+`corabase.push.isConfigured()` is `false` when push is off or has no keys. Check
 it before sending if your code can carry on without push.
 
 ## Your own data per browser
+<span class="since-badge" data-since="0.42">Since 0.42</span>
 
 Corabase stores what it needs to deliver a message and nothing else. For your own
 settings per browser, such as a reminder hour, keep a table keyed by the
@@ -243,7 +247,7 @@ import { col, defineTable } from "@corabase/server/schema";
 
 export const reminderSettings = defineTable("reminder_settings", {
     columns: {
-        // the subscription id, from client.push.subscribe() or rebase.push.subscriptionsOf()
+        // the subscription id, from client.push.subscribe() or corabase.push.subscriptionsOf()
         id: col.text().primaryKey(),
         userId: col.text().notNull(),
         remindAt: col.integer().validate({ min: 0, max: 23 })
@@ -257,15 +261,15 @@ An hourly cron then reads the rows due at this hour and sends to exactly those
 browsers:
 
 ```typescript
-import { defineCron, rebase } from "@corabase/server";
+import { defineCron, corabase } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 * * * *",
     name: "Reminders",
     async handler(ctx) {
         const hour = (ctx.scheduledAt ?? new Date()).getUTCHours();
-        const due = await rebase.dataAsAdmin.reminder_settings.findAll({ where: { remindAt: ["==", hour] } });
-        const result = await rebase.push.sendToSubscriptions(due.map((row) => String(row.id)), { title: "Time to play" });
+        const due = await corabase.dataAsAdmin.reminder_settings.findAll({ where: { remindAt: ["==", hour] } });
+        const result = await corabase.push.sendToSubscriptions(due.map((row) => String(row.id)), { title: "Time to play" });
         return `sent ${result.sent}`;
     }
 });
@@ -351,6 +355,6 @@ sender, if you want to wrap it.
 
 ## Related
 
-- [Custom Functions](/docs/backend/custom-functions/) and [Cron Jobs](/docs/backend/cron-jobs/): where `rebase.push` is called from.
-- [Background Jobs](/docs/backend/jobs/): to send from a queue with retries, enqueue a job whose handler calls `rebase.push`.
-- [Email verification](/docs/backend/email-verification/): `rebase.email`, the other channel.
+- [Custom Functions](/docs/backend/custom-functions/) and [Cron Jobs](/docs/backend/cron-jobs/): where `corabase.push` is called from.
+- [Background Jobs](/docs/backend/jobs/): to send from a queue with retries, enqueue a job whose handler calls `corabase.push`.
+- [Email verification](/docs/backend/email-verification/): `corabase.email`, the other channel.

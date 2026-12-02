@@ -1,5 +1,5 @@
 ---
-sourceHash: caca12d0e72dcd16
+sourceHash: 2dfeffb933e6e36e
 title: "Receta: Publicación editorial"
 sidebar_label: Publicación editorial
 description: "Gestione un blog o una sala de redacción en Corabase: redactores y editores, revisión, publicación programada, borradores de publicaciones activas, vistas previas, traducciones, una biblioteca de medios, bloques de contenido, feeds, notas editoriales y una importación de WordPress."
@@ -222,7 +222,7 @@ export default defineCron({
     name: "Publish scheduled posts",
 
     async handler(ctx) {
-        const posts = ctx.rebase.dataAsAdmin.table<Post>("posts");
+        const posts = ctx.corabase.dataAsAdmin.table<Post>("posts");
         const now = new Date().toISOString();
 
         const { data: due } = await posts.find({
@@ -415,7 +415,7 @@ export default function EditorialNotes({ id }: EntityCustomViewParams) {
 ```
 
 Para avisar a la otra persona, envíe un correo electrónico desde el [hook](/docs/collections/callbacks/) `afterSave`
-de la tabla de notas usando `rebase.email`.
+de la tabla de notas usando `corabase.email`.
 
 ## Feeds, mapa del sitio y una API pública de lectura
 
@@ -442,8 +442,8 @@ const SITE = "https://example.com";
 const escapeXml = (text: string) => text.replace(/[<>&'"]/g, ch =>
     ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", "\"": "&quot;" })[ch] ?? ch);
 
-export default defineFunction((app, { rebase }) => {
-    const published = () => rebase.dataAsAdmin.table<Post>("posts").find({
+export default defineFunction((app, { corabase }) => {
+    const published = () => corabase.dataAsAdmin.table<Post>("posts").find({
         where: { status: ["==", "published"] },
         orderBy: ["publishAt", "desc"],
         limit: 100
@@ -472,7 +472,7 @@ export default defineFunction((app, { rebase }) => {
 
     // GET /api/functions/site/posts/:slug?lang=es — one published post, translated.
     app.get("/posts/:slug", async (c) => {
-        const { data } = await rebase.dataAsAdmin.table<Post>("posts").find({
+        const { data } = await corabase.dataAsAdmin.table<Post>("posts").find({
             where: { slug: ["==", c.req.param("slug")], status: ["==", "published"] },
             limit: 1
         });

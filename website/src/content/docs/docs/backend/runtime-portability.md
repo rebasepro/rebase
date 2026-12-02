@@ -11,14 +11,14 @@ Nothing here is a restriction on what you may write today. Every Corabase deploy
 **Portable — works on any runtime:**
 
 - Everything exported from `@corabase/server/functions`
-- `getDriver(c)` and `rebase.dataAsAdmin` — both go over the same wire wherever they run
-- `rebase.auth`, `rebase.storage`, `rebase.email`
+- `getDriver(c)` and `corabase.dataAsAdmin` — both go over the same wire wherever they run
+- `corabase.auth`, `corabase.storage`, `corabase.email`
 - `fetch`, `Request`/`Response`, `URL`, `crypto.subtle`, `TextEncoder` — the web platform
 - Any dependency that does not need Node
 
 **Node-only:**
 
-- `rebase.sql()` — the database owner connection is a TCP socket
+- `corabase.sql()` — the database owner connection is a TCP socket
 - A directly imported Drizzle or `pg` client, for the same reason
 - Node built-ins: `fs`, `path`, `crypto` (the Node module — `globalThis.crypto` is portable), `child_process`, …
 - Packages built on them: `jsonwebtoken`, `nodemailer`, `sharp`, `bcrypt`, …
@@ -52,10 +52,10 @@ Nothing here is a restriction on what you may write today. Every Corabase deploy
 ```typescript
 import { defineFunction, isNodeRuntime } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.get("/stats", async (c) => {
         if (!isNodeRuntime()) return c.json({ error: "Not available here" }, 501);
-        const rows = await rebase.sql("SELECT count(*) AS total FROM jobs");
+        const rows = await corabase.sql("SELECT count(*) AS total FROM jobs");
         return c.json({ totalJobs: Number(rows[0]?.total ?? 0) });
     });
 });

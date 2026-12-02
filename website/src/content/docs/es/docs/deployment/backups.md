@@ -1,5 +1,5 @@
 ---
-sourceHash: 487e2624ad9d371b
+sourceHash: 8c0b88b42e355c59
 title: Copias de seguridad y restauración
 sidebar_label: Copias de seguridad
 description: "Realice, programe, liste y restaure copias de seguridad de la base de datos con pg_dump — qué contiene una copia de seguridad, el archivo de roles que la acompaña y lo único que no cubre: sus archivos subidos."
@@ -45,7 +45,7 @@ y luego la base de datos de desarrollo administrada, la cual `restore` rechaza.
 
 Un
 `--out` relativo, el valor predeterminado `./backups` y una ruta de dump proporcionada a `cora db restore`
-se resuelven con respecto al directorio desde el que ejecuta `rebase`, normalmente la raíz del proyecto,
+se resuelven con respecto al directorio desde el que ejecuta `cora`, normalmente la raíz del proyecto,
 de modo que `cora db backup` y `cora db backups list` coincidan en el mismo lugar. Un
 `BACKUP_DESTINATION` relativo se resuelve con respecto al directorio del backend, donde el
 servidor también lo lee. Los tres comandos rechazan cualquier opción que no admitan
@@ -62,7 +62,7 @@ se ordenan la retención y el listado.
 
 | Opción | Descripción |
 | --- | --- |
-| `--out`, `-o` | Una ruta local o una URL `s3://bucket/prefix` / `gs://bucket/prefix`. Por defecto toma `$BACKUP_DESTINATION`, luego `./backups` en el directorio desde donde ejecuta `rebase`. |
+| `--out`, `-o` | Una ruta local o una URL `s3://bucket/prefix` / `gs://bucket/prefix`. Por defecto toma `$BACKUP_DESTINATION`, luego `./backups` en el directorio desde donde ejecuta `cora`. |
 | `--exclude-schema <s>` | Excluir un esquema del dump (repetible). Se rechazará cualquier patrón que coincida con `rebase` — consulte más abajo. |
 | `--no-owner` | Omitir comandos de propiedad, para restaurar como un rol diferente. |
 | `--enable-row-security` | Realizar el dump como un sujeto administrador en lugar de fallar por seguridad a nivel de fila. **Puede generar un dump parcial** — consulte [Seguridad a nivel de fila](#seguridad-a-nivel-de-fila-y-el-dump-que-queda-silenciosamente-incompleto). |
@@ -145,7 +145,7 @@ export default resolved.config
 ```
 
 El controlador de almacenamiento se pasa como argumento en lugar de tomarse del contexto del trabajo,
-porque el `rebase.storage` del contexto es la API de almacenamiento del lado del cliente, no un
+porque el `corabase.storage` del contexto es la API de almacenamiento del lado del cliente, no un
 controlador para el bucket de copias de seguridad.
 
 Una copia de seguridad no está sujeta a los límites de subida del controlador. `maxFileSize` (50 MB

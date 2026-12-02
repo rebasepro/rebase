@@ -1,5 +1,5 @@
 ---
-sourceHash: d4d40775371855a2
+sourceHash: 62db436d94913fe8
 title: Visão Geral do Backend
 sidebar_label: Backend
 description: O backend do Corabase fornece um servidor completo com API REST, autenticação, armazenamento, WebSocket em tempo real e histórico de entidades — tudo inicializado com uma única chamada de função.
@@ -280,6 +280,7 @@ O restante de `CorabaseBackendConfig` é documentado em sua própria página (`a
 entrar em conflito com o runtime sobre a natureza deste processo.
 
 ## A Instância do Backend
+<span class="since-badge" data-since="0.42">A partir do 0.42</span>
 
 `initializeCorabaseBackend` retorna o backend construído, já montado e
 iniciado. Seu tipo é `CorabaseBackendInstance`, que é `CorabaseBackend`, o
@@ -304,12 +305,12 @@ instance.shutdown()          // Drain and stop; also closes the server it was gi
 ```
 
 Ela também traz
-`rebase`, o cliente in-process, `fetch(request)`, `routes`, os grupos de rotas
+`corabase`, o cliente in-process, `fetch(request)`, `routes`, os grupos de rotas
 como sub-aplicações do Hono, `services`, suas próprias chaves JWT, modelo de acesso, repositório de chaves de API e
 limitadores de taxa (rate limiters), e `verifyCredential(token)`; veja
 [Integração com Servidor Customizado](/docs/backend/custom-server/).
 
-> **Nota:** Embora a `instance` exponha esses serviços internos, o código da aplicação (como funções customizadas e cron jobs) deve usar o singleton `rebase` de `@corabase/server` para interagir com a API do backend. Dentro de uma requisição, execução de cron ou tarefa, `rebase` é o backend que a atende; em outros locais, é o padrão do processo, definido por `initializeCorabaseBackend` para o seu backend.
+> **Nota:** Embora a `instance` exponha esses serviços internos, o código da aplicação (como funções customizadas e cron jobs) deve usar o singleton `corabase` de `@corabase/server` para interagir com a API do backend. Dentro de uma requisição, execução de cron ou tarefa, `corabase` é o backend que a atende; em outros locais, é o padrão do processo, definido por `initializeCorabaseBackend` para o seu backend.
 
 ## API REST
 

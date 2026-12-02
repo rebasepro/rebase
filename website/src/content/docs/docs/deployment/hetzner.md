@@ -139,7 +139,7 @@ module "corabase" {
 }
 ```
 
-One thing to get right before the first apply: the A record for `domain` must already point at the server, or Caddy's Let's Encrypt challenge fails. The address is created independently of the server, so you can get it first with `terraform apply -target=module.rebase.hcloud_primary_ip.ipv4`, set DNS, then apply properly.
+One thing to get right before the first apply: the A record for `domain` must already point at the server, or Caddy's Let's Encrypt challenge fails. The address is created independently of the server, so you can get it first with `terraform apply -target=module.corabase.hcloud_primary_ip.ipv4`, set DNS, then apply properly.
 
 The module's [README](https://github.com/corabase/corabase/tree/main/infra/terraform-hcloud-rebase) lists every variable.
 

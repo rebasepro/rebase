@@ -1,5 +1,5 @@
 ---
-sourceHash: 487e2624ad9d371b
+sourceHash: 8c0b88b42e355c59
 title: Backups und Wiederherstellung
 sidebar_label: Backups
 description: "Erstellen, planen, auflisten und wiederherstellen von Datenbank-Backups mit pg_dump – was ein Backup enthält, die begleitende Rollendatei und das Einzige, was nicht abgedeckt ist: Ihre hochgeladenen Dateien."
@@ -46,7 +46,7 @@ und schließlich die verwaltete Entwicklungsdatenbank, die von `restore` verweig
 
 Ein relatives
 `--out`, der Standardwert `./backups` und ein an `cora db restore` übergebener Dump-Pfad
-werden alle relativ zu dem Verzeichnis aufgelöst, aus dem Sie `rebase` ausführen (normalerweise das
+werden alle relativ zu dem Verzeichnis aufgelöst, aus dem Sie `cora` ausführen (normalerweise das
 Projekt-Root-Verzeichnis), sodass `cora db backup` und `cora db backups list` am selben Ort zusammenlaufen. Ein
 relatives `BACKUP_DESTINATION` wird relativ zum Backend-Verzeichnis aufgelöst, wo auch der
 Server es liest. Alle drei Befehle lehnen eine nicht unterstützte Option ab,
@@ -63,7 +63,7 @@ Sortierung bei der Aufbewahrung (Retention) und Auflistung.
 
 | Option | Beschreibung |
 | --- | --- |
-| `--out`, `-o` | Ein lokaler Pfad oder eine `s3://bucket/prefix`- / `gs://bucket/prefix`-URL. Standardmäßig `$BACKUP_DESTINATION`, danach `./backups` in dem Verzeichnis, aus dem Sie `rebase` ausführen. |
+| `--out`, `-o` | Ein lokaler Pfad oder eine `s3://bucket/prefix`- / `gs://bucket/prefix`-URL. Standardmäßig `$BACKUP_DESTINATION`, danach `./backups` in dem Verzeichnis, aus dem Sie `cora` ausführen. |
 | `--exclude-schema <s>` | Ein Schema aus dem Dump ausschließen (wiederholbar). Ein Muster, das auf `rebase` zutrifft, wird abgelehnt – siehe unten. |
 | `--no-owner` | Befehle zur Eigentümerschaft weglassen, um als eine andere Rolle wiederherzustellen. |
 | `--enable-row-security` | Als Administrator-Subjekt sichern, anstatt an Row-Level Security zu scheitern. **Kann zu einem unvollständigen Dump führen** – siehe [Row-Level Security](#row-level-security-und-der-dump-der-unbemerkt-unvollständig-ist-row-level-security-and-the-dump-that-is-silently-short). |
@@ -146,7 +146,7 @@ export default resolved.config
 ```
 
 Der Storage-Controller wird übergeben, anstatt aus dem Kontext des Jobs übernommen zu werden,
-da `rebase.storage` des Kontexts die clientseitige Storage-API ist und kein
+da `corabase.storage` des Kontexts die clientseitige Storage-API ist und kein
 Controller für den Backup-Bucket.
 
 Ein Backup ist nicht an die Upload-Limits des Controllers gebunden. `maxFileSize` (standardmäßig 50 MB)

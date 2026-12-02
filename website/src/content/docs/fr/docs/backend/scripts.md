@@ -1,5 +1,5 @@
 ---
-sourceHash: 1b4240138eec4e1e
+sourceHash: a345cb3a03352d10
 title: Scripts et la console
 sidebar_label: Scripts et la console
 description: Ouvrez les données d'un projet depuis un script, un test ou un REPL avec openCorabase, ou depuis le terminal avec cora console. Aucun serveur, aucune modification de schéma.
@@ -17,7 +17,7 @@ forme d'objet, à deux endroits :
 
 Les deux ouvrent la base de données sans la modifier : aucune table, aucun rôle,
 déclencheur ou fonction n'est créé. L'appel à `close()` d'un script ferme ce que
-`openCorabase` a ouvert. Sur la base de données de développement managée, `rebase
+`openCorabase` a ouvert. Sur la base de données de développement managée, `cora
 console` démarre cette base de données lorsqu'elle n'est pas en cours d'exécution
 et la laisse active par la suite, tout comme le font les commandes `cora db` ;
 `cora db stop` l'arrête. L'objet dispose du même vocabulaire que celui qu'une
@@ -26,6 +26,7 @@ et la laisse active par la suite, tout comme le font les commandes `cora db` ;
 fonction à un script ou à la console sans aucune modification.
 
 ## `cora console`
+<span class="since-badge" data-since="0.42">Depuis 0.42</span>
 
 Exécutez-le dans votre projet :
 
@@ -34,10 +35,10 @@ cora console
 ```
 
 ```text
-> const { data } = await rebase.dataAsAdmin.posts.find({ limit: 3 })
+> const { data } = await corabase.dataAsAdmin.posts.find({ limit: 3 })
 > data.map(p => p.title)
 [ 'Draft', 'Second post', 'Hello' ]
-> const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] })
+> const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] })
 > (await ada.data.posts.find({ limit: 3 })).data.length
 3
 ```
@@ -46,8 +47,8 @@ Deux variables sont dans la portée (scope), et le `await` de premier niveau fon
 
 | Nom | Description |
 |---|---|
-| `rebase` | Ce que renvoie [`openCorabase`](#opencorabase) : `dataAsAdmin`, `sql`, `withAuth(user)` et `close()` |
-| `tables` | Les descripteurs des tables exposées par le projet, chargées depuis `backend/schema` de la même manière que `cora db push` les charge (`rebase.tables`) |
+| `corabase` | Ce que renvoie [`openCorabase`](#opencorabase) : `dataAsAdmin`, `sql`, `withAuth(user)` et `close()` |
+| `tables` | Les descripteurs des tables exposées par le projet, chargées depuis `backend/schema` de la même manière que `cora db push` les charge (`corabase.tables`) |
 
 La console ouvre le projet de la même manière que `cora db push` : le même
 `.env`, la même base de données et les mêmes tables, depuis `backend/schema`.
@@ -71,9 +72,9 @@ valeur d'une expression, ou le `return` d'un corps de fonction, est attendue
 rediriger la sortie (pipe) :
 
 ```bash
-cora console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
-cora console -e "rebase.sql('select count(*) from posts')" | jq .
-cora console -e "const u = await rebase.withAuth({ uid: 'u1', roles: ['user'] }); return (await u.data.posts.find()).data"
+cora console -e "corabase.dataAsAdmin.posts.find({ limit: 5 })"
+cora console -e "corabase.sql('select count(*) from posts')" | jq .
+cora console -e "const u = await corabase.withAuth({ uid: 'u1', roles: ['user'] }); return (await u.data.posts.find()).data"
 ```
 
 Tout ce que la console consigne, quelle que soit la valeur de `LOG_LEVEL`, est
@@ -99,6 +100,7 @@ client ou arrêtez `cora dev` et réessayez.
 | `--docker` | Utilise la base de données provenant de docker compose, en la démarrant si nécessaire |
 
 ## `openCorabase`
+<span class="since-badge" data-since="0.42">Depuis 0.42</span>
 
 `openCorabase` du paquet `@corabase/server-postgres` est ce que la console
 appelle. Utilisez-le dans un script, un seed, une correction de données ou un
@@ -136,15 +138,15 @@ vous.
 import { openCorabase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
-const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
+const corabase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
 
-const { data: drafts } = await rebase.dataAsAdmin.posts.find({ where: { status: ["==", "draft"] } });
+const { data: drafts } = await corabase.dataAsAdmin.posts.find({ where: { status: ["==", "draft"] } });
 console.log(`${drafts.length} drafts`);
 for (const draft of drafts) {
-    await rebase.dataAsAdmin.posts.update(String(draft.id), { status: "published" });
+    await corabase.dataAsAdmin.posts.update(String(draft.id), { status: "published" });
 }
 
-await rebase.close();
+await corabase.close();
 ```
 
 Exécutez-le depuis `backend/`. `cora db url` affiche l'URL de la base de
@@ -157,8 +159,8 @@ DATABASE_URL="$(pnpm exec cora db url)" pnpm exec tsx scripts/publish-drafts.ts
 
 | Membre | Description |
 |---|---|
-| `dataAsAdmin` | Toutes les tables, lues et écrites avec l'identité de service du serveur (`{ uid: "service", roles: ["admin"] }`) : admin, tout en restant soumises à l'évaluation de vos politiques RLS, exactement comme `rebase.dataAsAdmin` dans une fonction |
-| `sql(query, { params })` | SQL brut sur la connexion propriétaire (owner), avec la même convention d'appel que `rebase.sql` dans une fonction. Il s'exécute sur l'unique source de données ouverte : toute option `{ database }` en désignant une autre est refusée |
+| `dataAsAdmin` | Toutes les tables, lues et écrites avec l'identité de service du serveur (`{ uid: "service", roles: ["admin"] }`) : admin, tout en restant soumises à l'évaluation de vos politiques RLS, exactement comme `corabase.dataAsAdmin` dans une fonction |
+| `sql(query, { params })` | SQL brut sur la connexion propriétaire (owner), avec la même convention d'appel que `corabase.sql` dans une fonction. Il s'exécute sur l'unique source de données ouverte : toute option `{ database }` en désignant une autre est refusée |
 | `withAuth(user)` | Se résout en `{ data }` : les tables telles que cet utilisateur les voit. Chaque lecture et écriture s'exécute en son nom, filtrée par la sécurité au niveau des lignes (RLS), tout comme le serait une requête HTTP émise par cet utilisateur |
 | `tables` | Les descripteurs des tables desservies : celles qui lui ont été fournies ou celles décrites par la base de données |
 | `close()` | Ferme le pool de connexions créé par `openCorabase`. Peut être appelé deux fois en toute sécurité |
@@ -188,8 +190,8 @@ rejette l'ouverture avec une seule erreur, `Cannot connect to PostgreSQL at
 <host>:<port>: <reason>.`, et ne consigne rien d'autre : la décision d'afficher
 ou non cette information revient au script.
 
-Ses accesseurs sont typés par l'interface `Database` enregistrée par `rebase
-generate-sdk --register`, tout comme le `rebase` d'une fonction, de sorte qu'une
+Ses accesseurs sont typés par l'interface `Database` enregistrée par `cora
+generate-sdk --register`, tout comme le `corabase` d'une fonction, de sorte qu'une
 faute de frappe dans le nom d'une table, d'un champ ou d'une valeur
 d'énumération dans un script génère une erreur de type. Le fichier
 `backend/tsconfig.json` du scaffold inclut `scripts/`, ainsi `tsc --noEmit`
@@ -213,8 +215,8 @@ dans `backend/schema/index.ts`.) Ceci vérifie les deux aspects, dans
 import { openCorabase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
-const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
-const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+const corabase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
+const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
 
 // A signed-in user reads published posts, and no drafts…
 const { data: seen } = await ada.data.posts.find();
@@ -228,7 +230,7 @@ console.log(refused);
 const counted = await ada.sql("SELECT count(*)::int AS n FROM posts");
 console.log(Number(counted[0]?.n) === seen.length);
 
-await rebase.close();
+await corabase.close();
 ```
 
 Exécutez-le de la même manière que le premier script, et il affichera `true`
@@ -261,14 +263,14 @@ import assert from "node:assert/strict";
 import { openCorabase, type OpenedCorabase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
-let rebase: OpenedCorabase;
+let corabase: OpenedCorabase;
 before(async () => {
-    rebase = await openCorabase({ databaseUrl: process.env.TEST_DATABASE_URL!, tables });
+    corabase = await openCorabase({ databaseUrl: process.env.TEST_DATABASE_URL!, tables });
 });
-after(() => rebase.close());
+after(() => corabase.close());
 
 test("a signed-in user reads published posts only and writes none", async () => {
-    const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+    const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
     const { data: seen } = await ada.data.posts.find();
     assert.ok(seen.every(post => post.status === "published"));
     await assert.rejects(ada.data.posts.create({ title: "Not an admin" }));
@@ -335,7 +337,7 @@ eux.
 
 Lorsqu'un script a également besoin de ces éléments, construisez le backend sans
 le servir : `createCorabaseBackend({ …, provision: false })` vous fournit
-`backend.rebase`, le client in-process complet, sans rien monter ni démarrer.
+`backend.corabase`, le client in-process complet, sans rien monter ni démarrer.
 Voir [le backend sans serveur](/docs/backend/custom-server/#the-backend-without-a-server).
 Pour tester le hook d'une table sans aucune base de données, appelez-le avec
 [`createCallContext`](/docs/collections/callbacks/#testing-a-hook).

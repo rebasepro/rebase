@@ -1,5 +1,5 @@
 ---
-sourceHash: ee681a81e71e9eb7
+sourceHash: e35e6e614f4d81cc
 title: Row-Level-Security
 sidebar_label: Row-Level-Security
 description: "Jede Tabelle deklariert ihre RLS-Grundhaltung – admin-only, inherit oder eine Liste von Regeln – und Corabase kompiliert sie zu Postgres-Row-Level-Security-Policies. Regelformen, Kurzschreibweisen für Bedingungen, defaultRls und was fail-closed ist."
@@ -274,7 +274,7 @@ Einem Request ganz ohne Sitzung wird eine Sentinel-ID zugewiesen, sodass `cora.u
 Ein **Gast** verhält sich anders: `POST /auth/anonymous` erstellt eine echte Benutzerzeile mit einer echten Sitzung, sodass ein Gast jede Prüfung besteht, die auf die ID schaut. `policy.registered()` (und `access: "registered"`) entspricht `authenticated()` plus „kein Gast“. Verwenden Sie dies überall dort, wo eine Regel eine Person betrifft, die zur Verantwortung gezogen werden könnte – das Verfassen einer Bewertung, der Beitritt zu einer Organisation, das Ausgeben von Geld –, und `authenticated()`, wo Gäste willkommen sind: ein Warenkorb vor dem Checkout, ein Entwurf vor der Registrierung.
 
 :::caution[`serverContext()` wird durch `dataAsAdmin` nicht erfüllt]
-Es kompiliert zu `cora.uid() IS NULL`, was nur für integrierte Abläufe gilt, die ohne Benutzer ausgeführt werden (Registrierung, Migrationen). `rebase.dataAsAdmin` läuft als `uid: "service"` mit der Rolle `admin`, daher ist es dort **false**. Eine Tabelle mit `defaultPolicies: false`, deren einzige Regel `serverContext()` ist, weist diese Schreibvorgänge ab und liefert für diese Lesevorgänge keine Zeilen zurück. `rebase.sql()` ist der Zugriffsweg, der Policies umgeht.
+Es kompiliert zu `cora.uid() IS NULL`, was nur für integrierte Abläufe gilt, die ohne Benutzer ausgeführt werden (Registrierung, Migrationen). `corabase.dataAsAdmin` läuft als `uid: "service"` mit der Rolle `admin`, daher ist es dort **false**. Eine Tabelle mit `defaultPolicies: false`, deren einzige Regel `serverContext()` ist, weist diese Schreibvorgänge ab und liefert für diese Lesevorgänge keine Zeilen zurück. `corabase.sql()` ist der Zugriffsweg, der Policies umgeht.
 :::
 
 ## Permissiv und restriktiv
@@ -332,7 +332,7 @@ export const staff = defineTable("staff", {
 });
 ```
 
-Die Rollen sind dieselben Rollen: `policy.rolesOverlap(["hr"])` in einer Regel und `.access({ read: ["hr"] })` an einer Spalte bedeuten dasselbe `hr`. Spaltenregeln werden vom Server angewendet, sodass sie jede API-Route abdecken; eine über `rebase.sql()` ausgeführte Abfrage sieht jede Spalte, da sie die Row-Level-Security umgeht.
+Die Rollen sind dieselben Rollen: `policy.rolesOverlap(["hr"])` in einer Regel und `.access({ read: ["hr"] })` an einer Spalte bedeuten dasselbe `hr`. Spaltenregeln werden vom Server angewendet, sodass sie jede API-Route abdecken; eine über `corabase.sql()` ausgeführte Abfrage sieht jede Spalte, da sie die Row-Level-Security umgeht.
 
 ## Nächste Schritte
 

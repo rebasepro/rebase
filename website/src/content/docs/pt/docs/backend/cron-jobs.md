@@ -1,5 +1,5 @@
 ---
-sourceHash: b12aef88923f5e74
+sourceHash: e69081202e31eca4
 title: Tarefas Cron
 sidebar_label: Tarefas Cron
 description: Agende tarefas recorrentes em segundo plano com o sistema de cron jobs integrado do Corabase. Defina tarefas como arquivos TypeScript, monitore-as no Studio e gerencie-as por meio da API REST.
@@ -198,10 +198,10 @@ interface CronJobContext {
     // wait for it runs out
     signal: AbortSignal;
 
-    // The server-side Corabase singleton — the same object `import { rebase }
+    // The server-side Corabase singleton — the same object `import { corabase }
     // from "@corabase/server"` returns, and the same one `defineFunction`
     // hands its callback.
-    rebase: CorabaseServerClient;
+    corabase: CorabaseServerClient;
 }
 ```
 
@@ -231,16 +231,16 @@ Sem isso, uma tarefa cujo tempo limite coincide com o seu intervalo vaza uma req
 a cada ciclo — invisível, porque cada execução já foi registrada como com falha.
 
 :::note[`ctx.client` foi removido]
-Era um segundo nome para `ctx.rebase`, e seu tipo reexibia `client.data` —
+Era um segundo nome para `ctx.corabase`, e seu tipo reexibia `client.data` —
 o alias `CorabaseServerClient` omite isso deliberadamente para que o plano privilegiado
 tenha exatamente um nome. Um leitor que aprendesse `client.data` aqui o levaria para um
 hook de tabela, onde `context.data` é o plano com *escopo de usuário*: mesma
-grafia, privilégio oposto. Use `ctx.rebase.dataAsAdmin`.
+grafia, privilégio oposto. Use `ctx.corabase.dataAsAdmin`.
 :::
 
-### Interagindo com o banco de dados e serviços via `ctx.rebase`
+### Interagindo com o banco de dados e serviços via `ctx.corabase`
 
-`ctx.rebase.dataAsAdmin` é o plano de dados com escopo de administração. Uma tarefa cron não tem
+`ctx.corabase.dataAsAdmin` é o plano de dados com escopo de administração. Uma tarefa cron não tem
 usuário por requisição, então não há alternativa com escopo de usuário aqui — aplique o escopo
 dos filtros de cada consulta você mesmo.
 
@@ -255,7 +255,7 @@ aparece quando você escreve as suas próprias: `policy.serverContext()` compila
 `defaultPolicies: false` cuja única regra seja `serverContext()` negará essas
 gravações e retornará zero linhas — HTTP 200, vazio — para essas leituras.
 
-`rebase.sql()` *é* um bypass incondicional: conexão do proprietário, sem políticas.
+`corabase.sql()` *é* um bypass incondicional: conexão do proprietário, sem políticas.
 :::
 
 ```typescript
@@ -273,7 +273,7 @@ export default defineCron({
         // gives the query builder the row type — `where` keys are checked
         // against it. Every filter is an `[operator, value]` tuple; a bare
         // value is passed straight through and builds a malformed query.
-        const users = ctx.rebase.dataAsAdmin.table<{
+        const users = ctx.corabase.dataAsAdmin.table<{
             id: string;
             email: string;
             trial_status: string;
@@ -297,7 +297,7 @@ export default defineCron({
             });
             
             // Send email notification using the Corabase email service
-            await ctx.rebase.email.send({
+            await ctx.corabase.email.send({
                 to: user.email,
                 subject: "Your trial has expired",
                 html: "<p>Please upgrade your subscription to continue.</p>"
@@ -427,11 +427,12 @@ A linha de uma execução e sua contagem são gravadas em uma única instrução
 Uma vez por hora, e quando inicializa, o agendador exclui as linhas de histórico com mais de 30 dias e contabiliza qualquer execução que ainda não tenha sido contada, ambas as ações em lotes de 5.000 linhas. Um histórico gravado antes da versão 0.24 é contabilizado pela primeira dessas varreduras, fora do caminho crítico de inicialização. Até que ela termine, uma listagem adiciona as execuções ainda não computadas aos contadores, de modo que os números não se alterem na atualização. O mesmo vale para uma execução que um servidor mais antigo registre durante um deploy contínuo (rolling deploy).
 
 ## Exemplo: Tarefa de Limpeza Diária
+<span class="since-badge" data-since="0.42">A partir do 0.42</span>
 
 ```typescript
 // backend/crons/cleanup-sessions.ts
 import type { CronJobDefinition } from "@corabase/types";
-import { rebase } from "@corabase/server";
+import { corabase } from "@corabase/server";
 
 const job: CronJobDefinition = {
     schedule: "0 3 * * *",  // daily at 3 AM
@@ -441,13 +442,13 @@ const job: CronJobDefinition = {
     async handler(ctx) {
         ctx.log("Starting session cleanup...");
 
-        // Admin-scoped data access — see `ctx.rebase` above.
+        // Admin-scoped data access — see `ctx.corabase` above.
         const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-        const expired = await ctx.rebase.dataAsAdmin.sessions.findAll({
+        const expired = await ctx.corabase.dataAsAdmin.sessions.findAll({
             where: { last_seen_at: ["<", cutoff] }
         });
         for (const session of expired) {
-            await ctx.rebase.dataAsAdmin.sessions.delete(session.id as string);
+            await ctx.corabase.dataAsAdmin.sessions.delete(session.id as string);
         }
 
         ctx.log(`Cleaned up ${expired.length} expired sessions`);

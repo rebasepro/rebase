@@ -1,5 +1,5 @@
 ---
-sourceHash: 1e3de7da980f8a31
+sourceHash: 09ec9acaee45686e
 title: Soft delete
 sidebar_label: Soft delete
 description: "softDelete sur une table transforme delete en un horodatage, masque les lignes marquées de chaque lecture et les restaure avec une simple mise à jour."
@@ -79,7 +79,7 @@ await client.data.invoices.trash.purgeMany([8, 9]);
 
 Utilisez `trash` sur une table qui déclare `softDelete`. Sur une table qui ne le déclare pas, le serveur ignore `?deleted=`, de sorte que `trash.find` renvoie les lignes actives et `trash.purge` effectue une suppression ordinaire.
 
-Le code serveur dispose du même `trash` : `context.data.invoices.trash` dans un hook, et `rebase.data.invoices.trash` dans une fonction ou un cron. Il lit et purge via le pilote, avec les privilèges de l'appelant, tout comme le reste de [`context.data`](/docs/collections/context-data-api).
+Le code serveur dispose du même `trash` : `context.data.invoices.trash` dans un hook, et `corabase.data.invoices.trash` dans une fonction ou un cron. Il lit et purge via le pilote, avec les privilèges de l'appelant, tout comme le reste de [`context.data`](/docs/collections/context-data-api).
 
 Lorsque le mode [hors-ligne](/docs/sdk/offline) est activé, la corbeille n'est jamais mise en cache et rien à l'intérieur n'est mis en file d'attente. Chaque appel nécessite le serveur et échoue avec l'erreur `OFFLINE` en son absence. Une ligne restaurée réintègre la base de données locale, et une ligne purgée en est retirée.
 

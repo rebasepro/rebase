@@ -1,5 +1,5 @@
 ---
-sourceHash: ff6ca85d0759282a
+sourceHash: 5309a0d3b40be161
 title: Feldzugriff
 sidebar_label: Feldzugriff
 description: "Lese- und Schreibberechtigungen pro Spalte nach Rolle mit .access(), Spalten, die den Server nie verlassen mit .private(), und Spalten, die Clients nicht schreiben können mit .readOnly(). Ein Aufrufer, den die Richtlinien der Zeile durchlassen, erhält dennoch keine Spalte, die seine Rollen nicht lesen dürfen."
@@ -54,7 +54,7 @@ Aufrufkontext: `user.roles` im authentifizierten Request.
 ### Warum `admin` immer durchkommt
 
 Jede von Corabase injizierte Baseline-Richtlinie enthält einen `rolesOverlap(['admin'])`-Zweig, und
-`rebase.dataAsAdmin` wird als `{ uid: "service", roles: ["admin"] }` ausgeführt. Eine Feldregel,
+`corabase.dataAsAdmin` wird als `{ uid: "service", roles: ["admin"] }` ausgeführt. Eine Feldregel,
 die einen Administrator von einer Spalte seiner eigenen Datenbank aussperren könnte,
 würde auch das Studio daran hindern, sie zu rendern, und die CLI daran, sie zu exportieren. Wenn Sie
 eine Spalte benötigen, die kein Administrator über die API liest, entspricht das `read: []`.
@@ -275,7 +275,7 @@ sendet (POST) und nie wieder zurückliest, im Request-Body erscheint und nicht i
 
 ## Prozessinterne Schreibvorgänge
 
-Prozessinterne Schreibvorgänge — `context.data` in einem Hook, `rebase.dataAsAdmin` in einem Hook,
+Prozessinterne Schreibvorgänge — `context.data` in einem Hook, `corabase.dataAsAdmin` in einem Hook,
 einer Funktion oder einem Cron-Job — durchlaufen die Schreibprüfung nicht: `.readOnly()`,
 ein feldspezifisches `access.write` und `.private()` sind Regeln der API-Grenze.
 Das ist es, was die Regel überhaupt durchsetzbar macht: Irgendetwas muss in der Lage sein,
@@ -284,9 +284,9 @@ daran gebundenen Link: Server-Zeitstempel gewinnen gegenüber einem übergebenen
 Mandanten nicht wechseln und ihr Schlüssel kann sich nicht ändern. Sicherheit auf Zeilenebene gilt
 überall.
 
-Lesevorgänge über `rebase.dataAsAdmin` besitzen die `admin`-Rolle, sodass eine Rollenregel
+Lesevorgänge über `corabase.dataAsAdmin` besitzen die `admin`-Rolle, sodass eine Rollenregel
 nichts vor ihnen verbirgt. `[]` tut dies weiterhin — auch vor `dataAsAdmin`. Verwenden Sie
-[`rebase.sql()`](/docs/backend/custom-functions), wenn Sie die rohe Spalte benötigen.
+[`corabase.sql()`](/docs/backend/custom-functions), wenn Sie die rohe Spalte benötigen.
 
 ## Validierung
 

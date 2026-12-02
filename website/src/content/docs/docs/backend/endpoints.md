@@ -294,7 +294,7 @@ every request `404 SCHEMA_UNAVAILABLE`: there is no caller to redact for, and
 `auth.requireAuth: false` does not change that.
 
 Responses carry `ETag: W/"<schema version>-<view>"`, `Cache-Control: private,
-no-cache` and the `x-rebase-schema` header; a request whose `If-None-Match`
+no-cache` and the `x-corabase-schema` header; a request whose `If-None-Match`
 names the current tag gets `304`. The tag changes when the schema does,
 including after a live schema edit.
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: de088377ab143a28
+sourceHash: 2d385d9de8489796
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: O Corabase Cloud é o mesmo Corabase, operado para você. O que é, como um projeto se conecta e faz deploy, e o que o beta privado ainda não inclui.
@@ -39,7 +39,7 @@ cora cloud projects create --name "My app" --subdomain my-app --link
 
 O comando `login` abre o console no seu navegador e imprime um código curto. Verifique se o console exibe o mesmo código e aprove o login por lá: o terminal captura a sessão e a grava em `~/.rebase/credentials.json`. Se você não estiver conectado ao console, faça login lá primeiro usando o método de sua preferência, incluindo Google e GitHub. Via SSH, `cora cloud login --no-browser` imprime o link para abrir em sua própria máquina.
 
-`projects create` não recebe argumentos posicionais. O nome e o subdomínio são flags, e ambos são obrigatórios — no terminal, eles serão solicitados interativamente, e uma execução headless que omita qualquer um deles sairá com `input_required` em vez de inventar um. **O subdomínio não pode ser editado posteriormente:** é o host `<slug>.rebase.website` no qual o projeto responde, portanto escolha-o com atenção.
+`projects create` não recebe argumentos posicionais. O nome e o subdomínio são flags, e ambos são obrigatórios — no terminal, eles serão solicitados interativamente, e uma execução headless que omita qualquer um deles sairá com `input_required` em vez de inventar um. **O subdomínio não pode ser editado posteriormente:** é o host `<slug>.corabase.net` no qual o projeto responde, portanto escolha-o com atenção.
 
 `--link` vincula este diretório ao projeto na mesma chamada, de modo que não há uma etapa de `link` separada. Ele grava o arquivo `.rebase/cloud.json`, que registra o id e o slug do projeto. Esse arquivo não é um segredo e não contém suas credenciais — elas ficam em `~/.rebase/credentials.json`, gravadas pelo `login`.
 
@@ -85,8 +85,8 @@ Ele termina informando onde cada app responde agora e se a nova versão está at
 ```text
   ✓ Deployed songbuzz in 1m 12s  (deployment fb3c7442-9937-4179-8d3c-88a106da149d)
 
-    game     static   https://songbuzz.rebase.website      live
-    backend  backend  https://songbuzz.rebase.website/api  live
+    game     static   https://songbuzz.corabase.net      live
+    backend  backend  https://songbuzz.corabase.net/api  live
 
   ✓ Live: the new version answers on every address above.
   Something wrong? `cora cloud rollback` puts the previous deployment back.
@@ -163,7 +163,7 @@ cora cloud deploy
 cora cloud deploy --preview
 ```
 
-Isso compila e faz o upload exatamente do mesmo que `deploy` faria, mas serve em um endereço próprio, como `https://shop--k3x9ab.rebase.website`. A produção continua servindo o que servia antes. O deploy imprime o endereço da preview quando o build termina.
+Isso compila e faz o upload exatamente do mesmo que `deploy` faria, mas serve em um endereço próprio, como `https://shop--k3x9ab.corabase.net`. A produção continua servindo o que servia antes. O deploy imprime o endereço da preview quando o build termina.
 
 Para manter o mesmo endereço entre deploys, dê um nome à preview. Fazer o deploy com o mesmo nome novamente a atualiza:
 

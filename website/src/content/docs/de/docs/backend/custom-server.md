@@ -1,5 +1,5 @@
 ---
-sourceHash: 855420f16eb01066
+sourceHash: 775dad1d4f2bccc2
 title: Eigene Server-Integration
 sidebar_label: Eigener Server
 description: Erstellen Sie das Corabase-Backend aus öffentlichen Bausteinen in Ihrem eigenen Server – createCorabaseBackend, dessen Routengruppen, mount, attachRealtime und start – oder binden Sie den Postgres-Treiber in Express ein.
@@ -223,8 +223,8 @@ der verbleibenden Schritte ist ein Aufruf, den Sie selbst ausführen oder weglas
 | Aufruf | Funktion | Wenn weggelassen |
 |---|---|---|
 | `installUnhandledRejectionHandler()` | Protokolliert eine unbehandelte Promise-Rejection, wie z. B. einen Fire-and-Forget-Aufruf in einer benutzerdefinierten Funktion, anstatt Node den Prozess beenden zu lassen. Prozessweit, daher ist es die Entscheidung des Prozesses, nicht die eines Backends. Gibt eine Funktion zurück, die ihn deinstalliert, oder `undefined`, wenn bereits einer installiert war oder `CORABASE_EXIT_ON_UNHANDLED_REJECTION` gesetzt ist. | Eine unbehandelte Rejection beendet den Prozess (Standardverhalten von Node) |
-| `setDefaultBackend(backend)` | Macht dieses Backend zum [Prozess-Standard](#mehrere-backends-in-einem-prozess): das, wofür `import { rebase }` und der Rest der API auf Modulebene außerhalb der von einem Backend bedienten Anfragen, Cron-Läufe und Jobs antworten | Diese API hat dort kein Backend, für das sie antworten kann |
-| `backend.mount(app, { basePath })` | Jede Routengruppe unter `basePath` (Standard `/api`), hinter der prozessweiten Middleware: Request-IDs, Body-Limit, Komprimierung, CSRF, das Request-Log und die JSON-Hülle für Fehler und unbekannte Pfade. Außerdem das JWKS-Dokument, der MCP-Server, die OpenAPI-Dokumentation und die Legacy-Routen-Aliase. | Über HTTP wird nichts bereitgestellt; `backend.rebase` und `backend.fetch` funktionieren weiterhin |
+| `setDefaultBackend(backend)` | Macht dieses Backend zum [Prozess-Standard](#mehrere-backends-in-einem-prozess): das, wofür `import { corabase }` und der Rest der API auf Modulebene außerhalb der von einem Backend bedienten Anfragen, Cron-Läufe und Jobs antworten | Diese API hat dort kein Backend, für das sie antworten kann |
+| `backend.mount(app, { basePath })` | Jede Routengruppe unter `basePath` (Standard `/api`), hinter der prozessweiten Middleware: Request-IDs, Body-Limit, Komprimierung, CSRF, das Request-Log und die JSON-Hülle für Fehler und unbekannte Pfade. Außerdem das JWKS-Dokument, der MCP-Server, die OpenAPI-Dokumentation und die Legacy-Routen-Aliase. | Über HTTP wird nichts bereitgestellt; `backend.corabase` und `backend.fetch` funktionieren weiterhin |
 | `backend.attachRealtime(server, { path })` | Der Realtime-Socket auf `server`, der Upgrades nur unter `path` verarbeitet | Es gibt keine Live-Queries |
 | `backend.start()` | Der Cron-Scheduler, die Job-Worker, die Bereinigung abgelaufener Tokens und des Verlaufs, der Metrik-Sampler und das geplante RLS-Audit – jeweils dort, wo `ownership` dies diesem Prozess zuweist. Sicher für mehrfache Aufrufe. | Keines davon wird ausgeführt, was genau das ist, was ein anfrageverarbeitender Prozess in einem [Split-Deployment](/docs/deployment/split-processes/) benötigt |
 | `backend.shutdown(timeoutMs, { server })` | Stoppt, was `start()` und `attachRealtime()` gestartet haben, und wartet auf laufende Cron-Ausführungen und Jobs. Schließt `server` nur, wenn Sie ihn übergeben. | |
@@ -318,20 +318,20 @@ Jeder Aufruf gibt einen neuen Router über denselben Handlern zurück, sodass Si
 ## Das Backend ohne Server
 
 Ein erstelltes Backend kann verwendet werden, ohne überhaupt etwas zu mounten.
-`backend.rebase` ist sein In-Process-Client, und `backend.fetch(request)`
+`backend.corabase` ist sein In-Process-Client, und `backend.fetch(request)`
 beantwortet einen `Request` so, wie es `mount()` unter `/api` tun würde:
 
 ```typescript
 const backend = await createCorabaseBackend({ database: adapter, schemaDir, provision: false });
 
-const { data } = await backend.rebase.dataAsAdmin.posts.find({ limit: 5 });
+const { data } = await backend.corabase.dataAsAdmin.posts.find({ limit: 5 });
 const res = await backend.fetch(new Request("http://local/api/meta/schema-version"));
 
 await backend.shutdown();
 ```
 
-Die Control-Plane-Aufrufe auf diesem Client (`rebase.auth`, `rebase.admin`,
-`rebase.functions` und `rebase.cron`) erreichen die backend-eigenen Routen
+Die Control-Plane-Aufrufe auf diesem Client (`corabase.auth`, `corabase.admin`,
+`corabase.functions` und `corabase.cron`) erreichen die backend-eigenen Routen
 innerhalb des Prozesses. Sie funktionieren unabhängig davon, wo oder ob Sie die Gruppen gemountet haben, und
 Middleware, die Sie zu Ihrer eigenen App hinzugefügt haben, wird nicht auf sie angewendet.
 
@@ -339,6 +339,7 @@ Für ein Skript, das lediglich Daten benötigt, öffnet [`openCorabase`](/docs/b
 die Datenbank, ohne überhaupt ein Backend zu erstellen.
 
 ## Mehrere Backends in einem Prozess
+<span class="since-badge" data-since="0.42">Seit 0.42</span>
 
 `createCorabaseBackend` schreibt keine Prozess-Globals. Jedes Backend verwaltet seinen eigenen
 Zustand in `backend.services`, sodass zwei Backends in einem Prozess getrennt bleiben: Jedes
@@ -373,8 +374,8 @@ und verweigert den Start, wenn sein Treiber keines unterstützen kann. Betreiben
 eines Projekts pro Prozess. Mehrere Backends desselben Projekts, jedes auf einer eigenen
 Datenbank, sind problemlos möglich.
 
-**Wohin `rebase` verweist.** Innerhalb eines Requests, eines Cron-Laufs oder eines Jobs, den ein Backend
-bedient, verweist `rebase` (egal ob aus `@corabase/server` importiert oder als `ctx.rebase`
+**Wohin `corabase` verweist.** Innerhalb eines Requests, eines Cron-Laufs oder eines Jobs, den ein Backend
+bedient, verweist `corabase` (egal ob aus `@corabase/server` importiert oder als `ctx.corabase`
 erhalten) auf dieses Backend, und dasselbe gilt für Topic-`publish` und Queue-`enqueue`.
 Überall sonst (Modul-Scope, ein Skript, ein Test) antworten sie für den **Prozess-Standard**,
 den `setDefaultBackend(backend)` festlegt und den

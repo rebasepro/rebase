@@ -1,5 +1,5 @@
 ---
-sourceHash: 57ff72e5ef048f5c
+sourceHash: 90c849f11fd28639
 title: "Ricetta: Integrazione webhook"
 sidebar_label: Webhooks
 description: Usa gli hook di tabella per inviare webhook a servizi esterni quando i dati cambiano, senza mantenere aperta la transazione di scrittura.
@@ -135,7 +135,7 @@ Le consegne sono at-least-once (almeno una volta): un ricevitore che risponde tr
 ```typescript
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-export function isSignedByRebase(rawBody: string, header: string | null, secret: string): boolean {
+export function isSignedByCorabase(rawBody: string, header: string | null, secret: string): boolean {
     const expected = Buffer.from(`sha256=${createHmac("sha256", secret).update(rawBody).digest("hex")}`);
     const received = Buffer.from(header ?? "");
     return received.length === expected.length && timingSafeEqual(received, expected);

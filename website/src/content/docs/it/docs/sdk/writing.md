@@ -1,5 +1,5 @@
 ---
-sourceHash: 06d39578ab94d20d
+sourceHash: 018a1eda6e24111d
 title: Scrittura dei dati
 sidebar_label: Scrittura dei dati
 description: create, upsert, update e delete con l'SDK — operazioni sui campi, scritture condizionali, chiavi di idempotenza, scritture batch e scrittura tra tabelle in un'unica transazione.
@@ -427,7 +427,7 @@ l'atomicità risponde con `BATCH_UNSUPPORTED` anziché procedere con un ciclo.
 
 `idempotencyKey` e `returning` funzionano esattamente come in qualsiasi altra scrittura.
 
-Lato server, `rebase.dataAsAdmin.batch([...])` e `context.data.batch([...])`
+Lato server, `corabase.dataAsAdmin.batch([...])` e `context.data.batch([...])`
 accettano le stesse operazioni e restituiscono lo stesso risultato, all'interno della transazione del chiamante.
 `batch` è una parola riservata in tale contesto, così come `table`: una tabella il cui
 accessor è `batch` viene raggiunta con `data.table("batch")`.

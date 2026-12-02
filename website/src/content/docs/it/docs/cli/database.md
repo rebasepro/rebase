@@ -1,5 +1,5 @@
 ---
-sourceHash: d9736854429bc074
+sourceHash: 297bcb2e3eb6983c
 title: Comandi database
 sidebar_label: Comandi database
 description: I comandi cora db — push, generate e migrate, backup e ripristini, estrazione di una copia, stringa di connessione, database di sviluppo gestito e branch.
@@ -136,7 +136,7 @@ Esegui il restore in Postgres su Docker (`cora db restore <dump> --docker --clea
 quindi `cora db pull --from "$(cora db url --docker)" --yes` per copiarlo nel
 database gestito. Un backup del database gestito lo lascia inalterato.
 I percorsi relativi,
-e il percorso predefinito `./backups`, vengono risolti rispetto alla directory da cui si esegue `rebase`,
+e il percorso predefinito `./backups`, vengono risolti rispetto alla directory da cui si esegue `cora`,
 quindi le tre righe sopra fanno riferimento alla stessa directory; un'opzione non supportata da un comando
 viene rifiutata prima che venga eseguito alcunché.
 Il dump e il rispettivo file dei ruoli sono leggibili esclusivamente dal tuo utente (0600), e
@@ -311,7 +311,7 @@ cora db provision --print > request-role.sql
 
 Per ciascun ruolo di richiesta stampa le istruzioni per creare il ruolo, assegnare al
 ruolo di connessione i privilegi per passare ad esso e, con l'impostazione predefinita
-`grants: "schema"`, concedergli l'accesso agli schemi `public` e `rebase`. I ruoli corrispondono a
+`grants: "schema"`, concedergli l'accesso agli schemi `public` e `cora`. I ruoli corrispondono a
 `CORABASE_RLS_REQUEST_ROLE` se impostato, in alternativa a quelli registrati nel database durante l'avvio,
 altrimenti a `cora_user`. Le spiegazioni sono formattate come commenti SQL, in modo tale che
 l'output possa essere eseguito così com'è. Legge il ruolo di connessione senza eseguire altre operazioni.

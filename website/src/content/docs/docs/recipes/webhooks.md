@@ -164,7 +164,7 @@ signature over the body exactly as it arrived — before parsing it:
 ```typescript
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-export function isSignedByRebase(rawBody: string, header: string | null, secret: string): boolean {
+export function isSignedByCorabase(rawBody: string, header: string | null, secret: string): boolean {
     const expected = Buffer.from(`sha256=${createHmac("sha256", secret).update(rawBody).digest("hex")}`);
     const received = Buffer.from(header ?? "");
     return received.length === expected.length && timingSafeEqual(received, expected);

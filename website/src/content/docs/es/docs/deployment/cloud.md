@@ -1,5 +1,5 @@
 ---
-sourceHash: de088377ab143a28
+sourceHash: 2d385d9de8489796
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: Corabase Cloud es el mismo Corabase, operado para ti. Qué es, cómo se vincula y despliega un proyecto, y qué no incluye aún la beta privada.
@@ -56,7 +56,7 @@ el enlace para abrirlo en tu propia máquina.
 son flags, y ambos son obligatorios: en una terminal se solicitan interactivamente,
 y una ejecución headless que omita cualquiera de ellos finaliza con `input_required`
 en lugar de inventar uno. **El subdominio no se puede editar después:** es el host
-`<slug>.rebase.website` en el que responde el proyecto, así que elígelo con cuidado.
+`<slug>.corabase.net` en el que responde el proyecto, así que elígelo con cuidado.
 
 `--link` vincula este directorio al proyecto en la misma llamada, por lo que no hay
 un paso `link` por separado. Escribe `.rebase/cloud.json`, que registra el id del
@@ -153,8 +153,8 @@ Concluye indicando dónde responde ahora cada app y si la nueva versión está a
 ```text
   ✓ Deployed songbuzz in 1m 12s  (deployment fb3c7442-9937-4179-8d3c-88a106da149d)
 
-    game     static   https://songbuzz.rebase.website      live
-    backend  backend  https://songbuzz.rebase.website/api  live
+    game     static   https://songbuzz.corabase.net      live
+    backend  backend  https://songbuzz.corabase.net/api  live
 
   ✓ Live: the new version answers on every address above.
   Something wrong? `cora cloud rollback` puts the previous deployment back.
@@ -274,7 +274,7 @@ cora cloud deploy --preview
 ```
 
 Esto compila y sube exactamente lo que `deploy` subiría, pero lo sirve en una dirección
-propia, como `https://shop--k3x9ab.rebase.website`. Producción continúa sirviendo lo que
+propia, como `https://shop--k3x9ab.corabase.net`. Producción continúa sirviendo lo que
 servía antes. El despliegue imprime la dirección de la preview cuando la compilación finaliza.
 
 Para conservar una misma dirección a lo largo de varios despliegues, asigna un nombre a la

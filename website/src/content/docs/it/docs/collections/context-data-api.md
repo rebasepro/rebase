@@ -1,5 +1,5 @@
 ---
-sourceHash: 4a4efbe40440f7af
+sourceHash: 38ea048faba67af4
 title: L'API context.data
 sidebar_label: API context.data
 description: Leggi e scrivi su altre tabelle dall'interno di un hook di tabella con context.data — i suoi metodi, i privilegi con cui viene eseguito, la semantica delle transazioni e la connessione trattenuta da un hook.
@@ -51,7 +51,7 @@ Ciascun accessor di tabella (`context.data.<slug>`) fornisce i seguenti metodi:
 ### Limiti noti in-process
 
 La stessa superficie su HTTP (`@corabase/client`) offre alcune funzionalità che
-quella in-process (`context.data`, `rebase.data`, `rebase.dataAsAdmin`) non supporta.
+quella in-process (`context.data`, `corabase.data`, `corabase.dataAsAdmin`) non supporta.
 Nulla di tutto ciò è nuovo nella versione 0.31:
 
 - Una riga in-process non include i `_matches` di ricerca né una versione: `etagOf(row)`
@@ -97,7 +97,7 @@ un invio approvato crea un lavoro pubblicato e viene collegato a quest'ultimo.
 **`context.data` eredita i privilegi di ciò che ha attivato l'hook.** Non si tratta di un livello di attendibilità fisso.
 
 - Attivato da una **richiesta utente** (REST, realtime, una modifica nel CMS) → **con ambito utente (user-scoped)**. L'hook viene eseguito all'interno della transazione vincolata a RLS aperta per tale richiesta, quindi le policy si applicano sia alle letture *che* alle scritture. Un hook non può vedere una riga che il suo chiamante non poteva vedere.
-- Attivato da **`rebase.dataAsAdmin` o da un cron job** (lo stesso singleton) → **con ambito admin (admin-scoped)**, non privo di ambito. Quel driver ha come ambito `{ uid: "service", roles: ["admin"] }`, quindi l'hook viene comunque eseguito su una transazione vincolata a RLS — le tue policy vengono valutate rispetto a tale identità.
+- Attivato da **`corabase.dataAsAdmin` o da un cron job** (lo stesso singleton) → **con ambito admin (admin-scoped)**, non privo di ambito. Quel driver ha come ambito `{ uid: "service", roles: ["admin"] }`, quindi l'hook viene comunque eseguito su una transazione vincolata a RLS — le tue policy vengono valutate rispetto a tale identità.
 - Attivato dal **driver di base** (flussi di autenticazione integrati, migrazioni) → **senza ambito (unscoped)**. Viene eseguito sulla connessione proprietaria (owner connection) e ignora RLS.
 :::
 

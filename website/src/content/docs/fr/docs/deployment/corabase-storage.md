@@ -1,5 +1,5 @@
 ---
-sourceHash: 645812ceeb4f7d17
+sourceHash: 6cadd5db4067889a
 title: Corabase Storage
 sidebar_label: Corabase Storage
 description: "Stockage d'objets compatible S3 dans Corabase Cloud : l'endpoint, les buckets et les clés, les opérations S3 prises en charge, les limites, les tarifs, l'emplacement de stockage des données et comment connecter aws-cli, rclone, boto3 et le SDK AWS pour JavaScript."
@@ -16,10 +16,10 @@ vous créez.
 
 | | |
 |---|---|
-| Endpoint | `https://s3.eu-central-1.rebase.pro` |
+| Endpoint | `https://s3.eu-central-1.corabase.dev` |
 | Région | `eu-central-1` |
-| URL de type path-style | `https://s3.eu-central-1.rebase.pro/<bucket>/<key>` |
-| URL de type virtual-hosted | `https://<bucket>.s3.eu-central-1.rebase.pro/<key>` |
+| URL de type path-style | `https://s3.eu-central-1.corabase.dev/<bucket>/<key>` |
+| URL de type virtual-hosted | `https://<bucket>.s3.eu-central-1.corabase.dev/<key>` |
 
 Les deux styles d'URL fonctionnent, un client peut donc utiliser l'un ou l'autre.
 
@@ -225,26 +225,26 @@ aws configure --profile corabase
 Transmettez ensuite l'endpoint à chaque commande :
 
 ```bash
-aws s3 ls s3://my-bucket --profile corabase --endpoint-url https://s3.eu-central-1.rebase.pro
-aws s3 cp ./report.pdf s3://my-bucket/reports/ --profile corabase --endpoint-url https://s3.eu-central-1.rebase.pro
+aws s3 ls s3://my-bucket --profile corabase --endpoint-url https://s3.eu-central-1.corabase.dev
+aws s3 cp ./report.pdf s3://my-bucket/reports/ --profile corabase --endpoint-url https://s3.eu-central-1.corabase.dev
 ```
 
 ### rclone
 
 ```ini title="rclone.conf"
-[rebase]
+[corabase]
 type = s3
 provider = Other
 access_key_id = <your access key>
 secret_access_key = <your secret>
-endpoint = https://s3.eu-central-1.rebase.pro
+endpoint = https://s3.eu-central-1.corabase.dev
 region = eu-central-1
 ```
 
 Les deux styles d'URL fonctionnent, `force_path_style` peut donc être laissé à sa valeur par défaut.
 
 ```bash
-rclone ls rebase:my-bucket
+rclone ls corabase:my-bucket
 ```
 
 ### Python (boto3)
@@ -254,7 +254,7 @@ import boto3
 
 s3 = boto3.client(
     "s3",
-    endpoint_url="https://s3.eu-central-1.rebase.pro",
+    endpoint_url="https://s3.eu-central-1.corabase.dev",
     region_name="eu-central-1",
     aws_access_key_id="<your access key>",
     aws_secret_access_key="<your secret>",
@@ -276,7 +276,7 @@ url = s3.generate_presigned_url(
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
 const s3 = new S3Client({
-    endpoint: "https://s3.eu-central-1.rebase.pro",
+    endpoint: "https://s3.eu-central-1.corabase.dev",
     region: "eu-central-1",
     credentials: {
         accessKeyId: "<your access key>",

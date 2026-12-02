@@ -1,5 +1,5 @@
 ---
-sourceHash: 4c853421f48123c8
+sourceHash: addcfce6d28710cc
 title: Vistas
 sidebar_label: Vistas
 description: "Sirve una vista SQL o una vista materializada de solo lectura con defineView: vistas security_invoker gobernadas por las tablas que leen, vistas materializadas restringidas por roles, actualizadas bajo demanda, creadas mediante db push."
@@ -94,10 +94,10 @@ La regla también se mantiene en la base de datos, por lo que el [SQL ejecutado 
 también la cumple. Las filas se almacenan bajo `<view>_rebase_rows`, que solo el
 propietario de la base de datos puede leer, y el propio nombre de la vista es una vista sobre ellas que
 devuelve filas solo a un emisor que posea uno de los `roles`, y al propio servidor
-(`rebase.sql()`, crons). Consulta el nombre de la vista, nunca las filas almacenadas.
+(`corabase.sql()`, crons). Consulta el nombre de la vista, nunca las filas almacenadas.
 
 Las filas corresponden al momento de la última actualización. Actualiza con `refresh()` — en el servidor
-como `rebase.dataAsAdmin.langs.refresh()`, o desde un cliente autenticado con uno de
+como `corabase.dataAsAdmin.langs.refresh()`, o desde un cliente autenticado con uno de
 los roles — o a través de HTTP:
 
 ```typescript

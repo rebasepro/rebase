@@ -104,7 +104,7 @@ docker compose up --scale functions=3
 Both processes need the same `DATABASE_URL`, the same `JWT_SECRET` and the same
 `CORABASE_SERVICE_KEY` — they are one deployment, and a token minted by one has to
 be accepted by the other. A process with `CORABASE_FUNCTIONS_UPSTREAM` and no
-`CORABASE_SERVICE_KEY` refuses to boot: its own `rebase.functions.invoke(...)`
+`CORABASE_SERVICE_KEY` refuses to boot: its own `corabase.functions.invoke(...)`
 calls, from a hook or a cron job, reach the functions process with that key.
 
 ## Keeping the URLs the same
@@ -203,28 +203,28 @@ turn it off on the API:
       CORABASE_ROLE: worker
       CORABASE_MIGRATE_ON_BOOT: none
       CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY}
-      # Only if a job calls rebase.functions:
+      # Only if a job calls corabase.functions:
       CORABASE_FUNCTIONS_UPSTREAM: http://functions:8080
 ```
 
-A job that moves to a worker keeps `rebase.dataAsAdmin`, `rebase.sql`,
-`rebase.storage` and `rebase.email`, which talk to the database, the buckets and
+A job that moves to a worker keeps `corabase.dataAsAdmin`, `corabase.sql`,
+`corabase.storage` and `corabase.email`, which talk to the database, the buckets and
 the mail server directly. It also keeps:
 
-- **`rebase.admin`** (users, roles, password resets) **and `rebase.cron`.** A
+- **`corabase.admin`** (users, roles, password resets) **and `corabase.cron`.** A
   worker serves no admin surface on its port, but carries these two in-process,
   for its own jobs only.
-- **`rebase.functions`, with `CORABASE_FUNCTIONS_UPSTREAM`.** A worker serves no
-  functions. With the upstream set, its own `rebase.functions.invoke(...)`
+- **`corabase.functions`, with `CORABASE_FUNCTIONS_UPSTREAM`.** A worker serves no
+  functions. With the upstream set, its own `corabase.functions.invoke(...)`
   calls are forwarded to the functions process, where the function sees the
   call as the service. The worker still answers nothing under `/api/functions`
   on its port. The worker needs the deployment's `CORABASE_SERVICE_KEY` for this,
   like the `api`.
 
-It loses `rebase.auth`: those are a person's sign-in flows, and a worker
-serves none. For account work from a job, use `rebase.admin`. It also loses the
+It loses `corabase.auth`: those are a person's sign-in flows, and a worker
+serves none. For account work from a job, use `corabase.admin`. It also loses the
 rest of the admin API (backups, logs, the schema editor and so on), and
-`rebase.functions` when no upstream is set. A call to any of these answers
+`corabase.functions` when no upstream is set. A call to any of these answers
 `404 NOT_FOUND` naming the surface that is off and what to do instead.
 
 A `functions` process never runs either. It is scaled by request load and

@@ -1,5 +1,5 @@
 ---
-sourceHash: 93d0957de042e6d3
+sourceHash: 18a642ed9601b7a6
 title: Executando em um banco de dados existente ou compartilhado
 sidebar_label: Banco de dados existente ou compartilhado
 description: Execute o Corabase em um banco de dados PostgreSQL que ele não possui — um cluster compartilhado com outros aplicativos, um segundo projeto Corabase, Supabase ou um banco de dados bloqueado por um DBA — com as configurações de rls, cora doctor --database e cora db request-role migrate.
@@ -302,7 +302,7 @@ configuração: por trás de uma role de conexão que não é proprietária da t
 o cadastro e o login funcionam da mesma forma.
 
 `cora_admin` não possui privilégios e não pode fazer login. Um chamador com
-a role `admin`, incluindo `rebase.dataAsAdmin`, é executado como
+a role `admin`, incluindo `corabase.dataAsAdmin`, é executado como
 `<request role>_admin` (`cora_user_admin` por padrão), que herda a role de
 requisição e `cora_admin`. Uma conexão que está sujeita à segurança em nível
 de linha herda `cora_admin` para o contexto do servidor. A inicialização cria
@@ -328,8 +328,8 @@ Uma política que não seja uma constante impede o Postgres de usar um índice
 para um operador que não seja leakproof, como `&&` em um array, `~` ou um
 operador jsonb. Sem a etapa abaixo, uma consulta de admin como `tags && $1`
 realizava uma varredura completa na tabela, enquanto a mesma consulta executada
-pelo proprietário utilizava o índice GIN. Isso afetava `rebase.sqlAsAdmin`,
-`rebase.dataAsAdmin` e usuários administradores da mesma forma.
+pelo proprietário utilizava o índice GIN. Isso afetava `corabase.sqlAsAdmin`,
+`corabase.dataAsAdmin` e usuários administradores da mesma forma.
 
 Portanto, a inicialização fornece a cada política exclusiva para administradores
 que todo admin passa uma política complementar `TO cora_admin_request USING (true)`,

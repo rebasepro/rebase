@@ -1,5 +1,5 @@
 ---
-sourceHash: 915ce2b46e824816
+sourceHash: 5d3d9fdc2d192b2f
 title: Consultando Dados
 sidebar_label: Consultando Dados
 description: Operações CRUD, construtor de consultas fluente, operadores de filtro, ordenação, seleção de colunas e agregações com o SDK tipado do Corabase.
@@ -549,7 +549,7 @@ O resultado ainda é um array de linhas; `meta` é uma propriedade não enumerá
 nele, portanto um spread ou um `JSON.stringify` enxerga apenas as linhas. Ele está
 presente sempre que os grupos foram delimitados por um `limit`. Sem um `groupBy`
 há apenas uma linha, `limit` não tem efeito e `offset` é recusado. Em uma função
-de servidor (`rebase.data`, `context.data`), uma agregação agrupada sem `limit`
+de servidor (`corabase.data`, `context.data`), uma agregação agrupada sem `limit`
 retorna todos os grupos. `include` não é enviado com uma agregação: não há
 relações para carregar. Os grupos podem ser ordenados com `orderBy`, por uma
 coluna do `groupBy` ou pela chave de uma agregação — consulte

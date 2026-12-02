@@ -1,5 +1,5 @@
 ---
-sourceHash: 5c9e1fce146b9f33
+sourceHash: 8c7cf274a65ba6d7
 title: Portabilidad del runtime
 sidebar_label: Portabilidad del runtime
 description: "Lo que importa una función personalizada decide si podría ejecutarse fuera de un proceso de Node: qué es portable, qué es exclusivo de Node y cómo lo reportan cora build y cora doctor."
@@ -12,14 +12,14 @@ Nada de lo que se describe aquí es una restricción sobre lo que puedes escribi
 **Portable — funciona en cualquier runtime:**
 
 - Todo lo exportado desde `@corabase/server/functions`
-- `getDriver(c)` y `rebase.dataAsAdmin` — ambos se transmiten por el mismo canal dondequiera que se ejecuten
-- `rebase.auth`, `rebase.storage`, `rebase.email`
+- `getDriver(c)` y `corabase.dataAsAdmin` — ambos se transmiten por el mismo canal dondequiera que se ejecuten
+- `corabase.auth`, `corabase.storage`, `corabase.email`
 - `fetch`, `Request`/`Response`, `URL`, `crypto.subtle`, `TextEncoder` — la plataforma web
 - Cualquier dependencia que no requiera Node
 
 **Solo para Node:**
 
-- `rebase.sql()` — la conexión del propietario de la base de datos es un socket TCP
+- `corabase.sql()` — la conexión del propietario de la base de datos es un socket TCP
 - Un cliente de Drizzle o `pg` importado directamente, por la misma razón
 - Módulos integrados de Node: `fs`, `path`, `crypto` (el módulo de Node; `globalThis.crypto` es portable), `child_process`, …
 - Paquetes construidos sobre ellos: `jsonwebtoken`, `nodemailer`, `sharp`, `bcrypt`, …
@@ -53,10 +53,10 @@ Nada de lo que se describe aquí es una restricción sobre lo que puedes escribi
 ```typescript
 import { defineFunction, isNodeRuntime } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.get("/stats", async (c) => {
         if (!isNodeRuntime()) return c.json({ error: "Not available here" }, 501);
-        const rows = await rebase.sql("SELECT count(*) AS total FROM jobs");
+        const rows = await corabase.sql("SELECT count(*) AS total FROM jobs");
         return c.json({ totalJobs: Number(rows[0]?.total ?? 0) });
     });
 });

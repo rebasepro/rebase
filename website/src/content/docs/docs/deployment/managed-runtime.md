@@ -227,7 +227,7 @@ Some details:
 
 ### Monitors and scheduled work in `/metrics`
 
-A request from a well-known uptime monitor (matched on its `User-Agent`), or one carrying an `x-rebase-probe` header with any value, is served but counted in `corabase_probe_requests_total` instead of `corabase_requests_total`, so a monitor does not read as traffic. `corabase_scheduled_jobs` is the number of enabled cron jobs registered in the app and `corabase_background_workers` is 1 while this process runs a job-queue worker; both stop while a deployment is scaled to zero, which is why a platform that sleeps idle projects reads them.
+A request from a well-known uptime monitor (matched on its `User-Agent`), or one carrying an `x-corabase-probe` header with any value, is served but counted in `corabase_probe_requests_total` instead of `corabase_requests_total`, so a monitor does not read as traffic. `corabase_scheduled_jobs` is the number of enabled cron jobs registered in the app and `corabase_background_workers` is 1 while this process runs a job-queue worker; both stop while a deployment is scaled to zero, which is why a platform that sleeps idle projects reads them.
 
 ## Environment variables and secrets
 
@@ -309,8 +309,8 @@ bucket URL to hand out.
   download URL that holds a token, valid for 300 seconds by default
   (`STORAGE_DOWNLOAD_TOKEN_TTL`, up to a week).
 
-From a function, write with `rebase.storage` (the default bucket) or
-`rebase.bucket(…)` (a named one). Your `storageAuthorize` hook still decides
+From a function, write with `corabase.storage` (the default bucket) or
+`corabase.bucket(…)` (a named one). Your `storageAuthorize` hook still decides
 whether the write is allowed.
 
 Image transforms (`?width=`, `?format=`) need `sharp`, which is a native module
@@ -329,14 +329,14 @@ import { defineFunction, getSignal, requireEnv } from "@corabase/server/function
 
 const known = new Map<string, true>(); // per instance, lost on deploy: that is fine
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.get("/voice/:id", async (c) => {
         const id = c.req.param("id").replace(/[^a-z0-9-]/gi, "");
         const key = `public/voices/${id}.mp3`;
         const url = `/api/storage/file/${key}`;
 
         if (known.has(key)) return c.redirect(url);
-        const storage = rebase.storage;
+        const storage = corabase.storage;
         if (!storage) return c.json({ error: "Storage is not configured" }, 501);
 
         const listed = await storage.listObjects(key, { maxResults: 1 });

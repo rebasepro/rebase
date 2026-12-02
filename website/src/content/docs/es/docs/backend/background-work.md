@@ -1,5 +1,5 @@
 ---
-sourceHash: 69138d0bd579d4ac
+sourceHash: 391db17cc159adc8
 title: Trabajo en segundo plano
 sidebar_label: Trabajo en segundo plano
 description: "Ejecuta trabajo después de que una función personalizada haya respondido: waitUntil, qué hace el host con él al apagarse y qué se pierde sin él."
@@ -10,11 +10,11 @@ Las tareas que deban continuar tras emitir la respuesta van en `waitUntil`:
 ```typescript
 import { defineFunction, requireAuth, waitUntil } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/orders", requireAuth, async (c) => {
         const order = await c.req.json();
         // The caller does not wait for this, but shutdown does.
-        waitUntil(c, rebase.email.send({
+        waitUntil(c, corabase.email.send({
             to: "warehouse@example.com",
             subject: "New order",
             html: "<p>Pick and pack</p>"

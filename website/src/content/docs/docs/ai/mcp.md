@@ -430,7 +430,7 @@ so. If an assistant seems to be reading the wrong database, call
 
 ### Which project a call acts on
 
-`activeProject` is machine-wide, and one server is often installed once for the whole machine. So every tool that acts on a project (all but the `rebase_project_*` registry tools, `corabase_cloud_projects_list`, `corabase_cloud_provision` and `corabase_dev_logs`) resolves its project **per call**, and takes an optional `project`: a registered project's name, or a Corabase Cloud slug or id. The call is checked against the Cloud link (`.rebase/cloud.json`) of the directory the session works in: the client's first [root](https://modelcontextprotocol.io/specification/latest/client/roots), else the server's working directory.
+`activeProject` is machine-wide, and one server is often installed once for the whole machine. So every tool that acts on a project (all but the `corabase_project_*` registry tools, `corabase_cloud_projects_list`, `corabase_cloud_provision` and `corabase_dev_logs`) resolves its project **per call**, and takes an optional `project`: a registered project's name, or a Corabase Cloud slug or id. The call is checked against the Cloud link (`.rebase/cloud.json`) of the directory the session works in: the client's first [root](https://modelcontextprotocol.io/specification/latest/client/roots), else the server's working directory.
 
 | The call | The session's directory | Result |
 |---|---|---|

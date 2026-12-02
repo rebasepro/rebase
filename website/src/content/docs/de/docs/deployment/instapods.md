@@ -1,7 +1,7 @@
 ---
 sourceHash: 7faef2ea1618130f
 title: Corabase auf InstaPods bereitstellen
-description: Bringen Sie ein frisches rebase init-Projekt auf eine Live-HTTPS-URL auf einem InstaPods-Pod – Node, PostgreSQL und Datei-Uploads auf derselben Maschine, ohne Docker.
+description: Bringen Sie ein frisches cora init-Projekt auf eine Live-HTTPS-URL auf einem InstaPods-Pod – Node, PostgreSQL und Datei-Uploads auf derselben Maschine, ohne Docker.
 sidebar_label: InstaPods
 ---
 

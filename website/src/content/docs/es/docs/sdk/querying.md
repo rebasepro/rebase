@@ -1,5 +1,5 @@
 ---
-sourceHash: 915ce2b46e824816
+sourceHash: 5d3d9fdc2d192b2f
 title: Consultar datos
 sidebar_label: Consultar datos
 description: Operaciones CRUD, constructor de consultas fluido, operadores de filtrado, ordenación, selección de columnas y agregaciones con el SDK tipado de Corabase.
@@ -431,7 +431,7 @@ const byCustomer = await client.data.orders.aggregate({
 byCustomer.meta; // { limit: 200, offset: 0, hasMore: true } — page on with offset: 200
 ```
 
-El resultado sigue siendo un array de filas; `meta` es una propiedad no enumerable en él, por lo que un operador de propagación (spread) o un `JSON.stringify` solo verá las filas. Estará presente siempre que los grupos se hayan acotado mediante un `limit`. Sin un `groupBy`, solo hay una fila, `limit` no tiene efecto y `offset` se rechaza. En una función del servidor (`rebase.data`, `context.data`), una agregación agrupada sin `limit` devuelve todos los grupos. `include` no se envía con una agregación: no hay relaciones que cargar. Los grupos pueden ordenarse con `orderBy`, ya sea por una columna de `groupBy` o por la clave de una agregación; consulta [Agregaciones y búsqueda](/docs/sdk/aggregates-and-search/).
+El resultado sigue siendo un array de filas; `meta` es una propiedad no enumerable en él, por lo que un operador de propagación (spread) o un `JSON.stringify` solo verá las filas. Estará presente siempre que los grupos se hayan acotado mediante un `limit`. Sin un `groupBy`, solo hay una fila, `limit` no tiene efecto y `offset` se rechaza. En una función del servidor (`corabase.data`, `context.data`), una agregación agrupada sin `limit` devuelve todos los grupos. `include` no se envía con una agregación: no hay relaciones que cargar. Los grupos pueden ordenarse con `orderBy`, ya sea por una columna de `groupBy` o por la clave de una agregación; consulta [Agregaciones y búsqueda](/docs/sdk/aggregates-and-search/).
 
 El objetivo principal es evitar obtener filas para reducirlas posteriormente. "Ingresos por estado" sobre un millón de pedidos se resuelve aquí en una sola consulta y una fila por estado, en contraste con un `findAll()` más un bucle en otros entornos, lo cual resulta incorrecto bajo un `limit` e inviable sin él. Se ejecuta a través del mismo controlador con alcance de petición que cualquier otra lectura, por lo que la seguridad a nivel de fila se aplica a las filas que se agregan.
 

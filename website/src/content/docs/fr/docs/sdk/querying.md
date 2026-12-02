@@ -1,5 +1,5 @@
 ---
-sourceHash: 915ce2b46e824816
+sourceHash: 5d3d9fdc2d192b2f
 title: Interroger les données
 sidebar_label: Interroger les données
 description: Opérations CRUD, query builder fluide, opérateurs de filtrage, tri, sélection de colonnes et agrégats avec le SDK typé Corabase.
@@ -430,7 +430,7 @@ const byCustomer = await client.data.orders.aggregate({
 byCustomer.meta; // { limit: 200, offset: 0, hasMore: true } — page on with offset: 200
 ```
 
-Le résultat reste un tableau de lignes ; `meta` est une propriété non énumérable sur celui-ci, de sorte qu'une décomposition (spread) ou un `JSON.stringify` ne voit que les lignes. Elle est présente dès lors que les groupes ont été tronqués à une `limit`. Sans `groupBy`, il n'y a qu'une seule ligne, `limit` n'a aucun effet et `offset` est refusé. Dans une fonction serveur (`rebase.data`, `context.data`), un agrégat groupé sans `limit` renvoie l'ensemble des groupes. `include` n'est pas envoyé avec un agrégat : il n'a aucune relation à charger. Les groupes peuvent être triés avec `orderBy`, par une colonne `groupBy` ou par la clé d'un agrégat — voir [Agrégats et recherche](/docs/sdk/aggregates-and-search/).
+Le résultat reste un tableau de lignes ; `meta` est une propriété non énumérable sur celui-ci, de sorte qu'une décomposition (spread) ou un `JSON.stringify` ne voit que les lignes. Elle est présente dès lors que les groupes ont été tronqués à une `limit`. Sans `groupBy`, il n'y a qu'une seule ligne, `limit` n'a aucun effet et `offset` est refusé. Dans une fonction serveur (`corabase.data`, `context.data`), un agrégat groupé sans `limit` renvoie l'ensemble des groupes. `include` n'est pas envoyé avec un agrégat : il n'a aucune relation à charger. Les groupes peuvent être triés avec `orderBy`, par une colonne `groupBy` ou par la clé d'un agrégat — voir [Agrégats et recherche](/docs/sdk/aggregates-and-search/).
 
 Tout l'intérêt est de ne pas récupérer de lignes pour les réduire. Le « chiffre d'affaires par statut » sur un million de commandes représente ici une seule requête et une seule ligne par statut, contre un `findAll()` suivi d'une boucle partout ailleurs — ce qui est incorrect sous une `limit` et inabordable sans elle. L'opération s'exécute via le même handle délimité à la requête que toutes les autres lectures, de sorte que la sécurité au niveau des lignes s'applique aux lignes agrégées.
 

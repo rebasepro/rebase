@@ -1,5 +1,5 @@
 ---
-sourceHash: 2712627a25602ecb
+sourceHash: 0566eb7e2481737d
 title: Endpunkt-Index
 sidebar_label: Endpunkt-Index
 description: Jede HTTP-Route, die ein Corabase-Backend bereitstellt – Daten, Auth, Speicher, Admin, Meta – mit dem jeweiligen Gate und der Seite, die sie erklärt.
@@ -295,7 +295,7 @@ jede Anfrage mit `404 SCHEMA_UNAVAILABLE`: Es gibt keinen Aufrufer, für den gef
 `auth.requireAuth: false` ändert daran nichts.
 
 Antworten enthalten `ETag: W/"<schema version>-<view>"`, `Cache-Control: private,
-no-cache` und den Header `x-rebase-schema`; eine Anfrage, deren `If-None-Match`
+no-cache` und den Header `x-corabase-schema`; eine Anfrage, deren `If-None-Match`
 das aktuelle Tag nennt, erhält `304`. Das Tag ändert sich, sobald sich das Schema ändert,
 einschließlich nach einer Live-Schema-Bearbeitung.
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: f5274198b7a3cbfb
+sourceHash: a7bc2900c3e30231
 title: O Endpoint MCP Remoto
 sidebar_label: Endpoint MCP remoto
 description: Sirva MCP a partir de um backend implantado em /mcp, para que as pessoas que usam seu app possam conectar o Claude ou o Cursor como elas mesmas — OAuth com uma tela de consentimento, dezessete ferramentas sob três escopos, cada chamada sob sua própria segurança em nível de linha.
@@ -44,6 +44,7 @@ no terminal ou no `.env` ainda tem precedência, incluindo `false`. O banner de 
 exibe o endpoint em uma linha `MCP:` assim que ele for montado.
 
 ## Conectando um cliente
+<span class="since-badge" data-since="0.42">A partir do 0.42</span>
 
 ```bash
 cora mcp connect            # pick the clients to connect, from a list
@@ -78,7 +79,7 @@ não responde nada ali, e o comando informa como ativá-lo.
 
 O servidor é registrado com o nome do projeto, com `-local` para uma instância nesta
 máquina, de modo que um projeto local e um implantado possam ambos estar conectados; `--name`
-altera isso. Ele nunca é chamado de `rebase`, o nome do [servidor MCP de desenvolvedor](/docs/ai/mcp/)
+altera isso. Ele nunca é chamado de `corabase`, o nome do [servidor MCP de desenvolvedor](/docs/ai/mcp/)
 no `.mcp.json` de um projeto, o qual um segundo servidor com o mesmo nome ocultaria.
 
 O painel de administração oferece os mesmos passos. Seu drawer possui um botão **Connect AI**

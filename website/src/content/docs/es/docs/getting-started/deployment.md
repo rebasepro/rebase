@@ -1,5 +1,5 @@
 ---
-sourceHash: a8afdb7ca2dd6a1f
+sourceHash: 4e8e67d04352d5c4
 title: Despliegue
 sidebar_label: Despliegue
 description: Despliega tu proyecto Corabase en producción usando Docker, plataformas en la nube o configuraciones manuales.
@@ -7,7 +7,7 @@ description: Despliega tu proyecto Corabase en producción usando Docker, plataf
 
 ## Qué sirve un despliegue
 
-Un proyecto de Corabase se despliega como **un único servidor** (en Corabase Cloud: `https://<project>.rebase.website`). Ese servidor gestiona:
+Un proyecto de Corabase se despliega como **un único servidor** (en Corabase Cloud: `https://<project>.corabase.net`). Ese servidor gestiona:
 
 - **`/api/*`** — la API de datos, autenticación, tiempo real y almacenamiento
 - **todo lo demás** — tu `frontend/` compilado como una SPA estática

@@ -65,7 +65,7 @@ two backends in one process, call the steps yourself. See
 
 ## Where each option lives
 
-That call is the **ejected** shape — the one you write yourself after `rebase
+That call is the **ejected** shape — the one you write yourself after `cora
 eject`, or in a custom server. A scaffolded project does not have it: the
 published runtime boots the project, and each option arrives as an environment
 variable in `.env`, an export from `backend/storage.ts` or `backend/hooks.ts`,
@@ -289,6 +289,7 @@ The rest of `CorabaseBackendConfig` is either documented on its own page (`auth`
 disagree with the runtime about what this process is.
 
 ## The Backend Instance
+<span class="since-badge" data-since="0.42">Since 0.42</span>
 
 `initializeCorabaseBackend` returns the backend it built, already mounted and
 started. Its type is `CorabaseBackendInstance`, which is `CorabaseBackend`, the
@@ -313,12 +314,12 @@ instance.shutdown()          // Drain and stop; also closes the server it was gi
 ```
 
 It also carries
-`rebase`, the in-process client, `fetch(request)`, `routes`, the route groups
+`corabase`, the in-process client, `fetch(request)`, `routes`, the route groups
 as Hono sub-apps, `services`, its own JWT keys, access model, API-key store and
 rate limiters, and `verifyCredential(token)`; see
 [Custom Server Integration](/docs/backend/custom-server/).
 
-> **Note:** While the `instance` exposes these internal services, application code (such as custom functions and cron jobs) should use the `rebase` singleton from `@corabase/server` to interact with the backend API. Inside a request, cron run or job, `rebase` is the backend serving it; elsewhere it is the process default, which `initializeCorabaseBackend` sets to its backend.
+> **Note:** While the `instance` exposes these internal services, application code (such as custom functions and cron jobs) should use the `corabase` singleton from `@corabase/server` to interact with the backend API. Inside a request, cron run or job, `corabase` is the backend serving it; elsewhere it is the process default, which `initializeCorabaseBackend` sets to its backend.
 
 ## REST API
 

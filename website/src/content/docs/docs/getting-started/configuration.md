@@ -66,7 +66,7 @@ All configuration is done via environment variables in your `.env` file at the p
 >
 > Baking an absolute URL into a production bundle works right up until a second
 > hostname points at the same app: a custom domain then loads the page from
-> `example.com` and calls the API on `example.rebase.website`, which is
+> `example.com` and calls the API on `example.corabase.net`, which is
 > cross-origin, so every request fails preflight. Allowing the origin in CORS
 > does **not** fix it either — the refresh cookie is `SameSite=Lax` and is not
 > sent cross-site, so you would clear the console errors and still have broken
@@ -226,7 +226,7 @@ ships), `STORAGE_POLICIES`, `STORAGE_PUBLIC_READ`, or `STORAGE_ALLOW_ANY_AUTHENT
 | `DB_POOL_IDLE_TIMEOUT` | Milliseconds an idle connection is kept | `30000` |
 | `DB_POOL_CONNECT_TIMEOUT` | Milliseconds to wait for a connection | `10000` |
 | `DATABASE_DIRECT_URL` | Direct (non-pooled) connection. [Realtime](/docs/backend/realtime) needs one: `LISTEN`/`NOTIFY` does not survive a transaction pooler such as PgBouncer, and without it change notifications are disabled with a warning rather than silently lost. The [job worker](/docs/backend/jobs) holds its wake-up `LISTEN` on it too. Fills the Postgres adapter's `directConnectionString` when that is unset. | — |
-| `DATABASE_READ_URL` | Read replica, such as a hot standby. When it names another server, signed-in reads (lists, single rows, counts, aggregates) are served there under the same row-level security; writes, sign-in, realtime, crons, jobs, the SQL console and `rebase.sql` stay on the primary. A reader who just wrote reads from the primary for `CORABASE_READ_STICKY_MS`, and everyone does while the replica is more than `CORABASE_READ_MAX_LAG_MS` behind or failing. Fills the Postgres adapter's `readConnectionString` when that is unset; up to and including 0.28 the replica's pool was opened and never read from. | — |
+| `DATABASE_READ_URL` | Read replica, such as a hot standby. When it names another server, signed-in reads (lists, single rows, counts, aggregates) are served there under the same row-level security; writes, sign-in, realtime, crons, jobs, the SQL console and `corabase.sql` stay on the primary. A reader who just wrote reads from the primary for `CORABASE_READ_STICKY_MS`, and everyone does while the replica is more than `CORABASE_READ_MAX_LAG_MS` behind or failing. Fills the Postgres adapter's `readConnectionString` when that is unset; up to and including 0.28 the replica's pool was opened and never read from. | — |
 | `CORABASE_READ_STICKY_MS` | After a write, how long the same user's reads go to the primary, so a save followed by a list shows the save. Per server instance. | `5000` |
 | `CORABASE_READ_MAX_LAG_MS` | Replica lag past which every read goes to the primary. | `1000` |
 | `DATABASE_POOLED` | `true` when `DATABASE_URL` goes through a transaction-mode pooler such as PgBouncer. The pool then sends no `search_path` or `statement_timeout` at connect (the pooler would refuse or drop them) and sets both in each transaction; the boot gives the database role a default `search_path` of `public` for statements outside one. `DATABASE_DIRECT_URL` becomes required, and realtime, the job worker's wake-up, index builds, branching and the SQL console all use it. The replica's URL is taken to be pooled too. `DATABASE_POOLED__<KEY>` for another data source. | — |
@@ -254,7 +254,7 @@ image. A project that has ejected owns these decisions in its own code instead.
 | `CORABASE_STUDIO_DIR` | Directory containing the prebuilt admin panel served at `/_studio`. Defaults to `/studio` in the container image. | `/studio` |
 | `CORABASE_HISTORY` | Record [entity change history](/docs/backend/history). | `true` |
 | `CORABASE_COMPRESSION` | gzip/brotli responses. | `true` |
-| `CORABASE_PUSH` | `true` turns on [push notifications](/docs/backend/push-notifications/): the `/api/push` routes, the `cora.push_subscriptions` table and `rebase.push`. | `false` |
+| `CORABASE_PUSH` | `true` turns on [push notifications](/docs/backend/push-notifications/): the `/api/push` routes, the `cora.push_subscriptions` table and `corabase.push`. | `false` |
 | `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` | The VAPID key pair push messages are signed with. Outside production a pair is generated and kept in `.rebase-dev-secrets.json` when unset; in production push stays off without them. | — |
 | `CORABASE_VAPID_SUBJECT` | A `mailto:` address or `https://` URL the push services can contact. Defaults to the origin of an `https` `CORABASE_PUBLIC_URL`. | — |
 | `CORABASE_MAX_BODY_SIZE` | Maximum request body, **in bytes** (`10485760`, not `10MB` — a value that is not a number refuses to boot rather than silently removing the limit). `0` turns the limit off. | `10485760` (10 MiB) |
@@ -313,7 +313,7 @@ combinations refuse to boot — is on
 | `CORABASE_JOB_WORKERS` | Override whether this process runs job-queue workers. Unset follows the role. | — |
 | `CORABASE_FUNCTIONS_ONLY` | Serve only the named custom functions in this process. | — |
 | `CORABASE_FUNCTIONS_EXCLUDE` | Serve every custom function except the named ones. | — |
-| `CORABASE_FUNCTIONS_UPSTREAM` | Where the API process forwards a function request it does not serve itself. On a `worker`, where its own `rebase.functions` calls go. An `http(s)` URL. | — |
+| `CORABASE_FUNCTIONS_UPSTREAM` | Where the API process forwards a function request it does not serve itself. On a `worker`, where its own `corabase.functions` calls go. An `http(s)` URL. | — |
 
 ### MCP surface
 
@@ -407,7 +407,7 @@ the exact variable it is reading and whether it is set.
 
 ### The CLI's own environment
 
-Read by `rebase`, not by the server. Nothing here affects a deployment.
+Read by `cora`, not by the server. Nothing here affects a deployment.
 
 | Variable | Description | Default |
 |----------|-------------|---------|
@@ -543,7 +543,7 @@ otherwise it keeps asking for `/api/...` and gets a 404 for everything:
 ```typescript
 import { createCorabaseClient } from "@corabase/client";
 
-export const rebase = createCorabaseClient({
+export const corabase = createCorabaseClient({
     baseUrl: "https://api.example.com",
     apiPath: "/v1"          // must match the backend's basePath
 });

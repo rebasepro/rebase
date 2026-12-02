@@ -1,5 +1,5 @@
 ---
-sourceHash: 619e2f1b6d7050e6
+sourceHash: 5cffa0a3a1178e3e
 title: Compétences d'agent
 sidebar_label: Compétences d'agent
 description: cora skills install écrit 24 compétences de référence Corabase dans votre dépôt, selon la structure attendue par votre assistant IA — Cursor, Claude Code, Windsurf, Gemini CLI et Antigravity.
@@ -159,7 +159,7 @@ Sans `--agent`, elle rafraîchit les assistants dont les répertoires existent d
 dans le projet. Les commandes se terminent également par une ligne lorsqu'une version plus récente de Corabase est disponible, afin qu'un
 assistant travaillant dans le projet prenne connaissance de la nouvelle version sans avoir à être prévenu.
 
-Chaque répertoire cible contient un manifeste `.rebase-skills.json` de ce que la
+Chaque répertoire cible contient un manifeste `.corabase-skills.json` de ce que la
 commande a écrit, afin qu'une réexécution puisse distinguer une modification personnelle d'une copie issue d'une version antérieure. Commitez-le
 avec les compétences.
 
@@ -192,7 +192,7 @@ de travail — ce qui est utile pour un dépôt frontend distinct qui communique
 | `corabase-custom-functions` | Points de terminaison d'API personnalisés via la découverte de fonctions basée sur les fichiers |
 | `corabase-cron-jobs` | Planification de tâches d'arrière-plan récurrentes |
 | `corabase-webhooks` | Webhooks HTTP sortants, signatures HMAC, nouvelles tentatives et backoff |
-| `corabase-email` | SMTP, modèles, fournisseurs personnalisés, le singleton `rebase.email` |
+| `corabase-email` | SMTP, modèles, fournisseurs personnalisés, le singleton `corabase.email` |
 | `corabase-entity-history` | Gestion des versions d'entités, suivi des modifications, journaux d'audit, restauration |
 | `corabase-admin` | Navigation dans le panneau d'administration, tiroirs latéraux, URLs, intégration de panneaux de collections |
 | `corabase-customize-admin` | Personnalisation de l'administration avec des composants React — singletons, pages de paramètres, actions groupées, modes de vue, champs personnalisés, remplacement d'éléments intégrés |

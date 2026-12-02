@@ -1,5 +1,5 @@
 ---
-sourceHash: 06d39578ab94d20d
+sourceHash: 018a1eda6e24111d
 title: Escritura de datos
 sidebar_label: Escritura de datos
 description: create, upsert, update y delete con el SDK — operaciones de campo, escrituras condicionales, claves de idempotencia, escrituras por lotes y escritura entre tablas en una sola transacción.
@@ -442,7 +442,7 @@ ejecutar un bucle.
 
 `idempotencyKey` y `returning` funcionan del mismo modo que en cualquier otra escritura.
 
-En el lado del servidor, `rebase.dataAsAdmin.batch([...])` y `context.data.batch([...])`
+En el lado del servidor, `corabase.dataAsAdmin.batch([...])` y `context.data.batch([...])`
 aceptan las mismas operaciones y devuelven el mismo resultado, dentro de la propia
 transacción de quien realiza la llamada. `batch` es una palabra reservada allí del mismo
 modo que `table`: se accede a una tabla cuyo descriptor sea `batch` mediante

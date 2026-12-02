@@ -1,5 +1,5 @@
 ---
-sourceHash: 627efbc5f4da5a31
+sourceHash: 35916286818d70f4
 title: Distribuzione di Corabase su AWS
 description: Distribuisci la tua istanza Corabase in modo sicuro su Amazon Web Services utilizzando RDS e AWS App Runner con una forte attenzione all'Europa.
 sidebar_label: AWS
@@ -39,11 +39,11 @@ FROM rebasepro/server:0.41.0
 COPY dist-bundle /bundle
 ```
 
-1. Accedi a **Elastic Container Registry** e crea un repository privato chiamato `rebase-backend`.
+1. Accedi a **Elastic Container Registry** e crea un repository privato chiamato `corabase-backend`.
 2. Recupera i comandi di push mostrati da AWS nella console — gestiscono l'autenticazione Docker.
 3. Compila ed esegui il push, dalla root del progetto:
    ```bash
-   docker build -t rebase-backend .
+   docker build -t corabase-backend .
    ```
 4. Applica il tag ed esegui il push nel tuo repository ECR.
 
@@ -55,7 +55,7 @@ App Runner è il modo più semplice per eseguire container su AWS senza dover ge
 
 1. Accedi ad **AWS App Runner** e fai clic su **Create service**.
 2. Seleziona **Container registry** e scegli **Amazon ECR**.
-3. Sfoglia e seleziona la tua immagine `rebase-backend`.
+3. Sfoglia e seleziona la tua immagine `corabase-backend`.
 4. In **Service settings**, imposta la porta su **8080** — la porta su cui l'immagine di runtime è in ascolto, a meno che `PORT` non indichi diversamente.
 5. Imposta il percorso di **health check** su `/livez`. Non `/health`: quest'ultimo esegue un round-trip verso il database, quindi una liveness probe su di esso riavvierebbe un servizio perfettamente integro durante un breve singhiozzo del database.
 6. Aggiungi le variabili d'ambiente:

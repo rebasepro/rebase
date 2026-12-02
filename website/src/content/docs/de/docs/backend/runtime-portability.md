@@ -1,5 +1,5 @@
 ---
-sourceHash: 5c9e1fce146b9f33
+sourceHash: 8c7cf274a65ba6d7
 title: Laufzeit-Portabilität
 sidebar_label: Laufzeit-Portabilität
 description: Was eine Custom Function importiert, entscheidet darüber, ob sie außerhalb eines Node-Prozesses ausgeführt werden kann – was portabel ist, was Node-exklusiv ist und wie cora build und cora doctor dies melden.
@@ -12,14 +12,14 @@ Nichts davon schränkt ein, was Sie heute schreiben können. Jedes Corabase-Depl
 **Portabel – funktioniert auf jeder Runtime:**
 
 - Alles, was aus `@corabase/server/functions` exportiert wird
-- `getDriver(c)` und `rebase.dataAsAdmin` – beide kommunizieren über dieselbe Verbindung, egal wo sie laufen
-- `rebase.auth`, `rebase.storage`, `rebase.email`
+- `getDriver(c)` und `corabase.dataAsAdmin` – beide kommunizieren über dieselbe Verbindung, egal wo sie laufen
+- `corabase.auth`, `corabase.storage`, `corabase.email`
 - `fetch`, `Request`/`Response`, `URL`, `crypto.subtle`, `TextEncoder` – die Web-Plattform
 - Jede Abhängigkeit, die kein Node benötigt
 
 **Node-exklusiv:**
 
-- `rebase.sql()` – die Datenbank-Owner-Verbindung ist ein TCP-Socket
+- `corabase.sql()` – die Datenbank-Owner-Verbindung ist ein TCP-Socket
 - Ein direkt importierter Drizzle- oder `pg`-Client aus demselben Grund
 - Integrierte Node-Module: `fs`, `path`, `crypto` (das Node-Modul – `globalThis.crypto` ist portabel), `child_process`, …
 - Pakete, die darauf aufbauen: `jsonwebtoken`, `nodemailer`, `sharp`, `bcrypt`, …
@@ -53,10 +53,10 @@ Nichts davon schränkt ein, was Sie heute schreiben können. Jedes Corabase-Depl
 ```typescript
 import { defineFunction, isNodeRuntime } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.get("/stats", async (c) => {
         if (!isNodeRuntime()) return c.json({ error: "Not available here" }, 501);
-        const rows = await rebase.sql("SELECT count(*) AS total FROM jobs");
+        const rows = await corabase.sql("SELECT count(*) AS total FROM jobs");
         return c.json({ totalJobs: Number(rows[0]?.total ?? 0) });
     });
 });

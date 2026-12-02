@@ -1,5 +1,5 @@
 ---
-sourceHash: 69138d0bd579d4ac
+sourceHash: 391db17cc159adc8
 title: Hintergrundarbeiten
 sidebar_label: Hintergrundarbeiten
 description: "Arbeit ausführen, nachdem eine Custom Function geantwortet hat: waitUntil, was der Host beim Herunterfahren damit macht und was ohne es verloren geht."
@@ -10,11 +10,11 @@ Arbeiten, die über die Antwort hinaus fortgeführt werden sollen, gehören in `
 ```typescript
 import { defineFunction, requireAuth, waitUntil } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/orders", requireAuth, async (c) => {
         const order = await c.req.json();
         // The caller does not wait for this, but shutdown does.
-        waitUntil(c, rebase.email.send({
+        waitUntil(c, corabase.email.send({
             to: "warehouse@example.com",
             subject: "New order",
             html: "<p>Pick and pack</p>"

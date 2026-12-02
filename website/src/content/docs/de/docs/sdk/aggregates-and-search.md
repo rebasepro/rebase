@@ -1,5 +1,5 @@
 ---
-sourceHash: 40624a66a6aed398
+sourceHash: 936c4264b9b065b6
 title: Aggregate und Suche
 sidebar_label: Aggregate & Suche
 description: "Zählen, summieren und gruppieren mit dem SDK, in JSON-Spalten filtern und Volltext- sowie Vektorsuche über den Client ausführen."
@@ -133,7 +133,7 @@ GET /api/data/orders/aggregate?select=count()&groupBy=customer&orderBy=count:des
 
 Ein Aggregat liest die gespeicherten Werte und führt niemals `afterRead` aus. Bei einer Tabelle, die durch einen `afterRead`-Hook umgeschrieben wird – sei es global, auf Tabellenebene oder über das `.transform()` einer Spalte –, werden sowohl über HTTP als auch in-process ausschließlich `count()` und `fingerprint()` ohne `groupBy` bereitgestellt; alles andere führt zu einem `400 AGGREGATE_MASKED_BY_AFTER_READ`, da eine Summe, ein Maximum oder eine Gruppe Werte lesen würde, die der Hook verbirgt.
 
-Im SDK akzeptiert `aggregate()` dasselbe `orderBy` wie `find()` – ein `[key, "asc" | "desc"]`-Tupel oder eine Liste davon –, wobei der Schlüssel eine `groupBy`-Spalte oder ein Ergebnisschlüssel ist. Beide sind typisiert: Bei einem generierten Modell führt ein Schlüssel, der keines von beidem ist, zu einem Kompilierungsfehler. In-Process (`rebase.data`) werden die Gruppen in derselben Reihenfolge wie über HTTP zurückgegeben.
+Im SDK akzeptiert `aggregate()` dasselbe `orderBy` wie `find()` – ein `[key, "asc" | "desc"]`-Tupel oder eine Liste davon –, wobei der Schlüssel eine `groupBy`-Spalte oder ein Ergebnisschlüssel ist. Beide sind typisiert: Bei einem generierten Modell führt ein Schlüssel, der keines von beidem ist, zu einem Kompilierungsfehler. In-Process (`corabase.data`) werden die Gruppen in derselben Reihenfolge wie über HTTP zurückgegeben.
 
 ```ts
 const topCustomers = await client.data.orders.aggregate({

@@ -1,5 +1,5 @@
 ---
-sourceHash: 288b0bf72a4a07de
+sourceHash: cd389a6d324b5471
 title: Firestore ao lado do Postgres
 sidebar_label: Firebase
 description: "Exiba coleções do Firestore no CMS ao lado das suas tabelas Postgres: defineFirestoreCollection, useFirestoreDataSource, externalCollections e referências que cruzam documentos do Firestore e linhas do Postgres em ambas as direções."
@@ -207,12 +207,12 @@ ambiente de desenvolvimento.
 
 ## Um painel apenas com Firestore
 
-O `RebaseFirebaseApp` é um painel completo baseado exclusivamente no Firebase: login com
+O `CorabaseFirebaseApp` é um painel completo baseado exclusivamente no Firebase: login com
 Firebase Auth, roteamento e as coleções que você passar, sem a necessidade de nenhum backend Corabase.
 
 ```tsx
 import React from "react";
-import { RebaseFirebaseApp, defineFirestoreCollection } from "@corabase/firebase";
+import { CorabaseFirebaseApp, defineFirestoreCollection } from "@corabase/firebase";
 
 const firebaseConfig = { projectId: "acme-ops", apiKey: "…", appId: "…" };
 
@@ -226,7 +226,7 @@ const events = defineFirestoreCollection({
 });
 
 export default function App() {
-    return <RebaseFirebaseApp
+    return <CorabaseFirebaseApp
         name="My Project"
         firebaseConfig={firebaseConfig}
         collections={[events]}

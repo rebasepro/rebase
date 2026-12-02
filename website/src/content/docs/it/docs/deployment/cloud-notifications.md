@@ -1,5 +1,5 @@
 ---
-sourceHash: ef810ad3426312b2
+sourceHash: be75eb411415b573
 title: Notifiche di Cloud
 sidebar_label: Notifiche
 description: Come Corabase Cloud avvisa le persone quando un deploy fallisce, i backup si fermano, un pagamento viene rifiutato o l'utilizzo supera l'80% — webhook firmati verso Slack, Discord o qualsiasi URL, ed email per singola persona.
@@ -19,7 +19,7 @@ console o con la CLI:
 
 ```bash
 cora cloud notifications add https://hooks.slack.com/services/T000/B000/XXXX
-cora cloud notifications add https://ops.example.com/rebase --events deploy.failed,backup.unhealthy
+cora cloud notifications add https://ops.example.com/corabase --events deploy.failed,backup.unhealthy
 cora cloud notifications test <id>
 cora cloud notifications            # each destination, and how its last delivery went
 cora cloud notifications remove <id>

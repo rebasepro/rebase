@@ -1,5 +1,5 @@
 ---
-sourceHash: a8afdb7ca2dd6a1f
+sourceHash: 4e8e67d04352d5c4
 title: Deployment
 sidebar_label: Deployment
 description: Distribuisci il tuo progetto Corabase in produzione utilizzando Docker, piattaforme cloud o configurazioni manuali.
@@ -7,7 +7,7 @@ description: Distribuisci il tuo progetto Corabase in produzione utilizzando Doc
 
 ## Cosa gestisce un deployment
 
-Un progetto Corabase viene distribuito come **un unico server** (su Corabase Cloud: `https://<project>.rebase.website`). Quel server gestisce:
+Un progetto Corabase viene distribuito come **un unico server** (su Corabase Cloud: `https://<project>.corabase.net`). Quel server gestisce:
 
 - **`/api/*`** — l'API dei dati, l'autenticazione, il realtime e lo storage
 - **tutto il resto** — la tua cartella `frontend/` compilata come SPA statica

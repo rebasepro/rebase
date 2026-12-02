@@ -53,7 +53,7 @@ call context: `user.roles` on the authenticated request.
 ### Why `admin` always passes
 
 Every baseline policy Corabase injects carries a `rolesOverlap(['admin'])` arm, and
-`rebase.dataAsAdmin` runs as `{ uid: "service", roles: ["admin"] }`. A field rule
+`corabase.dataAsAdmin` runs as `{ uid: "service", roles: ["admin"] }`. A field rule
 that could lock an administrator out of a column of their own database would
 also lock the Studio out of rendering it and the CLI out of exporting it. If you
 need a column no administrator reads through the API, that is `read: []`.
@@ -276,7 +276,7 @@ posts and never reads back appears in the request body and not in the row.
 
 ## In-process writes
 
-In-process writes — `context.data` in a hook, `rebase.dataAsAdmin` in a hook,
+In-process writes — `context.data` in a hook, `corabase.dataAsAdmin` in a hook,
 a function or a cron job — do not pass through the write check: `.readOnly()`,
 a per-field `access.write` and `.private()` are rules of the API boundary.
 That is what makes the rule enforceable at all: something has to be able to
@@ -285,9 +285,9 @@ link bound to it alike: server stamps win over a supplied value, a row cannot
 change tenant, and its key cannot change. Row-level security applies
 everywhere.
 
-Reads through `rebase.dataAsAdmin` hold the `admin` role, so a role rule does not
+Reads through `corabase.dataAsAdmin` hold the `admin` role, so a role rule does not
 hide anything from them. `[]` still does — including from `dataAsAdmin`. Use
-[`rebase.sql()`](/docs/backend/custom-functions) if you need the raw column.
+[`corabase.sql()`](/docs/backend/custom-functions) if you need the raw column.
 
 ## Validation
 

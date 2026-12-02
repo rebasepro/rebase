@@ -1,5 +1,5 @@
 ---
-sourceHash: 619e2f1b6d7050e6
+sourceHash: 5cffa0a3a1178e3e
 title: Habilidades de agente
 sidebar_label: Habilidades de agente
 description: cora skills install escribe 24 habilidades de referencia de Corabase en tu repositorio, en la estructura que espera tu asistente de IA — Cursor, Claude Code, Windsurf, Gemini CLI y Antigravity.
@@ -160,7 +160,7 @@ Sin `--agent`, actualiza los asistentes cuyos directorios ya tiene el proyecto.
 Los comandos también terminan con una línea cuando se publica una versión más reciente de Corabase, de modo que un
 asistente que trabaja en el proyecto se entera del nuevo lanzamiento sin que se lo indiquen.
 
-Cada directorio de destino contiene un manifiesto `.rebase-skills.json` con lo que
+Cada directorio de destino contiene un manifiesto `.corabase-skills.json` con lo que
 escribió el comando, de modo que una nueva ejecución pueda distinguir una edición manual de la copia de una versión anterior. Haz
 commit de él junto con las habilidades.
 
@@ -193,7 +193,7 @@ de trabajo actual; esto es útil para un repositorio de frontend independiente q
 | `corabase-custom-functions` | Endpoints de API personalizados mediante descubrimiento de funciones basado en archivos |
 | `corabase-cron-jobs` | Programación de tareas periódicas en segundo plano |
 | `corabase-webhooks` | Webhooks HTTP salientes, firmas HMAC, reintentos y retroceso |
-| `corabase-email` | SMTP, plantillas, proveedores personalizados, el singleton `rebase.email` |
+| `corabase-email` | SMTP, plantillas, proveedores personalizados, el singleton `corabase.email` |
 | `corabase-entity-history` | Control de versiones de entidades, seguimiento de cambios, registros de auditoría, reversión |
 | `corabase-admin` | Navegación por el panel de administración, paneles laterales, URLs, incrustación de paneles de colecciones |
 | `corabase-customize-admin` | Personalización del panel de administración con componentes de React: singletons, páginas de configuración, acciones masivas, modos de vista, campos personalizados, reemplazo de elementos integrados |

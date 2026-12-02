@@ -10,7 +10,7 @@ Corabase runs table hooks at two levels, both of the `TableHooks` type from
 `@corabase/server/schema`:
 
 - **[Table hooks](/docs/collections/callbacks)**: the `hooks` key of a `defineTable`. They run only for that table.
-- **Global hooks**: exported as `hooks` from `backend/hooks.ts`. They fire on **every** table, on every data path (REST API, WebSocket / realtime, MCP, server-side `rebase.dataAsAdmin`). The one writer they do not see is the auth system: sign-up, OAuth sign-in and the admin's user management write user rows directly and run the [auth hooks](/docs/backend/authentication/) (`afterUserCreate`, …) instead.
+- **Global hooks**: exported as `hooks` from `backend/hooks.ts`. They fire on **every** table, on every data path (REST API, WebSocket / realtime, MCP, server-side `corabase.dataAsAdmin`). The one writer they do not see is the auth system: sign-up, OAuth sign-in and the admin's user management write user rows directly and run the [auth hooks](/docs/backend/authentication/) (`afterUserCreate`, …) instead.
 
 Use global hooks for:
 - **Row scoping** — `beforeQuery` on every table, so a tenant's reads are narrowed in one place instead of per table. See [`beforeQuery`](/docs/collections/callbacks#beforequery).
@@ -102,7 +102,7 @@ Each hook receives a single props object. Common fields:
 
 `context.user` contains the authenticated user (`uid`, `roles`, etc.). A request with no token, where the API lets one in, carries the anonymous identity `{ uid: "anonymous", roles: ["anon"] }` rather than `undefined`.
 
-`context.credential` names the API key a write was made with: `{ kind, id, name }`, where `kind` is `"personal"` or `"service"`. A personal key acts as its owner, so `context.user` is the owner whether they saved by hand or a CI job wrote with their key; `context.credential` tells the two apart. It is set on the data API, the realtime socket and `/mcp`, and absent for a session, the service key, server-context work (`rebase.dataAsAdmin`, crons) and in the browser. It never carries the secret.
+`context.credential` names the API key a write was made with: `{ kind, id, name }`, where `kind` is `"personal"` or `"service"`. A personal key acts as its owner, so `context.user` is the owner whether they saved by hand or a CI job wrote with their key; `context.credential` tells the two apart. It is set on the data API, the realtime socket and `/mcp`, and absent for a session, the service key, server-context work (`corabase.dataAsAdmin`, crons) and in the browser. It never carries the secret.
 
 `table` is always there. A global hook fires for every table, so it is the one
 tier that is registered independently of any of them — but it is still never
@@ -233,10 +233,10 @@ export const hooks: TableHooks = {
 // ✓ The read and the audit row are two operations, and only the second writes.
 import { defineFunction, getUserId, requireAuth, requireDriver } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.get("/:id", requireAuth, async (c) => {
         const article = await requireDriver(c).fetchOne({ path: "articles", id: c.req.param("id") });
-        await rebase.dataAsAdmin.read_log.create({ path: "articles", uid: getUserId(c) });
+        await corabase.dataAsAdmin.read_log.create({ path: "articles", uid: getUserId(c) });
         return c.json(article);
     });
 });

@@ -1,5 +1,5 @@
 ---
-sourceHash: 4c853421f48123c8
+sourceHash: addcfce6d28710cc
 title: Vues
 sidebar_label: Vues
 description: "Servez une vue SQL ou une vue matérialisée en lecture seule avec defineView : des vues security_invoker régies par les tables qu'elles lisent, des vues matérialisées filtrées par rôles, rafraîchies à la demande, créées par db push."
@@ -71,9 +71,9 @@ export const langs = defineView("langs", {
 
 Postgres n'applique aucune sécurité au niveau des lignes sur une vue matérialisée : quiconque peut la lire lit l'intégralité de son contenu. Corabase ne la sert donc qu'aux appelants disposant de l'un des `roles` (`["admin"]` par défaut, détenu par `dataAsAdmin`) et refuse tous les autres avec une erreur `403 VIEW_NOT_READABLE`. N'y mettez rien que ses lecteurs ne soient pas autorisés à voir.
 
-Cette règle est également appliquée dans la base de données, de sorte que le [SQL exécuté en tant qu'appelant](/docs/backend/custom-functions/#3-getsqlc--sql-as-the-caller) s'y conforme aussi. Les lignes sont stockées sous `<view>_rebase_rows`, que seul le propriétaire de la base de données peut lire, et le propre nom de la vue est une vue par-dessus celles-ci qui ne renvoie des lignes qu'à un appelant disposant de l'un des `roles`, ainsi qu'au serveur lui-même (`rebase.sql()`, crons). Interrogez le nom de la vue, jamais les lignes stockées.
+Cette règle est également appliquée dans la base de données, de sorte que le [SQL exécuté en tant qu'appelant](/docs/backend/custom-functions/#3-getsqlc--sql-as-the-caller) s'y conforme aussi. Les lignes sont stockées sous `<view>_rebase_rows`, que seul le propriétaire de la base de données peut lire, et le propre nom de la vue est une vue par-dessus celles-ci qui ne renvoie des lignes qu'à un appelant disposant de l'un des `roles`, ainsi qu'au serveur lui-même (`corabase.sql()`, crons). Interrogez le nom de la vue, jamais les lignes stockées.
 
-Les lignes reflètent l'état lors du dernier rafraîchissement. Rafraîchissez avec `refresh()` — sur le serveur via `rebase.dataAsAdmin.langs.refresh()`, ou depuis un client connecté avec l'un des rôles requis — ou par HTTP :
+Les lignes reflètent l'état lors du dernier rafraîchissement. Rafraîchissez avec `refresh()` — sur le serveur via `corabase.dataAsAdmin.langs.refresh()`, ou depuis un client connecté avec l'un des rôles requis — ou par HTTP :
 
 ```typescript
 await client.data.langs.refresh();

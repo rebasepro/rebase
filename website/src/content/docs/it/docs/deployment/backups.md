@@ -1,5 +1,5 @@
 ---
-sourceHash: 487e2624ad9d371b
+sourceHash: 8c0b88b42e355c59
 title: Backup e ripristino
 sidebar_label: Backup
 description: Esegui, pianifica, elenca e ripristina i backup del database con pg_dump — cosa contiene un backup, il file dei ruoli associato e l'unico elemento non coperto, ovvero i file caricati.
@@ -45,7 +45,7 @@ e infine il database di sviluppo gestito, che `restore` rifiuta.
 
 Un'opzione `--out`
 relativa, il valore predefinito `./backups` e il percorso di un dump passato a `cora db restore`
-vengono tutti risolti rispetto alla directory da cui si esegue `rebase`, normalmente la radice del
+vengono tutti risolti rispetto alla directory da cui si esegue `cora`, normalmente la radice del
 progetto, in modo che `cora db backup` e `cora db backups list` convergano nella stessa posizione. Un valore
 relativo di `BACKUP_DESTINATION` viene risolto rispetto alla directory del backend, dove
 viene letto anche dal server. Tutti e tre i comandi rifiutano qualsiasi opzione non supportata
@@ -62,7 +62,7 @@ vengono ordinati i backup per l'elenco e la retention.
 
 | Opzione | Descrizione |
 | --- | --- |
-| `--out`, `-o` | Un percorso locale o un URL `s3://bucket/prefix` / `gs://bucket/prefix`. Il valore predefinito è `$BACKUP_DESTINATION`, quindi `./backups` nella directory da cui viene eseguito `rebase`. |
+| `--out`, `-o` | Un percorso locale o un URL `s3://bucket/prefix` / `gs://bucket/prefix`. Il valore predefinito è `$BACKUP_DESTINATION`, quindi `./backups` nella directory da cui viene eseguito `cora`. |
 | `--exclude-schema <s>` | Esclude uno schema dal dump (ripetibile). Un pattern che corrisponde a `rebase` viene rifiutato — vedi sotto. |
 | `--no-owner` | Omette i comandi di assegnazione della proprietà (ownership), utile per il ripristino con un ruolo differente. |
 | `--enable-row-security` | Esegue il dump impersonando un soggetto admin invece di fallire a causa della row-level security. **Può produrre un dump parziale** — vedi [Row-level security](#row-level-security-e-il-dump-parziale-non-segnalato-row-level-security-and-the-dump-that-is-silently-short). |
@@ -145,7 +145,7 @@ export default resolved.config
 ```
 
 Il controller di storage viene passato esplicitamente anziché ricavato dal contesto del job,
-poiché `rebase.storage` del contesto rappresenta l'API di storage lato client e non un
+poiché `corabase.storage` del contesto rappresenta l'API di storage lato client e non un
 controller per il bucket di backup.
 
 Un backup non è vincolato ai limiti di upload del controller. `maxFileSize` (50 MB

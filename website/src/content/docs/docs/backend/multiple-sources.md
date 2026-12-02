@@ -74,11 +74,11 @@ In a function, the same handles reach the resource:
 import { defineFunction } from "@corabase/server/functions";
 import { analytics, media } from "../resources";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/report", async (c) => {
-        const rows = await rebase.sql("select count(*) from page_views", { database: analytics });
+        const rows = await corabase.sql("select count(*) from page_views", { database: analytics });
         const file = new File([JSON.stringify(rows)], "report.json", { type: "application/json" });
-        await rebase.bucket(media).putObject({ key: "report.json", file });
+        await corabase.bucket(media).putObject({ key: "report.json", file });
         return c.json({ ok: true });
     });
 });
@@ -320,7 +320,7 @@ export default defineCron({
     name: "Nightly cleanup",
     schedule: "0 3 * * *",
     timezone: "Europe/Madrid",
-    async handler({ rebase }) { /* … */ }
+    async handler({ corabase }) { /* … */ }
 });
 ```
 
@@ -400,7 +400,7 @@ once, with both fixes: bind it (`STORAGE_TYPE=s3` and `S3_BUCKET`, or
 In development, a declared bucket nothing binds is a local directory —
 `uploads__media` beside the default `uploads` — whatever engine it declares, so
 `bucket("media", { engine: "s3" })` plus `cora dev` is enough to upload a
-file. Boot says which engine the directory is standing in for, and `rebase
+file. Boot says which engine the directory is standing in for, and `cora
 status` shows it in yellow beside the tick. That never happens in production,
 or on the managed runtime: a bucket invented there would write uploads to a
 container filesystem that vanishes on the next rollout, so an unbound bucket

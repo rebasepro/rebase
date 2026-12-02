@@ -1,5 +1,5 @@
 ---
-sourceHash: d9736854429bc074
+sourceHash: 297bcb2e3eb6983c
 title: Comandos de Banco de Dados
 sidebar_label: Comandos de Banco de Dados
 description: Os comandos cora db — push, generate e migrate, backups e restaurações, puxando uma cópia, a string de conexão, o banco de dados de desenvolvimento gerenciado e branches.
@@ -138,7 +138,7 @@ Restaure no Postgres no Docker (`cora db restore <dump> --docker --clean --yes`)
 e depois `cora db pull --from "$(cora db url --docker)" --yes` copia os dados para
 o banco de dados gerenciado. Um backup do banco de dados gerenciado o deixa inalterado.
 Caminhos relativos,
-e o padrão `./backups`, são resolvidos em relação ao diretório de onde você executa o `rebase`,
+e o padrão `./backups`, são resolvidos em relação ao diretório de onde você executa o `cora`,
 de modo que as três linhas acima convergem em um único diretório; uma opção que um comando não
 aceita é recusada antes que qualquer operação seja executada.
 O dump e seu arquivo de roles podem ser lidos apenas por você (0600) e,
@@ -311,7 +311,7 @@ cora db provision --print > request-role.sql
 
 Para cada role de requisição, ele imprime as instruções que criam a role, concedem à
 role de conexão o direito de alternar para ela e, sob o padrão
-`grants: "schema"`, concedem permissão aos schemas `public` e `rebase`. As roles são
+`grants: "schema"`, concedem permissão aos schemas `public` e `cora`. As roles são
 `CORABASE_RLS_REQUEST_ROLE` quando definida, caso contrário as registradas por uma inicialização no
 banco de dados, caso contrário `cora_user`. A explicação é escrita como comentários em SQL, de
 forma que a saída pode ser executada como está. Ele lê a role de conexão e não executa mais nada.

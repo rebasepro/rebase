@@ -1,5 +1,5 @@
 ---
-sourceHash: 2712627a25602ecb
+sourceHash: 0566eb7e2481737d
 title: Indice degli endpoint
 sidebar_label: Indice degli endpoint
 description: Tutte le route HTTP montate da un backend Corabase — data, auth, storage, admin, meta — con il gate di ciascuna e la pagina di spiegazione.
@@ -256,7 +256,7 @@ L'identità del chiamante proviene dall'adapter di autenticazione del backend, l
 
 Una credenziale che non possiede né `schema:read` né uno scope `data:*` riceve `403 SCOPE_MISSING`. Un backend privo di autenticazione configurata risponde a ogni richiesta con `404 SCHEMA_UNAVAILABLE`: non c'è alcun chiamante per cui oscurare i dati, e l'impostazione `auth.requireAuth: false` non modifica tale comportamento.
 
-Le risposte contengono gli header `ETag: W/"<schema version>-<view>"`, `Cache-Control: private, no-cache` e `x-rebase-schema`; una richiesta il cui `If-None-Match` coincide con il tag corrente riceve `304`. Il tag cambia ogni volta che cambia lo schema, anche in seguito a una modifica dello schema in tempo reale.
+Le risposte contengono gli header `ETag: W/"<schema version>-<view>"`, `Cache-Control: private, no-cache` e `x-corabase-schema`; una richiesta il cui `If-None-Match` coincide con il tag corrente riceve `304`. Il tag cambia ogni volta che cambia lo schema, anche in seguito a una modifica dello schema in tempo reale.
 
 `schemaTables` è un'opzione di `initializeCorabaseBackend` priva di variabile d'ambiente: un progetto generato vi accede tramite eject.
 

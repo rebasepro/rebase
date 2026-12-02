@@ -1,5 +1,5 @@
 ---
-sourceHash: 1e3de7da980f8a31
+sourceHash: 09ec9acaee45686e
 title: Soft Delete
 sidebar_label: Soft Delete
 description: "softDelete auf einer Tabelle verwandelt Löschvorgänge in einen Zeitstempel, blendet markierte Zeilen bei jedem Lesevorgang aus und stellt sie mit einer gewöhnlichen Aktualisierung wieder her."
@@ -79,7 +79,7 @@ await client.data.invoices.trash.purgeMany([8, 9]);
 
 Verwenden Sie `trash` bei Tabellen, die `softDelete` deklarieren. Bei Tabellen, die dies nicht tun, ignoriert der Server `?deleted=`, sodass `trash.find` die aktiven Zeilen zurückgibt und `trash.purge` ein gewöhnliches Löschen ist.
 
-Server-Code verfügt über dasselbe `trash`: `context.data.invoices.trash` in einem Hook und `rebase.data.invoices.trash` in einer Funktion oder einem Cron. Er liest und löscht über den Treiber mit den Berechtigungen des Aufrufers, wie auch der Rest von [`context.data`](/docs/collections/context-data-api).
+Server-Code verfügt über dasselbe `trash`: `context.data.invoices.trash` in einem Hook und `corabase.data.invoices.trash` in einer Funktion oder einem Cron. Er liest und löscht über den Treiber mit den Berechtigungen des Aufrufers, wie auch der Rest von [`context.data`](/docs/collections/context-data-api).
 
 Wenn [offline](/docs/sdk/offline) aktiviert ist, wird der Papierkorb niemals zwischengespeichert und nichts darin in eine Warteschlange eingereiht. Jeder Aufruf erfordert den Server und schlägt ohne Verbindung mit dem Fehler `OFFLINE` fehl. Eine wiederhergestellte Zeile wird der lokalen Datenbank hinzugefügt, und eine endgültig gelöschte Zeile verlässt sie.
 

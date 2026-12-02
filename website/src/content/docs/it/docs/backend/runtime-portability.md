@@ -1,5 +1,5 @@
 ---
-sourceHash: 5c9e1fce146b9f33
+sourceHash: 8c7cf274a65ba6d7
 title: Portabilità del runtime
 sidebar_label: Portabilità del runtime
 description: "Ciò che una funzione personalizzata importa determina se può essere eseguita al di fuori di un processo Node: cosa è portabile, cosa è solo per Node e come cora build e cora doctor lo segnalano."
@@ -12,14 +12,14 @@ Nulla di quanto riportato qui rappresenta una limitazione su ciò che puoi scriv
 **Portabile — funziona su qualsiasi runtime:**
 
 - Tutto ciò che viene esportato da `@corabase/server/functions`
-- `getDriver(c)` e `rebase.dataAsAdmin` — entrambi viaggiano sulla stessa connessione ovunque vengano eseguiti
-- `rebase.auth`, `rebase.storage`, `rebase.email`
+- `getDriver(c)` e `corabase.dataAsAdmin` — entrambi viaggiano sulla stessa connessione ovunque vengano eseguiti
+- `corabase.auth`, `corabase.storage`, `corabase.email`
 - `fetch`, `Request`/`Response`, `URL`, `crypto.subtle`, `TextEncoder` — la piattaforma web
 - Qualsiasi dipendenza che non richieda Node
 
 **Solo per Node:**
 
-- `rebase.sql()` — la connessione del proprietario del database è un socket TCP
+- `corabase.sql()` — la connessione del proprietario del database è un socket TCP
 - Un client Drizzle o `pg` importato direttamente, per lo stesso motivo
 - Moduli integrati di Node: `fs`, `path`, `crypto` (il modulo Node — `globalThis.crypto` è portabile), `child_process`, …
 - Pacchetti basati su di essi: `jsonwebtoken`, `nodemailer`, `sharp`, `bcrypt`, …
@@ -53,10 +53,10 @@ Nulla di quanto riportato qui rappresenta una limitazione su ciò che puoi scriv
 ```typescript
 import { defineFunction, isNodeRuntime } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.get("/stats", async (c) => {
         if (!isNodeRuntime()) return c.json({ error: "Not available here" }, 501);
-        const rows = await rebase.sql("SELECT count(*) AS total FROM jobs");
+        const rows = await corabase.sql("SELECT count(*) AS total FROM jobs");
         return c.json({ totalJobs: Number(rows[0]?.total ?? 0) });
     });
 });

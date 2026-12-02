@@ -1,5 +1,5 @@
 ---
-sourceHash: 2229a4346ece8f3c
+sourceHash: 52af98d5a42b080c
 title: Schreiben über REST
 sidebar_label: Schreiben über REST
 description: Idempotenz-Schlüssel, bedingte Schreibvorgänge mit ETag und If-Match, Feldoperationen, Upserts auf einem natürlichen Schlüssel, return=minimal und tabellenübergreifende Batches.
@@ -29,7 +29,7 @@ einen Geopunkt als `{ latitude, longitude }`, ein `bytea` als
 `data:application/octet-stream;base64,`-URL. Eine To-One-Relation, die als
 Objekt geschrieben wird (`{ "author": { "id": 5 } }`), führt zu einem `400 VALIDATION_INVALID_VALUE`
 („'posts.author' links one 'authors' row: write that row's key …“), ebenso wie ein
-Vektor, der als `{ "value": [...] }` geschrieben wird. Im Prozess akzeptiert `rebase.data` auch ein
+Vektor, der als `{ "value": [...] }` geschrieben wird. Im Prozess akzeptiert `corabase.data` auch ein
 `Date` und einen `Buffer` / `Uint8Array`.
 
 Das Schreiben einer `hasMany`- oder `hasOne`-Relation vom übergeordneten Element aus (`{ "replies": [1, 2] }`
@@ -42,7 +42,7 @@ rows of 'replies'“), genau wie es ein Schreiben des Schlüssels auf dem unterg
 Eine Aktualisierung kann den Schlüssel einer Zeile nicht ändern. Ein Body, der den Schlüssel mit einem anderen
 Wert angibt, führt zu einem `400 KEY_IMMUTABLE`, bevor ein Hook ausgeführt wird und ohne dass etwas geschrieben wird,
 unabhängig davon, wie die Aktualisierung eintrifft: REST, der Realtime-Socket, MCP oder das
-prozessinterne `rebase.data`. Der Schlüssel, den die Zeile bereits besitzt, wird akzeptiert, so wie ihn
+prozessinterne `corabase.data`. Der Schlüssel, den die Zeile bereits besitzt, wird akzeptiert, so wie ihn
 ein Formular sendet, das die gesamte Zeile zurücksendet. Um eine Zeile zu einem neuen Schlüssel zu verschieben,
 erstellen Sie sie dort und löschen Sie die alte.
 
@@ -182,7 +182,7 @@ Grenze. Zwei gleichzeitige Dekremente eines Bestands von 1 können nicht beide e
 das zweite anhand der Zeile beurteilt wird, die das erste committet hat. Eine nicht gesetzte Zahl zählt
 als `0` und ein nicht gesetztes Array als leer. Eine abgewiesene Operation schreibt nichts, nicht einmal
 die normalen Werte daneben im Body. Da die Prüfung Teil des Statements ist, gilt sie auch für
-prozessinterne Schreibvorgänge über `rebase.data`, welche die Validierung auf Anfrageebene überspringen.
+prozessinterne Schreibvorgänge über `corabase.data`, welche die Validierung auf Anfrageebene überspringen.
 
 ### Upsert auf einem natürlichen Schlüssel
 

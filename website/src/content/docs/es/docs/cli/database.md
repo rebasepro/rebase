@@ -1,5 +1,5 @@
 ---
-sourceHash: d9736854429bc074
+sourceHash: 297bcb2e3eb6983c
 title: Comandos de Base de Datos
 sidebar_label: Comandos de Base de Datos
 description: Los comandos cora db — push, generate y migrate, copias de seguridad y restauraciones, obtención de copias, la cadena de conexión, la base de datos de desarrollo administrada y ramas.
@@ -140,7 +140,7 @@ y luego `cora db pull --from "$(cora db url --docker)" --yes` la copiará en la
 base de datos administrada. Una copia de seguridad de la base de datos administrada la
 deja tal como estaba.
 Las rutas relativas, y la predeterminada `./backups`, se resuelven respecto al
-directorio desde el que ejecuta `rebase`, por lo que las tres líneas anteriores confluyen
+directorio desde el que ejecuta `cora`, por lo que las tres líneas anteriores confluyen
 en un solo directorio; cualquier opción que un comando no admita se rechaza antes de
 que se ejecute nada.
 El volcado y su archivo de roles son legibles únicamente por usted (0600), y
@@ -313,7 +313,7 @@ cora db provision --print > request-role.sql
 
 Para cada rol de solicitud, imprime las sentencias que crean el rol, otorgan al rol de
 conexión el derecho de cambiar a él y, bajo la opción predeterminada `grants: "schema"`,
-le conceden acceso a los esquemas `public` y `rebase`. Los roles corresponden a
+le conceden acceso a los esquemas `public` y `cora`. Los roles corresponden a
 `CORABASE_RLS_REQUEST_ROLE` cuando está configurado, o bien a los que un arranque registró
 en la base de datos, o en su defecto a `cora_user`. La explicación está redactada como
 comentarios SQL, por lo que la salida puede ejecutarse directamente. Lee el rol de

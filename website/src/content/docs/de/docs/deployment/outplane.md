@@ -1,7 +1,7 @@
 ---
 sourceHash: 10b55867785c8cd4
 title: Corabase auf Out Plane deployen
-description: Deployen Sie ein rebase init-Projekt auf Out Plane – eine aus Ihrem Repository erstellte App, verwaltetes PostgreSQL von Out Plane und Datei-Uploads in einem Out Plane-Bucket.
+description: Deployen Sie ein cora init-Projekt auf Out Plane – eine aus Ihrem Repository erstellte App, verwaltetes PostgreSQL von Out Plane und Datei-Uploads in einem Out Plane-Bucket.
 sidebar_label: Out Plane
 ---
 

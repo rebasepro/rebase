@@ -1,5 +1,5 @@
 ---
-sourceHash: ee681a81e71e9eb7
+sourceHash: e35e6e614f4d81cc
 title: Row-level security
 sidebar_label: Row-level security
 description: "Ogni tabella dichiara la propria postura rls — admin-only, inherit o un elenco di regole — e Corabase la compila in policy di row-level security di Postgres. Formati delle regole, condizioni sintetiche, defaultRls e cosa fallisce in sicurezza."
@@ -274,7 +274,7 @@ A una richiesta completamente priva di sessione viene assegnato un id sentinella
 Un utente **guest** è differente: `POST /auth/anonymous` crea una vera riga utente con una sessione reale, quindi un guest supera ogni controllo basato sull'id. `policy.registered()` (e `access: "registered"`) corrisponde ad `authenticated()` combinato con "non un guest". Usalo ovunque una regola riguardi un'azione di cui l'utente possa essere ritenuto responsabile — scrivere una recensione, entrare in un'organizzazione, effettuare pagamenti — e `authenticated()` dove un guest è ammesso: un carrello prima del checkout, una bozza prima della registrazione.
 
 :::caution[`serverContext()` non è soddisfatto da `dataAsAdmin`]
-Viene compilato in `cora.uid() IS NULL`, vero solo per i flussi integrati eseguiti senza alcun utente (registrazione, migrazioni). `rebase.dataAsAdmin` viene eseguito con `uid: "service"` e il ruolo `admin`, risultando pertanto **false** in quel contesto. Una tabella con `defaultPolicies: false` la cui unica regola è `serverContext()` rifiuterà tali scritture e non restituirà alcuna riga a tali letture. `rebase.sql()` è l'accessor che ignora le policy.
+Viene compilato in `cora.uid() IS NULL`, vero solo per i flussi integrati eseguiti senza alcun utente (registrazione, migrazioni). `corabase.dataAsAdmin` viene eseguito con `uid: "service"` e il ruolo `admin`, risultando pertanto **false** in quel contesto. Una tabella con `defaultPolicies: false` la cui unica regola è `serverContext()` rifiuterà tali scritture e non restituirà alcuna riga a tali letture. `corabase.sql()` è l'accessor che ignora le policy.
 :::
 
 ## Permissive e restrictive
@@ -332,7 +332,7 @@ export const staff = defineTable("staff", {
 });
 ```
 
-I ruoli sono i medesimi: `policy.rolesOverlap(["hr"])` in una regola e `.access({ read: ["hr"] })` su una colonna fanno riferimento allo stesso `hr`. Le regole sulle colonne vengono applicate dal server, quindi coprono ogni route delle API; una query eseguita tramite `rebase.sql()` vede tutte le colonne, poiché scavalca la row-level security.
+I ruoli sono i medesimi: `policy.rolesOverlap(["hr"])` in una regola e `.access({ read: ["hr"] })` su una colonna fanno riferimento allo stesso `hr`. Le regole sulle colonne vengono applicate dal server, quindi coprono ogni route delle API; una query eseguita tramite `corabase.sql()` vede tutte le colonne, poiché scavalca la row-level security.
 
 ## Prossimi passi
 

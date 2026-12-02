@@ -1,5 +1,5 @@
 ---
-sourceHash: a8afdb7ca2dd6a1f
+sourceHash: 4e8e67d04352d5c4
 title: Deployment
 sidebar_label: Deployment
 description: Bereitstellung Ihres Corabase-Projekts für die Produktion mit Docker, Cloud-Plattformen oder manuellen Setups.
@@ -7,7 +7,7 @@ description: Bereitstellung Ihres Corabase-Projekts für die Produktion mit Dock
 
 ## Was ein Deployment bereitstellt
 
-Ein Corabase-Projekt wird als **ein einzelner Server** bereitgestellt (auf Corabase Cloud: `https://<project>.rebase.website`). Dieser Server verarbeitet:
+Ein Corabase-Projekt wird als **ein einzelner Server** bereitgestellt (auf Corabase Cloud: `https://<project>.corabase.net`). Dieser Server verarbeitet:
 
 - **`/api/*`** — die Daten-API, Authentifizierung, Realtime und Speicher
 - **alles andere** — Ihr gebautes `frontend/` als statische SPA

@@ -1,5 +1,5 @@
 ---
-sourceHash: ff6ca85d0759282a
+sourceHash: 5309a0d3b40be161
 title: Acceso a campos
 sidebar_label: Acceso a campos
 description: "Permisos de lectura y escritura por columna según el rol con .access(), columnas que nunca salen del servidor con .private() y columnas que los clientes no pueden escribir con .readOnly(). Un emisor de llamada al que las políticas de fila le permiten el paso sigue sin recibir una columna que sus roles no pueden leer."
@@ -54,7 +54,7 @@ contexto de la llamada: `user.roles` en la solicitud autenticada.
 ### Por qué `admin` siempre pasa
 
 Cada política base que Corabase inyecta incluye una rama `rolesOverlap(['admin'])`, y
-`rebase.dataAsAdmin` se ejecuta como `{ uid: "service", roles: ["admin"] }`. Una regla de campo
+`corabase.dataAsAdmin` se ejecuta como `{ uid: "service", roles: ["admin"] }`. Una regla de campo
 que pudiera bloquear a un administrador el acceso a una columna de su propia base de datos
 también bloquearía a Studio para renderizarla y a la CLI para exportarla. Si necesita
 una columna que ningún administrador lea a través de la API, utilice `read: []`.
@@ -278,7 +278,7 @@ envía y nunca vuelve a leer aparece en el cuerpo de la solicitud y no en la fil
 
 ## Escrituras en proceso
 
-Las escrituras en proceso — `context.data` en un hook, `rebase.dataAsAdmin` en un hook,
+Las escrituras en proceso — `context.data` en un hook, `corabase.dataAsAdmin` en un hook,
 una función o un trabajo cron — no pasan por la verificación de escritura: `.readOnly()`,
 un `access.write` por campo y `.private()` son reglas del límite de la API.
 Eso es lo que permite que la regla sea aplicable: algo tiene que ser capaz de
@@ -287,9 +287,9 @@ como para el enlace vinculado a ella: los sellos del servidor prevalecen sobre u
 una fila no puede cambiar de tenant y su clave no puede modificarse. La seguridad a nivel de fila se aplica
 en todas partes.
 
-Las lecturas mediante `rebase.dataAsAdmin` cuentan con el rol `admin`, por lo que una regla de rol no
+Las lecturas mediante `corabase.dataAsAdmin` cuentan con el rol `admin`, por lo que una regla de rol no
 les oculta nada. `[]` sí lo sigue haciendo — incluso para `dataAsAdmin`. Utilice
-[`rebase.sql()`](/docs/backend/custom-functions) si necesita consultar la columna directamente.
+[`corabase.sql()`](/docs/backend/custom-functions) si necesita consultar la columna directamente.
 
 ## Validación
 

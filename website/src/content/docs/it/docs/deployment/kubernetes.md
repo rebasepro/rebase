@@ -1,5 +1,5 @@
 ---
-sourceHash: c2ccd1ce09d6ace4
+sourceHash: 22bb699b37c1ced6
 title: Kubernetes
 sidebar_label: Kubernetes
 description: Distribuisci Corabase su un cluster Kubernetes con il chart Helm ufficiale — un Deployment o più d'uno, un Job di migrazione che gestisce lo schema e app statiche sullo stesso host.
@@ -19,7 +19,7 @@ si ottiene la versione più recente; fissala per un deployment reale, esattament
 come faresti per `image.tag`:
 
 ```bash
-helm install rebase oci://registry-1.docker.io/rebasepro/rebase \
+helm install corabase oci://registry-1.docker.io/rebasepro/rebase \
   --set config.databaseUrl='postgres://user:pass@host:5432/db' \
   --set config.jwtSecret="$(openssl rand -hex 32)" \
   --set config.serviceKey="$(openssl rand -hex 32)" \
@@ -64,7 +64,7 @@ grande del semplice "eseguire l'applicazione".
 > [Self-Hosting](/docs/deployment/self-hosting) per il percorso che lo è.
 
 Per lavorare invece da un checkout locale — un chart modificato o un'installazione
-air-gapped — `helm install rebase ./infra/charts/rebase` accetta gli stessi valori.
+air-gapped — `helm install corabase ./infra/charts/rebase` accetta gli stessi valori.
 
 ## Inserire il proprio progetto nel pod
 

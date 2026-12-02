@@ -1,5 +1,5 @@
 ---
-sourceHash: 23c4e3c0fa8b9b46
+sourceHash: 5ac967bcea37d18b
 title: Runtime backend managé
 sidebar_label: Runtime managé
 description: Ce qu'un backend avec le runtime "managed" peut et ne peut pas faire sur Corabase Cloud — paquets et binaires, mémoire et CPU, timeouts et tailles de corps, système de fichiers, état en mémoire, secrets, stockage pour les fichiers générés et réseau sortant.
@@ -227,7 +227,7 @@ Quelques précisions :
 
 ### Moniteurs et tâches planifiées dans `/metrics`
 
-Une requête provenant d'un moniteur de disponibilité (uptime) connu (identifié d'après son `User-Agent`), ou portant un en-tête `x-rebase-probe` avec n'importe quelle valeur, est servie mais comptabilisée dans `corabase_probe_requests_total` au lieu de `corabase_requests_total`, afin qu'un moniteur ne soit pas interprété comme du trafic. `corabase_scheduled_jobs` correspond au nombre de tâches cron activées et enregistrées dans l'application et `corabase_background_workers` vaut 1 tant que ce processus exécute un worker de file d'attente de jobs ; tous deux s'arrêtent lorsqu'un déploiement est mis à l'échelle à zéro, raison pour laquelle une plateforme mettant en veille les projets inactifs les lit.
+Une requête provenant d'un moniteur de disponibilité (uptime) connu (identifié d'après son `User-Agent`), ou portant un en-tête `x-corabase-probe` avec n'importe quelle valeur, est servie mais comptabilisée dans `corabase_probe_requests_total` au lieu de `corabase_requests_total`, afin qu'un moniteur ne soit pas interprété comme du trafic. `corabase_scheduled_jobs` correspond au nombre de tâches cron activées et enregistrées dans l'application et `corabase_background_workers` vaut 1 tant que ce processus exécute un worker de file d'attente de jobs ; tous deux s'arrêtent lorsqu'un déploiement est mis à l'échelle à zéro, raison pour laquelle une plateforme mettant en veille les projets inactifs les lit.
 
 ## Variables d'environnement et secrets
 
@@ -309,8 +309,8 @@ vers le bucket à distribuer.
   URL de téléchargement contenant un jeton, valide pendant 300 secondes par défaut
   (`STORAGE_DOWNLOAD_TOKEN_TTL`, jusqu'à une semaine).
 
-Depuis une fonction, écrivez avec `rebase.storage` (le bucket par défaut) ou
-`rebase.bucket(…)` (un bucket nommé). Votre hook `storageAuthorize` décide toujours
+Depuis une fonction, écrivez avec `corabase.storage` (le bucket par défaut) ou
+`corabase.bucket(…)` (un bucket nommé). Votre hook `storageAuthorize` décide toujours
 si l'écriture est autorisée.
 
 Les transformations d'images (`?width=`, `?format=`) nécessitent `sharp`, qui est un module natif
@@ -329,14 +329,14 @@ import { defineFunction, getSignal, requireEnv } from "@corabase/server/function
 
 const known = new Map<string, true>(); // par instance, perdu lors du déploiement : ce n'est pas grave
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.get("/voice/:id", async (c) => {
         const id = c.req.param("id").replace(/[^a-z0-9-]/gi, "");
         const key = `public/voices/${id}.mp3`;
         const url = `/api/storage/file/${key}`;
 
         if (known.has(key)) return c.redirect(url);
-        const storage = rebase.storage;
+        const storage = corabase.storage;
         if (!storage) return c.json({ error: "Storage is not configured" }, 501);
 
         const listed = await storage.listObjects(key, { maxResults: 1 });

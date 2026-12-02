@@ -1,5 +1,5 @@
 ---
-sourceHash: 40624a66a6aed398
+sourceHash: 936c4264b9b065b6
 title: Agregaciones y búsqueda
 sidebar_label: Agregaciones y búsqueda
 description: "Cuenta, suma y agrupa con el SDK, filtra dentro de columnas JSON y ejecuta búsquedas vectoriales y de texto completo desde el cliente."
@@ -178,7 +178,7 @@ Desde el SDK, `aggregate()` acepta el mismo `orderBy` que `find()` —una tupla
 `[key, "asc" | "desc"]` o una lista de ellas— donde la clave es una columna de
 `groupBy` o una clave de resultado. Ambas están tipadas: en un modelo generado,
 una clave que no sea ninguna de las dos no compilará. En el proceso
-(`rebase.data`), los grupos se devuelven en el mismo orden que a través de HTTP.
+(`corabase.data`), los grupos se devuelven en el mismo orden que a través de HTTP.
 
 ```ts
 const topCustomers = await client.data.orders.aggregate({

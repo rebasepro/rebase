@@ -1,5 +1,5 @@
 ---
-sourceHash: 93d0957de042e6d3
+sourceHash: 18a642ed9601b7a6
 title: Esecuzione su un database esistente o condiviso
 sidebar_label: Database esistente o condiviso
 description: Esegui Corabase su un database PostgreSQL di cui non è proprietario — un cluster condiviso con altre app, un secondo progetto Corabase, Supabase o un database bloccato da un DBA — con le impostazioni RLS, cora doctor --database e cora db request-role migrate.
@@ -297,7 +297,7 @@ dietro a un ruolo di connessione che non è proprietario della tabella, la regis
 e l'accesso continuano a funzionare normalmente.
 
 `cora_admin` non detiene alcun privilegio e non può effettuare il login. Un chiamante
-che possiede il ruolo `admin`, compreso `rebase.dataAsAdmin`, viene eseguito come
+che possiede il ruolo `admin`, compreso `corabase.dataAsAdmin`, viene eseguito come
 `<request role>_admin` (`cora_user_admin` per impostazione predefinita), che eredita
 il ruolo di richiesta e `cora_admin`. Una connessione soggetta essa stessa a row-level
 security eredita `cora_admin` per il contesto server. L'avvio crea tutta questa
@@ -323,7 +323,7 @@ Una policy che non sia una costante impedisce a Postgres di utilizzare un indice
 un operatore che non sia leakproof, come `&&` su un array, `~` o un operatore jsonb.
 Senza il passaggio descritto di seguito, la query `tags && $1` eseguita da un admin
 scansionava l'intera tabella, mentre la stessa query eseguita come owner utilizzava
-l'indice GIN. Questo valeva sia per `rebase.sqlAsAdmin`, `rebase.dataAsAdmin` che per
+l'indice GIN. Questo valeva sia per `corabase.sqlAsAdmin`, `corabase.dataAsAdmin` che per
 gli utenti con ruolo admin.
 
 Pertanto, all'avvio viene assegnata a ogni policy riservata agli admin superabile da

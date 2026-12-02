@@ -1,5 +1,5 @@
 ---
-sourceHash: 93d0957de042e6d3
+sourceHash: 18a642ed9601b7a6
 title: Betrieb auf einer bestehenden oder geteilten Datenbank
 sidebar_label: Bestehende oder geteilte Datenbank
 description: Führen Sie Corabase auf einer PostgreSQL-Datenbank aus, die es nicht selbst besitzt – ein mit anderen Apps geteilter Cluster, ein zweites Corabase-Projekt, Supabase oder eine von einem DBA abgesicherte Datenbank – mit den rls-Einstellungen, cora doctor --database und cora db request-role migrate.
@@ -288,7 +288,7 @@ die nicht Eigentümer der Tabelle ist, funktionieren Registrierung und Anmeldung
 gleichermaßen.
 
 `cora_admin` besitzt keine Privilegien und kann sich nicht einloggen. Ein Aufrufer mit
-der Rolle `admin`, einschließlich `rebase.dataAsAdmin`, läuft als `<request role>_admin`
+der Rolle `admin`, einschließlich `corabase.dataAsAdmin`, läuft als `<request role>_admin`
 (standardmäßig `cora_user_admin`), was die Request-Rolle und `cora_admin` erbt. Eine
 Verbindung, die selbst Row-Level Security unterliegt, erbt `cora_admin` für den
 Serverkontext. Der Start erstellt all dies, sofern die Verbindung Rollen erstellen darf.
@@ -313,7 +313,7 @@ Eine Policy, die keine Konstante ist, hindert Postgres daran, einen Index für e
 zu verwenden, der nicht leakproof ist – wie etwa `&&` auf einem Array, `~` oder ein
 JSONB-Operator. Ohne den folgenden Schritt führte das `tags && $1` eines Admins zu einem Scan
 der gesamten Tabelle, während dieselbe Abfrage als Tabelleneigentümer den GIN-Index nutzte.
-Dies betraf `rebase.sqlAsAdmin`, `rebase.dataAsAdmin` und Admin-Benutzer gleichermaßen.
+Dies betraf `corabase.sqlAsAdmin`, `corabase.dataAsAdmin` und Admin-Benutzer gleichermaßen.
 
 Daher versieht der Start jede reine Admin-Policy, die jeder Admin passiert, mit einer
 Begleit-Policy (Companion) `TO cora_admin_request USING (true)`, benannt als

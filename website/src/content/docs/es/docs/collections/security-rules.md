@@ -1,5 +1,5 @@
 ---
-sourceHash: ee681a81e71e9eb7
+sourceHash: e35e6e614f4d81cc
 title: Seguridad a nivel de fila
 sidebar_label: Seguridad a nivel de fila
 description: "Cada tabla declara su postura de rls — admin-only, inherit o una lista de reglas — y Corabase la compila en políticas de seguridad a nivel de fila de Postgres. Formas de reglas, condiciones abreviadas, defaultRls y qué falla de forma cerrada."
@@ -360,10 +360,10 @@ y `authenticated()` donde un invitado sea bienvenido: un carrito antes del pago,
 
 :::caution[`serverContext()` no se satisface con `dataAsAdmin`]
 Se compila a `cora.uid() IS NULL`, verdadero solo para los flujos integrados que
-se ejecutan sin usuario (registro, migraciones). `rebase.dataAsAdmin` se ejecuta como
+se ejecutan sin usuario (registro, migraciones). `corabase.dataAsAdmin` se ejecuta como
 `uid: "service"` con el rol `admin`, por lo que es **falso** allí. Una tabla con
 `defaultPolicies: false` cuya única regla sea `serverContext()` rechazará esas
-escrituras y no devolverá filas a esas lecturas. `rebase.sql()` es el método de acceso que
+escrituras y no devolverá filas a esas lecturas. `corabase.sql()` es el método de acceso que
 elude las políticas.
 :::
 
@@ -447,7 +447,7 @@ export const staff = defineTable("staff", {
 Los roles son los mismos roles: `policy.rolesOverlap(["hr"])` en una regla y
 `.access({ read: ["hr"] })` en una columna se refieren al mismo `hr`. Las reglas de columnas
 son aplicadas por el servidor, por lo que cubren todas las rutas de la API; una consulta ejecutada a través
-de `rebase.sql()` ve todas las columnas, ya que elude la seguridad a nivel de fila.
+de `corabase.sql()` ve todas las columnas, ya que elude la seguridad a nivel de fila.
 
 ## Próximos pasos
 

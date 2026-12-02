@@ -1,5 +1,5 @@
 ---
-sourceHash: 915ce2b46e824816
+sourceHash: 5d3d9fdc2d192b2f
 title: Daten abfragen
 sidebar_label: Daten abfragen
 description: CRUD-Operationen, Fluent Query Builder, Filteroperatoren, Sortierung, Spaltenauswahl und Aggregate mit dem typisierten Corabase SDK.
@@ -430,7 +430,7 @@ const byCustomer = await client.data.orders.aggregate({
 byCustomer.meta; // { limit: 200, offset: 0, hasMore: true } — page on with offset: 200
 ```
 
-Das Ergebnis ist weiterhin ein Array von Zeilen; `meta` ist eine nicht-zählbare Eigenschaft (non-enumerable property) darauf, sodass ein Spread-Operator oder `JSON.stringify` nur die Zeilen erfasst. Sie ist immer vorhanden, wenn die Gruppen durch ein `limit` begrenzt wurden. Ohne `groupBy` gibt es genau eine Zeile, `limit` hat keine Auswirkung und `offset` wird abgewiesen. In einer Serverfunktion (`rebase.data`, `context.data`) gibt ein gruppiertes Aggregat ohne `limit` alle Gruppen zurück. `include` wird bei einem Aggregat nicht übermittelt: Es gibt keine Relationen zu laden. Gruppen können mit `orderBy` sortiert werden, entweder nach einer `groupBy`-Spalte oder dem Schlüssel eines Aggregats – siehe [Aggregate und Suche](/docs/sdk/aggregates-and-search/).
+Das Ergebnis ist weiterhin ein Array von Zeilen; `meta` ist eine nicht-zählbare Eigenschaft (non-enumerable property) darauf, sodass ein Spread-Operator oder `JSON.stringify` nur die Zeilen erfasst. Sie ist immer vorhanden, wenn die Gruppen durch ein `limit` begrenzt wurden. Ohne `groupBy` gibt es genau eine Zeile, `limit` hat keine Auswirkung und `offset` wird abgewiesen. In einer Serverfunktion (`corabase.data`, `context.data`) gibt ein gruppiertes Aggregat ohne `limit` alle Gruppen zurück. `include` wird bei einem Aggregat nicht übermittelt: Es gibt keine Relationen zu laden. Gruppen können mit `orderBy` sortiert werden, entweder nach einer `groupBy`-Spalte oder dem Schlüssel eines Aggregats – siehe [Aggregate und Suche](/docs/sdk/aggregates-and-search/).
 
 Der eigentliche Sinn besteht darin, Zeilen nicht erst abrufen zu müssen, um sie zu aggregieren. „Umsatz nach Status“ über eine Million Bestellungen ist hier eine einzige Abfrage und eine Zeile pro Status – anderswo erfordert dies ein `findAll()` plus Schleife, was bei einem `limit` fehlerhaft und ohne ein solches unbezahlbar ist. Es läuft über dasselbe anfragebezogene Handle wie jeder andere Lesevorgang, sodass Row-Level-Security auch auf die aggregierten Zeilen angewendet wird.
 

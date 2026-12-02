@@ -221,7 +221,7 @@ export default defineCron({
     name: "Publish scheduled posts",
 
     async handler(ctx) {
-        const posts = ctx.rebase.dataAsAdmin.table<Post>("posts");
+        const posts = ctx.corabase.dataAsAdmin.table<Post>("posts");
         const now = new Date().toISOString();
 
         const { data: due } = await posts.find({
@@ -414,7 +414,7 @@ export default function EditorialNotes({ id }: EntityCustomViewParams) {
 ```
 
 To tell the other person, send an email from the notes table's `afterSave`
-[hook](/docs/collections/callbacks/) with `rebase.email`.
+[hook](/docs/collections/callbacks/) with `corabase.email`.
 
 ## Feeds, sitemap and a public read API
 
@@ -441,8 +441,8 @@ const SITE = "https://example.com";
 const escapeXml = (text: string) => text.replace(/[<>&'"]/g, ch =>
     ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", "\"": "&quot;" })[ch] ?? ch);
 
-export default defineFunction((app, { rebase }) => {
-    const published = () => rebase.dataAsAdmin.table<Post>("posts").find({
+export default defineFunction((app, { corabase }) => {
+    const published = () => corabase.dataAsAdmin.table<Post>("posts").find({
         where: { status: ["==", "published"] },
         orderBy: ["publishAt", "desc"],
         limit: 100
@@ -471,7 +471,7 @@ export default defineFunction((app, { rebase }) => {
 
     // GET /api/functions/site/posts/:slug?lang=es — one published post, translated.
     app.get("/posts/:slug", async (c) => {
-        const { data } = await rebase.dataAsAdmin.table<Post>("posts").find({
+        const { data } = await corabase.dataAsAdmin.table<Post>("posts").find({
             where: { slug: ["==", c.req.param("slug")], status: ["==", "published"] },
             limit: 1
         });

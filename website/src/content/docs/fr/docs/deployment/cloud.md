@@ -1,5 +1,5 @@
 ---
-sourceHash: de088377ab143a28
+sourceHash: 2d385d9de8489796
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: Corabase Cloud est le même Corabase, opéré pour vous. Présentation, association et déploiement d'un projet, et ce que la bêta privée n'inclut pas encore.
@@ -56,7 +56,7 @@ y compris Google et GitHub. Via SSH, `cora cloud login --no-browser` affiche le 
 des options (flags), et tous deux sont obligatoires — dans un terminal, ils vous sont demandés, et
 une exécution sans terminal interactif (headless) omettant l'un d'eux se termine avec `input_required` plutôt que d'en inventer
 un. **Le sous-domaine n'est pas modifiable par la suite :** c'est l'hôte
-`<slug>.rebase.website` sur lequel le projet répond, choisissez-le donc avec soin.
+`<slug>.corabase.net` sur lequel le projet répond, choisissez-le donc avec soin.
 
 `--link` associe ce répertoire au projet au sein du même appel, évitant ainsi une
 étape `link` séparée. Elle génère le fichier `.rebase/cloud.json`, qui enregistre l'identifiant du projet
@@ -151,8 +151,8 @@ bien en ligne :
 ```text
   ✓ Deployed songbuzz in 1m 12s  (deployment fb3c7442-9937-4179-8d3c-88a106da149d)
 
-    game     static   https://songbuzz.rebase.website      live
-    backend  backend  https://songbuzz.rebase.website/api  live
+    game     static   https://songbuzz.corabase.net      live
+    backend  backend  https://songbuzz.corabase.net/api  live
 
   ✓ Live: the new version answers on every address above.
   Something wrong? `cora cloud rollback` puts the previous deployment back.
@@ -271,7 +271,7 @@ cora cloud deploy --preview
 ```
 
 Cette commande compile et téléverse exactement la même chose que `deploy`, mais la met à disposition sur une adresse
-dédiée, telle que `https://shop--k3x9ab.rebase.website`. La production continue
+dédiée, telle que `https://shop--k3x9ab.corabase.net`. La production continue
 de servir ce qu'elle servait auparavant. Le déploiement affiche l'adresse de la prévisualisation lorsque le
 build se termine.
 

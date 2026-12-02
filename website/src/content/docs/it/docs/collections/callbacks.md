@@ -1,5 +1,5 @@
 ---
-sourceHash: c026489ac99a9cdf
+sourceHash: 5b0d6aa3d90b15ff
 title: Hook di tabella
 sidebar_label: Hook di tabella
 description: "Esegui codice lato server in ogni fase del ciclo di vita di una tabella con gli hook: restringi le letture, maschera campi, convalida e completa le scritture, reagisci a salvataggi ed eliminazioni e trasforma singole colonne."
@@ -8,7 +8,7 @@ description: "Esegui codice lato server in ogni fase del ciclo di vita di una ta
 Gli `hooks` di una tabella vengono eseguiti sul server in ogni fase della vita di una riga: prima di una
 lettura, su ogni riga che lascia il server, prima e dopo una scrittura, e prima e
 dopo un'eliminazione. Vengono eseguiti per qualsiasi punto di ingresso alla tabella — REST, l'SDK,
-realtime, MCP e codice server tramite `rebase.data` — e il loro codice non lascia
+realtime, MCP e codice server tramite `corabase.data` — e il loro codice non lascia
 mai il server, quindi una chiave API o una lettura di `process.env` all'interno di un hook è sicura.
 
 ```ts

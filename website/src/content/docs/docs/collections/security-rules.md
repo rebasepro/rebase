@@ -368,10 +368,10 @@ a cart before checkout, a draft before signup.
 
 :::caution[`serverContext()` is not satisfied by `dataAsAdmin`]
 It compiles to `cora.uid() IS NULL`, true only for the built-in flows that run
-with no user (sign-up, migrations). `rebase.dataAsAdmin` runs as
+with no user (sign-up, migrations). `corabase.dataAsAdmin` runs as
 `uid: "service"` with the `admin` role, so it is **false** there. A table with
 `defaultPolicies: false` whose only rule is `serverContext()` refuses those
-writes and returns no rows to those reads. `rebase.sql()` is the accessor that
+writes and returns no rows to those reads. `corabase.sql()` is the accessor that
 bypasses policies.
 :::
 
@@ -456,7 +456,7 @@ export const staff = defineTable("staff", {
 The roles are the same roles: `policy.rolesOverlap(["hr"])` in a rule and
 `.access({ read: ["hr"] })` on a column mean the same `hr`. Column rules are
 applied by the server, so they cover every API route; a query run through
-`rebase.sql()` sees every column, as it bypasses row-level security.
+`corabase.sql()` sees every column, as it bypasses row-level security.
 
 ## Next steps
 

@@ -6,7 +6,7 @@ description: Corabase CLI commands for project initialization, schema generation
 
 ## Overview
 
-The Corabase CLI (`rebase`) manages your project from scaffolding to deployment.
+The Corabase CLI (`cora`) manages your project from scaffolding to deployment.
 
 ## Installation
 
@@ -225,14 +225,14 @@ depth on [Schema Generation](/docs/cli/schema/).
 
 ### `cora console`
 
-A Node REPL with the project's data open, or one snippet run with `-e`:
+<span class="since-badge" data-since="0.42">Since 0.42</span> A Node REPL with the project's data open, or one snippet run with `-e`:
 
 ```bash
 cora console
-cora console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
+cora console -e "corabase.dataAsAdmin.posts.find({ limit: 5 })"
 ```
 
-`rebase` (`dataAsAdmin`, `sql`, `withAuth(user)`) and `tables` (the
+`corabase` (`dataAsAdmin`, `sql`, `withAuth(user)`) and `tables` (the
 project's tables, loaded from `backend/schema`) are in scope, and top-level
 `await` works. The database is resolved as `cora db push`
 resolves it, and opening it changes nothing in it. With `-e`, the awaited result

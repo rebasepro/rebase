@@ -1,5 +1,5 @@
 ---
-sourceHash: 963cf75c23a553fc
+sourceHash: 1fd80fed12c9084f
 title: Autenticação
 sidebar_label: Autenticação
 description: Configure a autenticação JWT, provedores OAuth, e-mail SMTP, proteção contra bots e a tabela de usuários no backend do Corabase.
@@ -222,9 +222,9 @@ auth: {
 ```
 
 ```ts
-await rebase.auth.sendEmailOtp("someone@example.com");
+await corabase.auth.sendEmailOtp("someone@example.com");
 // …the person reads six digits out of their inbox…
-const { user } = await rebase.auth.verifyEmailOtp("someone@example.com", "384102");
+const { user } = await corabase.auth.verifyEmailOtp("someone@example.com", "384102");
 ```
 
 O endereço é enviado novamente com o código, e isso não é por conveniência. O que é armazenado é um hash do endereço *junto* com o código; portanto, uma tentativa de adivinhação é feita contra uma conta específica — e não contra todas as contas da tabela simultaneamente, que é o que uma busca apenas por código faria entre um milhão de possibilidades.

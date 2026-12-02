@@ -1,5 +1,5 @@
 ---
-sourceHash: 855420f16eb01066
+sourceHash: 775dad1d4f2bccc2
 title: Integração de Servidor Personalizado
 sidebar_label: Servidor Personalizado
 description: Construa o backend do Corabase a partir de partes públicas em seu próprio servidor — createCorabaseBackend, seus grupos de rotas, mount, attachRealtime e start — ou incorpore o driver Postgres no Express.
@@ -223,8 +223,8 @@ uma das outras partes é uma chamada que você faz ou omite:
 | Chamada | O que faz | Se omitir |
 |---|---|---|
 | `installUnhandledRejectionHandler()` | Registra no log uma rejeição de promise que não foi tratada, como uma chamada fire-and-forget em uma função personalizada, em vez de deixar o Node encerrar o processo. Tem escopo em todo o processo, sendo uma decisão do processo, não de um backend específico. Retorna uma função que o desinstala, ou `undefined` quando já houver um instalado ou `CORABASE_EXIT_ON_UNHANDLED_REJECTION` estiver definido. | uma rejeição não tratada encerra o processo, que é o padrão do Node |
-| `setDefaultBackend(backend)` | Torna este backend o [padrão do processo](#vários-backends-em-um-único-processo): aquilo a que `import { rebase }` e o restante da API em nível de módulo respondem fora das requisições, execuções de cron e jobs que um backend atende | essa API não terá nenhum backend para responder nesse contexto |
-| `backend.mount(app, { basePath })` | Monta todos os grupos de rotas sob `basePath` (padrão `/api`), atrás dos middlewares de todo o processo: IDs de requisição, limite de corpo, compressão, CSRF, log de requisições e o envelope JSON para erros e rotas desconhecidas. Também inclui o documento JWKS, o servidor MCP, a documentação OpenAPI e os aliases de rotas legadas. | nada é servido via HTTP; `backend.rebase` e `backend.fetch` continuam funcionando |
+| `setDefaultBackend(backend)` | Torna este backend o [padrão do processo](#vários-backends-em-um-único-processo): aquilo a que `import { corabase }` e o restante da API em nível de módulo respondem fora das requisições, execuções de cron e jobs que um backend atende | essa API não terá nenhum backend para responder nesse contexto |
+| `backend.mount(app, { basePath })` | Monta todos os grupos de rotas sob `basePath` (padrão `/api`), atrás dos middlewares de todo o processo: IDs de requisição, limite de corpo, compressão, CSRF, log de requisições e o envelope JSON para erros e rotas desconhecidas. Também inclui o documento JWKS, o servidor MCP, a documentação OpenAPI e os aliases de rotas legadas. | nada é servido via HTTP; `backend.corabase` e `backend.fetch` continuam funcionando |
 | `backend.attachRealtime(server, { path })` | O socket realtime, em `server`, respondendo a upgrades apenas em `path` | não haverá consultas ao vivo (live queries) |
 | `backend.start()` | O agendador de cron, os workers de jobs, as varreduras de retenção de histórico e tokens expirados, o amostrador de métricas e a auditoria de RLS agendada, cada um onde o `ownership` o atribui a este processo. Seguro para chamar duas vezes. | nenhum deles é executado, o que é o desejado para um processo que atende requisições em uma [implantação dividida](/docs/deployment/split-processes/) |
 | `backend.shutdown(timeoutMs, { server })` | Interrompe o que `start()` e `attachRealtime()` iniciaram, aguardando as execuções de cron e jobs em andamento terminarem. Fecha o `server` apenas se você o passar como parâmetro. | |
@@ -318,20 +318,20 @@ Cada chamada retorna um novo roteador sobre os mesmos manipuladores, permitindo 
 ## O backend sem um servidor
 
 Um backend que você construiu pode ser usado sem montar nada.
-`backend.rebase` é o seu cliente em processo (in-process), e `backend.fetch(request)`
+`backend.corabase` é o seu cliente em processo (in-process), e `backend.fetch(request)`
 responde a uma `Request` como `mount()` faria em `/api`:
 
 ```typescript
 const backend = await createCorabaseBackend({ database: adapter, schemaDir, provision: false });
 
-const { data } = await backend.rebase.dataAsAdmin.posts.find({ limit: 5 });
+const { data } = await backend.corabase.dataAsAdmin.posts.find({ limit: 5 });
 const res = await backend.fetch(new Request("http://local/api/meta/schema-version"));
 
 await backend.shutdown();
 ```
 
-As chamadas do plano de controle nesse cliente (`rebase.auth`, `rebase.admin`,
-`rebase.functions` e `rebase.cron`) alcançam as rotas próprias do backend
+As chamadas do plano de controle nesse cliente (`corabase.auth`, `corabase.admin`,
+`corabase.functions` e `corabase.cron`) alcançam as rotas próprias do backend
 em processo. Elas funcionam independentemente de onde, ou se, você montou os grupos, e
 os middlewares adicionados ao seu próprio aplicativo não são executados nelas.
 
@@ -339,6 +339,7 @@ Para um script que precisa apenas dos dados, [`openCorabase`](/docs/backend/scri
 abre o banco de dados sem construir nenhum backend.
 
 ## Vários backends em um único processo
+<span class="since-badge" data-since="0.42">A partir do 0.42</span>
 
 `createCorabaseBackend` não escreve nenhuma variável global de processo. Cada backend mantém seu próprio
 estado em `backend.services`, de modo que dois deles em um único processo continuam separados: cada um
@@ -373,9 +374,9 @@ e se recusará a inicializar se o seu driver não puder suportá-lo. Execute os
 recursos de um único projeto por processo. Vários backends desse mesmo projeto, cada um em seu
 próprio banco de dados, funcionam perfeitamente.
 
-**Para onde `rebase` aponta.** Dentro de uma requisição, execução de cron ou job
-atendido por um backend, `rebase`, seja importado de `@corabase/server` ou recebido como
-`ctx.rebase`, representa aquele backend específico, e o mesmo vale para `publish` de tópicos e `enqueue` de filas.
+**Para onde `corabase` aponta.** Dentro de uma requisição, execução de cron ou job
+atendido por um backend, `corabase`, seja importado de `@corabase/server` ou recebido como
+`ctx.corabase`, representa aquele backend específico, e o mesmo vale para `publish` de tópicos e `enqueue` de filas.
 Em qualquer outro lugar (escopo de módulo, um script, um teste), eles respondem pelo **padrão
 do processo**, definido por `setDefaultBackend(backend)` e que
 `initializeCorabaseBackend` define para seu próprio backend. O mesmo se aplica ao restante da

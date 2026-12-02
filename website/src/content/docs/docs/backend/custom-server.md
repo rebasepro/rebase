@@ -222,8 +222,8 @@ of the rest is a call you make, or leave out:
 | Call | What it does | Leave it out and |
 |---|---|---|
 | `installUnhandledRejectionHandler()` | Logs a promise rejection nothing handled, such as a fire-and-forget call in a custom function, instead of letting Node end the process. Process-wide, so it is the process's decision, not a backend's. Returns a function that uninstalls it, or `undefined` when one was already installed or `CORABASE_EXIT_ON_UNHANDLED_REJECTION` is set. | an unhandled rejection ends the process, Node's default |
-| `setDefaultBackend(backend)` | Makes this backend the [process default](#several-backends-in-one-process): what `import { rebase }` and the rest of the module-level API answer for outside the requests, cron runs and jobs a backend serves | that API has no backend to answer for there |
-| `backend.mount(app, { basePath })` | Every route group under `basePath` (default `/api`), behind the process-wide middleware: request ids, the body limit, compression, CSRF, the request log, and the JSON envelope for errors and unknown paths. Also the JWKS document, the MCP server, the OpenAPI docs and the legacy route aliases. | nothing is served over HTTP; `backend.rebase` and `backend.fetch` still work |
+| `setDefaultBackend(backend)` | Makes this backend the [process default](#several-backends-in-one-process): what `import { corabase }` and the rest of the module-level API answer for outside the requests, cron runs and jobs a backend serves | that API has no backend to answer for there |
+| `backend.mount(app, { basePath })` | Every route group under `basePath` (default `/api`), behind the process-wide middleware: request ids, the body limit, compression, CSRF, the request log, and the JSON envelope for errors and unknown paths. Also the JWKS document, the MCP server, the OpenAPI docs and the legacy route aliases. | nothing is served over HTTP; `backend.corabase` and `backend.fetch` still work |
 | `backend.attachRealtime(server, { path })` | The realtime socket, on `server`, answering upgrades on `path` only | there are no live queries |
 | `backend.start()` | The cron scheduler, the job workers, the expired-token and history-retention sweeps, the metrics sampler and the scheduled RLS audit, each where `ownership` gives it to this process. Safe to call twice. | none of them runs, which is what a request-serving process in a [split deployment](/docs/deployment/split-processes/) wants |
 | `backend.shutdown(timeoutMs, { server })` | Stops what `start()` and `attachRealtime()` started, waiting for cron runs and jobs in flight. Closes `server` only when you pass it. | |
@@ -317,20 +317,20 @@ Every call returns a fresh router over the same handlers, so you can mount a gro
 ## The backend without a server
 
 A backend you have built can be used without mounting anything.
-`backend.rebase` is its in-process client, and `backend.fetch(request)`
+`backend.corabase` is its in-process client, and `backend.fetch(request)`
 answers a `Request` as `mount()` would at `/api`:
 
 ```typescript
 const backend = await createCorabaseBackend({ database: adapter, schemaDir, provision: false });
 
-const { data } = await backend.rebase.dataAsAdmin.posts.find({ limit: 5 });
+const { data } = await backend.corabase.dataAsAdmin.posts.find({ limit: 5 });
 const res = await backend.fetch(new Request("http://local/api/meta/schema-version"));
 
 await backend.shutdown();
 ```
 
-The control-plane calls on that client (`rebase.auth`, `rebase.admin`,
-`rebase.functions` and `rebase.cron`) reach the backend's own routes
+The control-plane calls on that client (`corabase.auth`, `corabase.admin`,
+`corabase.functions` and `corabase.cron`) reach the backend's own routes
 in-process. They work wherever, or whether, you mounted the groups, and
 middleware you added to your own app does not run on them.
 
@@ -338,6 +338,7 @@ For a script that only needs the data, [`openCorabase`](/docs/backend/scripts/)
 opens the database without building a backend at all.
 
 ## Several backends in one process
+<span class="since-badge" data-since="0.42">Since 0.42</span>
 
 `createCorabaseBackend` writes no process global. Each backend holds its own
 state in `backend.services`, so two of them in one process stay two: each
@@ -372,9 +373,9 @@ and refuses to boot if its driver cannot carry one. Run one project's
 resources per process. Several backends of that one project, each on its own
 database, are fine.
 
-**Where `rebase` goes.** Inside a request, a cron run or a job that a backend
-serves, `rebase`, whether imported from `@corabase/server` or received as
-`ctx.rebase`, is that backend, and so are topic `publish` and queue `enqueue`.
+**Where `corabase` goes.** Inside a request, a cron run or a job that a backend
+serves, `corabase`, whether imported from `@corabase/server` or received as
+`ctx.corabase`, is that backend, and so are topic `publish` and queue `enqueue`.
 Anywhere else (module scope, a script, a test) they answer for the **process
 default**, which `setDefaultBackend(backend)` sets, and which
 `initializeCorabaseBackend` sets to its own backend. So does the rest of the

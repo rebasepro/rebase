@@ -169,7 +169,7 @@ maximum or a group would read the values the hook hides.
 From the SDK, `aggregate()` takes the same `orderBy` a `find()` does — one
 `[key, "asc" | "desc"]` tuple or a list of them — where the key is a `groupBy`
 column or a result key. Both are typed: on a generated model, a key that is
-neither does not compile. In process (`rebase.data`), the groups come back in
+neither does not compile. In process (`corabase.data`), the groups come back in
 the same order as over HTTP.
 
 ```ts

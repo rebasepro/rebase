@@ -1,5 +1,5 @@
 ---
-sourceHash: c34b3529f5f5ad4d
+sourceHash: 0ebbc96b763a48a4
 title: Fonctions SQL en tant que RPC
 sidebar_label: Fonctions SQL (RPC)
 description: "Exposer une fonction Postgres sur POST /api/rpc/<name> avec defineRpc : déclarée par fonction, arguments validés, exécutée en tant qu'appelant sous la sécurité au niveau des lignes, celles publiques limitées en débit."
@@ -76,8 +76,8 @@ un nom déclaré deux fois.
 Depuis le SDK :
 
 ```typescript
-const proposal = await rebase.rpc<Proposal | null>("get_public_proposal", { token });
-const trips = await rebase.rpc<Trip[]>("my_trips", { limit: 20 });
+const proposal = await corabase.rpc<Proposal | null>("get_public_proposal", { token });
+const trips = await corabase.rpc<Trip[]>("my_trips", { limit: 20 });
 ```
 
 Via HTTP :
@@ -96,7 +96,7 @@ import type { RpcArgs } from "@corabase/server/schema";
 import type { myTrips } from "../../backend/schema/rpc";
 
 const args: RpcArgs<typeof myTrips> = { limit: 20 };
-const trips = await rebase.rpc<Trip[]>("my_trips", args);
+const trips = await corabase.rpc<Trip[]>("my_trips", args);
 ```
 
 ## Arguments

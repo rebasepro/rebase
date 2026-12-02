@@ -1,5 +1,5 @@
 ---
-sourceHash: d9736854429bc074
+sourceHash: 297bcb2e3eb6983c
 title: Commandes de base de données
 sidebar_label: Commandes de base de données
 description: Les commandes cora db — push, generate et migrate, sauvegardes et restaurations, extraction d'une copie, chaîne de connexion, base de données de développement gérée et branches.
@@ -78,7 +78,7 @@ Vers une base de données qui contient déjà ce que la sauvegarde crée, `resto
 Avec `--clean`, la restauration s'exécute en une seule transaction : elle supprime les schémas de la sauvegarde avec tout ce qu'ils contiennent, effectue la restauration et ne valide (commit) l'opération qu'une fois l'ensemble de la restauration réussie, de sorte qu'un échec laisse la base de données dans son état initial. Avant toute confirmation, elle liste ce qu'elle supprime qui ne figure pas dans la sauvegarde. Elle exécute `psql`, fourni avec `pg_restore`.
 `restore` refuse la base de données de développement gérée : une sauvegarde transporte ses lignes sous forme de données COPY, qu'elle ne peut pas recevoir.
 Restaurez dans Postgres sous Docker (`cora db restore <dump> --docker --clean --yes`), puis `cora db pull --from "$(cora db url --docker)" --yes` le copiera dans la base de données gérée. Une sauvegarde de la base de données gérée la laisse intacte.
-Les chemins relatifs, ainsi que la valeur par défaut `./backups`, sont résolus par rapport au répertoire depuis lequel vous lancez `rebase`, de sorte que les trois lignes ci-dessus convergent dans un seul répertoire ; une option non reconnue par une commande est rejetée avant toute exécution.
+Les chemins relatifs, ainsi que la valeur par défaut `./backups`, sont résolus par rapport au répertoire depuis lequel vous lancez `cora`, de sorte que les trois lignes ci-dessus convergent dans un seul répertoire ; une option non reconnue par une commande est rejetée avant toute exécution.
 Le dump et son fichier de rôles ne sont lisibles que par vous (0600), et face à une base de données qui ne tourne pas, `backup` et `restore` affichent la même bannière que `db push`.
 La planification, le fichier de rôles joint à chaque dump et la procédure de restauration sont décrits dans [Sauvegardes et restauration](/docs/deployment/backups/).
 
@@ -179,7 +179,7 @@ Affichez le SQL configurant le ou les rôles de requête pour cette base de donn
 cora db provision --print > request-role.sql
 ```
 
-Pour chaque rôle de requête, la commande affiche les instructions qui créent le rôle, autorisent le rôle de connexion à basculer vers celui-ci et, selon le réglage par défaut `grants: "schema"`, lui attribuent les schémas `public` et `rebase`. Les rôles correspondent à `CORABASE_RLS_REQUEST_ROLE` lorsqu'il est défini, sinon à ceux consignés en base lors d'un démarrage, sinon à `cora_user`. Les explications sont rédigées sous forme de commentaires SQL, rendant la sortie directement exécutable telle quelle. Elle lit le rôle de connexion et n'exécute rien d'autre. `--print` est obligatoire. Associez cette option à `CORABASE_RLS_PROVISION_ROLE=never` lorsque les rôles sont créés par un DBA ou par du code d'infrastructure.
+Pour chaque rôle de requête, la commande affiche les instructions qui créent le rôle, autorisent le rôle de connexion à basculer vers celui-ci et, selon le réglage par défaut `grants: "schema"`, lui attribuent les schémas `public` et `cora`. Les rôles correspondent à `CORABASE_RLS_REQUEST_ROLE` lorsqu'il est défini, sinon à ceux consignés en base lors d'un démarrage, sinon à `cora_user`. Les explications sont rédigées sous forme de commentaires SQL, rendant la sortie directement exécutable telle quelle. Elle lit le rôle de connexion et n'exécute rien d'autre. `--print` est obligatoire. Associez cette option à `CORABASE_RLS_PROVISION_ROLE=never` lorsque les rôles sont créés par un DBA ou par du code d'infrastructure.
 
 ### `cora db branch`
 

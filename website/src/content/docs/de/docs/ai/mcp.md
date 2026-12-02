@@ -1,5 +1,5 @@
 ---
-sourceHash: cb96aeda44e983fb
+sourceHash: 6b06b38f72cfb3b1
 title: MCP-Server
 sidebar_label: MCP-Server
 description: Verbinden Sie Claude Code, Cursor, die Gemini-CLI oder einen beliebigen MCP-Client mit einem Corabase-Projekt – die 53 bereitgestellten Tools, die Zugangsdaten für die Authentifizierung und das Loopback-Gate, das zwischen einem Agenten und der Produktionsumgebung steht.
@@ -456,7 +456,7 @@ Assistent die falsche Datenbank zu lesen scheint, rufen Sie zuerst
 
 `activeProject` gilt rechnerweit, und oft wird ein Server einmalig für den gesamten
 Rechner installiert. Daher löst jedes Tool, das auf ein Projekt einwirkt (alle außer
-den `rebase_project_*`-Registry-Tools, `corabase_cloud_projects_list`, `corabase_cloud_provision`
+den `corabase_project_*`-Registry-Tools, `corabase_cloud_projects_list`, `corabase_cloud_provision`
 und `corabase_dev_logs`), sein Projekt **pro Aufruf** auf und akzeptiert ein optionales
 `project`: den Namen eines registrierten Projekts oder einen Corabase Cloud-Slug oder
 eine -ID. Der Aufruf wird anhand der Cloud-Verknüpfung (`.rebase/cloud.json`) des

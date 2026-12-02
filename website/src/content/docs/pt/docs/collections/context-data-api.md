@@ -1,5 +1,5 @@
 ---
-sourceHash: 4a4efbe40440f7af
+sourceHash: 38ea048faba67af4
 title: A API context.data
 sidebar_label: API context.data
 description: Leia e escreva em outras tabelas a partir de um table hook com context.data — seus métodos, os privilégios com os quais é executado, semântica de transações e a conexão que um hook mantém.
@@ -51,7 +51,7 @@ Cada acessor de tabela (`context.data.<slug>`) fornece estes métodos:
 ### Limites conhecidos em processo
 
 A mesma superfície via HTTP (`@corabase/client`) faz algumas coisas que a versão
-em processo (`context.data`, `rebase.data`, `rebase.dataAsAdmin`) não faz.
+em processo (`context.data`, `corabase.data`, `corabase.dataAsAdmin`) não faz.
 Nada disso é novo na versão 0.31:
 
 - Uma linha em processo não carrega `_matches` de busca e nenhuma versão: `etagOf(row)`
@@ -97,7 +97,7 @@ uma submissão aprovada cria uma vaga publicada e é vinculada de volta a ela.
 **O `context.data` herda os privilégios daquilo que disparou o hook.** Não é um nível de confiança fixo.
 
 - Disparado por uma **requisição do usuário** (REST, realtime, uma edição no CMS) → **com escopo de usuário (user-scoped)**. O hook é executado dentro da transação vinculada ao RLS aberta para essa requisição, portanto as políticas se aplicam a leituras *e* escritas. Um hook não pode ver uma linha que seu chamador não pôde ver.
-- Disparado por **`rebase.dataAsAdmin` ou um cron job** (o mesmo singleton) → **com escopo de admin (admin-scoped)**, não sem escopo. Esse driver tem escopo definido como `{ uid: "service", roles: ["admin"] }`, de modo que o hook ainda é executado em uma transação vinculada ao RLS — suas políticas são avaliadas contra essa identidade.
+- Disparado por **`corabase.dataAsAdmin` ou um cron job** (o mesmo singleton) → **com escopo de admin (admin-scoped)**, não sem escopo. Esse driver tem escopo definido como `{ uid: "service", roles: ["admin"] }`, de modo que o hook ainda é executado em uma transação vinculada ao RLS — suas políticas são avaliadas contra essa identidade.
 - Disparado pelo **driver base** (fluxos de autenticação integrados, migrações) → **sem escopo (unscoped)**. Ele roda na conexão do proprietário (owner) e ignora o RLS.
 :::
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 4c853421f48123c8
+sourceHash: addcfce6d28710cc
 title: Viste
 sidebar_label: Viste
 description: "Fornisci una vista SQL o una vista materializzata in sola lettura con defineView: viste security_invoker regolate dalle tabelle da cui leggono, viste materializzate limitate dai ruoli, aggiornate su richiesta, create da db push."
@@ -94,10 +94,10 @@ La regola viene applicata anche nel database, quindi anche il [SQL eseguito come
 la rispetta. Le righe sono memorizzate in `<view>_rebase_rows`, che solo il
 proprietario del database può leggere, e il nome stesso della vista è una vista su di esse che
 restituisce righe solo a un chiamante che possiede uno dei `roles`, e al server stesso
-(`rebase.sql()`, cron). Interroga il nome della vista, mai le righe memorizzate.
+(`corabase.sql()`, cron). Interroga il nome della vista, mai le righe memorizzate.
 
 Le righe corrispondono all'ultimo aggiornamento. Esegui l'aggiornamento con `refresh()` — sul server
-come `rebase.dataAsAdmin.langs.refresh()`, oppure da un client autenticato con uno
+come `corabase.dataAsAdmin.langs.refresh()`, oppure da un client autenticato con uno
 dei ruoli — o tramite HTTP:
 
 ```typescript

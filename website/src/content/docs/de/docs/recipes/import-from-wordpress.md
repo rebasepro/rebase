@@ -1,5 +1,5 @@
 ---
-sourceHash: af55bf9dfa8a9156
+sourceHash: 1cfa45d7865730e5
 title: "Rezept: Importieren aus WordPress"
 sidebar_label: Importieren aus WordPress
 description: "Übertragen Sie Beiträge aus WordPress nach Corabase mit einem Skript, das die WordPress-REST-API ausliest und jeden Beitrag anhand des Slugs per Upsert einfügt, sodass es sicher erneut ausgeführt werden kann."
@@ -34,8 +34,8 @@ type WpPost = {
 const WP = "https://blog.example.com/wp-json/wp/v2/posts";
 const STATUS: Record<string, string> = { publish: "published", future: "scheduled", draft: "draft", pending: "review" };
 
-const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
-const posts = rebase.dataAsAdmin.table<Record<string, unknown>>("posts");
+const corabase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
+const posts = corabase.dataAsAdmin.table<Record<string, unknown>>("posts");
 
 for (let page = 1; ; page++) {
     const response = await fetch(`${WP}?per_page=100&page=${page}&status=publish,future,draft,pending`, {
@@ -57,7 +57,7 @@ for (let page = 1; ; page++) {
     }
 }
 
-await rebase.close();
+await corabase.close();
 ```
 
 Führen Sie es aus `backend/` mit

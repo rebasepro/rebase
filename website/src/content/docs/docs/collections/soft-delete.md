@@ -117,7 +117,7 @@ the server ignores `?deleted=`, so `trash.find` returns the live rows and
 `trash.purge` is an ordinary delete.
 
 Server code has the same `trash`: `context.data.invoices.trash` in a hook,
-and `rebase.data.invoices.trash` in a function or a cron. It reads and purges
+and `corabase.data.invoices.trash` in a function or a cron. It reads and purges
 through the driver, with the caller's privileges, as the rest of
 [`context.data`](/docs/collections/context-data-api) does.
 

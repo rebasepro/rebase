@@ -50,7 +50,7 @@ Each table accessor (`context.data.<slug>`) provides these methods:
 ### Known limits in process
 
 The same surface over HTTP (`@corabase/client`) does a few things the
-in-process one (`context.data`, `rebase.data`, `rebase.dataAsAdmin`) does not.
+in-process one (`context.data`, `corabase.data`, `corabase.dataAsAdmin`) does not.
 None of this is new in 0.31:
 
 - An in-process row carries no search `_matches` and no version: `etagOf(row)`
@@ -96,7 +96,7 @@ an approved submission creates a published job and is linked back to it.
 **`context.data` inherits the privileges of whatever triggered the hook.** It is not a fixed trust level.
 
 - Triggered by a **user request** (REST, realtime, an edit in the CMS) → **user-scoped**. The hook runs inside the RLS-bound transaction opened for that request, so policies apply to reads *and* writes. A hook cannot see a row its caller could not.
-- Triggered by **`rebase.dataAsAdmin` or a cron job** (the same singleton) → **admin-scoped**, not unscoped. That driver is scoped as `{ uid: "service", roles: ["admin"] }`, so the hook still runs on an RLS-bound transaction — your policies are evaluated, against that identity.
+- Triggered by **`corabase.dataAsAdmin` or a cron job** (the same singleton) → **admin-scoped**, not unscoped. That driver is scoped as `{ uid: "service", roles: ["admin"] }`, so the hook still runs on an RLS-bound transaction — your policies are evaluated, against that identity.
 - Triggered by **the base driver** (built-in auth flows, migrations) → **unscoped**. It runs on the owner connection and bypasses RLS.
 :::
 

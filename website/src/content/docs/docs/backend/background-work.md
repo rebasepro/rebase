@@ -9,11 +9,11 @@ Work that should outlive the response goes in `waitUntil`:
 ```typescript
 import { defineFunction, requireAuth, waitUntil } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/orders", requireAuth, async (c) => {
         const order = await c.req.json();
         // The caller does not wait for this, but shutdown does.
-        waitUntil(c, rebase.email.send({
+        waitUntil(c, corabase.email.send({
             to: "warehouse@example.com",
             subject: "New order",
             html: "<p>Pick and pack</p>"

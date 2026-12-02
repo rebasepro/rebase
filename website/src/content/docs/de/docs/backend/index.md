@@ -1,5 +1,5 @@
 ---
-sourceHash: d4d40775371855a2
+sourceHash: 62db436d94913fe8
 title: Backend-Übersicht
 sidebar_label: Backend
 description: Das Corabase-Backend bietet einen vollständigen Server mit REST-API, Authentifizierung, Storage, WebSocket-Echtzeit und Entitätshistorie – alles initialisiert mit einem einzigen Funktionsaufruf.
@@ -243,6 +243,7 @@ Fünf davon werden leicht übersehen und verändern ein Verhalten, das man ander
 Der Rest von `CorabaseBackendConfig` ist entweder auf einer eigenen Seite dokumentiert (`auth`, `storage`, `jobs`, `hooks`, `liveSchema`, `rlsAudit`, `schemaTables`) oder als `@internal` markiert: `bootstrappers`, `provisioningDriverResult`, `provisionSchema`, `corsHandled`, `functionsSelection`, `functionsUpstream` und `runtimeVersion` werden von `bootFromBundle` aus der Umgebung befüllt, und eine manuelle Übergabe führt zu Konflikten mit der Runtime darüber, worum es sich bei diesem Prozess handelt.
 
 ## Die Backend-Instanz
+<span class="since-badge" data-since="0.42">Seit 0.42</span>
 
 `initializeCorabaseBackend` gibt das erstellte Backend zurück, bereits eingebunden und gestartet. Sein Typ ist `CorabaseBackendInstance`, was `CorabaseBackend` entspricht – dem Typ, den `createCorabaseBackend` zurückgibt:
 
@@ -264,9 +265,9 @@ instance.setTableHooks(slug, hooks) // Replace a table's hooks
 instance.shutdown()          // Drain and stop; also closes the server it was given
 ```
 
-Sie enthält außerdem `rebase`, den In-Process-Client, `fetch(request)`, `routes`, die Routengruppen als Hono-Sub-Apps, `services`, ihre eigenen JWT-Schlüssel, das Zugriffsmodell, den API-Schlüssel-Speicher und Rate-Limiter sowie `verifyCredential(token)`; siehe [Integration benutzerdefinierter Server](/docs/backend/custom-server/).
+Sie enthält außerdem `corabase`, den In-Process-Client, `fetch(request)`, `routes`, die Routengruppen als Hono-Sub-Apps, `services`, ihre eigenen JWT-Schlüssel, das Zugriffsmodell, den API-Schlüssel-Speicher und Rate-Limiter sowie `verifyCredential(token)`; siehe [Integration benutzerdefinierter Server](/docs/backend/custom-server/).
 
-> **Hinweis:** Obwohl die `instance` diese internen Dienste bereitstellt, sollte Anwendungscode (wie benutzerdefinierte Funktionen und Cron-Jobs) das `rebase`-Singleton aus `@corabase/server` verwenden, um mit der Backend-API zu interagieren. Innerhalb eines Requests, eines Cron-Laufs oder eines Jobs ist `rebase` das Backend, das diesen bedient; andernorts ist es der Prozessstandard, den `initializeCorabaseBackend` auf sein Backend setzt.
+> **Hinweis:** Obwohl die `instance` diese internen Dienste bereitstellt, sollte Anwendungscode (wie benutzerdefinierte Funktionen und Cron-Jobs) das `corabase`-Singleton aus `@corabase/server` verwenden, um mit der Backend-API zu interagieren. Innerhalb eines Requests, eines Cron-Laufs oder eines Jobs ist `corabase` das Backend, das diesen bedient; andernorts ist es der Prozessstandard, den `initializeCorabaseBackend` auf sein Backend setzt.
 
 ## REST-API
 

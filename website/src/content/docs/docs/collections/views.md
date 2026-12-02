@@ -93,10 +93,10 @@ The rule is held in the database too, so [SQL run as a caller](/docs/backend/cus
 meets it as well. The rows are stored under `<view>_rebase_rows`, which only the
 database owner may read, and the view's own name is a view over them that
 returns rows only to a caller holding one of `roles`, and to the server itself
-(`rebase.sql()`, crons). Query the view's name, never the stored rows.
+(`corabase.sql()`, crons). Query the view's name, never the stored rows.
 
 The rows are as of the last refresh. Refresh with `refresh()` — on the server
-as `rebase.dataAsAdmin.langs.refresh()`, or from a client signed in with one of
+as `corabase.dataAsAdmin.langs.refresh()`, or from a client signed in with one of
 the roles — or over HTTP:
 
 ```typescript

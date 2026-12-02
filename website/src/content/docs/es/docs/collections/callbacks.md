@@ -1,11 +1,11 @@
 ---
-sourceHash: c026489ac99a9cdf
+sourceHash: 5b0d6aa3d90b15ff
 title: Hooks de tabla
 sidebar_label: Hooks de tabla
 description: "Ejecute código del lado del servidor en cada paso del ciclo de vida de una tabla con hooks: restrinja lecturas, enmascare campos, valide y complete escrituras, reaccione a guardados y eliminaciones, y transforme columnas individuales."
 ---
 
-Los `hooks` de una tabla se ejecutan en el servidor en cada paso de la vida de una fila: antes de una lectura, en cada fila que sale del servidor, antes y después de una escritura, y antes y después de una eliminación. Se ejecutan para cada puerta de entrada a la tabla — REST, el SDK, realtime, MCP y código del servidor mediante `rebase.data` — y su código nunca sale del servidor, por lo que una clave de API o una lectura de `process.env` en un hook es segura.
+Los `hooks` de una tabla se ejecutan en el servidor en cada paso de la vida de una fila: antes de una lectura, en cada fila que sale del servidor, antes y después de una escritura, y antes y después de una eliminación. Se ejecutan para cada puerta de entrada a la tabla — REST, el SDK, realtime, MCP y código del servidor mediante `corabase.data` — y su código nunca sale del servidor, por lo que una clave de API o una lectura de `process.env` en un hook es segura.
 
 ```ts
 import { defineTable, col } from "@corabase/server/schema";

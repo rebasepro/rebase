@@ -1,5 +1,5 @@
 ---
-sourceHash: b12aef88923f5e74
+sourceHash: e69081202e31eca4
 title: Cron Job
 sidebar_label: Cron Job
 description: Pianifica attività ricorrenti in background con il sistema di cron job integrato di Corabase. Definisci i job come file TypeScript, monitorali in Studio e gestiscili tramite l'API REST.
@@ -192,10 +192,10 @@ interface CronJobContext {
     // wait for it runs out
     signal: AbortSignal;
 
-    // The server-side Corabase singleton — the same object `import { rebase }
+    // The server-side Corabase singleton — the same object `import { corabase }
     // from "@corabase/server"` returns, and the same one `defineFunction`
     // hands its callback.
-    rebase: CorabaseServerClient;
+    corabase: CorabaseServerClient;
 }
 ```
 
@@ -222,17 +222,17 @@ export default defineCron({
 Senza di esso, un job il cui timeout coincide con il suo intervallo genera una richiesta orfana a ogni tick — cosa invisibile, poiché ogni esecuzione viene già registrata come fallita.
 
 :::note[`ctx.client` è stato rimosso]
-Era un secondo nome per `ctx.rebase` e il suo tipo riesponeva `client.data` — l'alias che `CorabaseServerClient` omette intenzionalmente affinché il piano con privilegi abbia un unico nome. Chi apprendeva l'uso di `client.data` qui tendeva a riutilizzarlo negli hook di tabella, dove `context.data` rappresenta il piano con *ambito utente* (user-scoped): stessa grafia, privilegi opposti. Usa `ctx.rebase.dataAsAdmin`.
+Era un secondo nome per `ctx.corabase` e il suo tipo riesponeva `client.data` — l'alias che `CorabaseServerClient` omette intenzionalmente affinché il piano con privilegi abbia un unico nome. Chi apprendeva l'uso di `client.data` qui tendeva a riutilizzarlo negli hook di tabella, dove `context.data` rappresenta il piano con *ambito utente* (user-scoped): stessa grafia, privilegi opposti. Usa `ctx.corabase.dataAsAdmin`.
 :::
 
-### Interazione con il database e i servizi tramite `ctx.rebase`
+### Interazione con il database e i servizi tramite `ctx.corabase`
 
-`ctx.rebase.dataAsAdmin` è il data plane con ambito di amministrazione. Un cron job non ha un utente associato alla richiesta, quindi qui non è disponibile alcuna alternativa con ambito utente: imposta manualmente i filtri di ogni query.
+`ctx.corabase.dataAsAdmin` è il data plane con ambito di amministrazione. Un cron job non ha un utente associato alla richiesta, quindi qui non è disponibile alcuna alternativa con ambito utente: imposta manualmente i filtri di ogni query.
 
 :::caution[L'ambito admin non bypassa le RLS]
 `dataAsAdmin` viene configurato una volta sola, all'avvio, come `{ uid: "service", roles: ["admin"] }`. Ogni lettura e scrittura viene comunque eseguita in una transazione con `SET LOCAL ROLE cora_user` e `app.uid = 'service'`, e **le tue policy vengono valutate** rispetto a tale identità. Soddisfa le policy predefinite integrate tramite il ramo `rolesOverlap(['admin'])`, motivo per cui la differenza si nota raramente. Emerge invece quando scrivi policy personalizzate: `policy.serverContext()` compila in `cora.uid() IS NULL` ed è quindi **false** in questo caso; pertanto, una tabella con `defaultPolicies: false` la cui unica regola è `serverContext()` negherà queste scritture e restituirà zero righe — HTTP 200, vuoto — per queste letture.
 
-`rebase.sql()` *è* un bypass incondizionato: connessione come owner, nessuna policy.
+`corabase.sql()` *è* un bypass incondizionato: connessione come owner, nessuna policy.
 :::
 
 ```typescript
@@ -250,7 +250,7 @@ export default defineCron({
         // gives the query builder the row type — `where` keys are checked
         // against it. Every filter is an `[operator, value]` tuple; a bare
         // value is passed straight through and builds a malformed query.
-        const users = ctx.rebase.dataAsAdmin.table<{
+        const users = ctx.corabase.dataAsAdmin.table<{
             id: string;
             email: string;
             trial_status: string;
@@ -274,7 +274,7 @@ export default defineCron({
             });
             
             // Send email notification using the Corabase email service
-            await ctx.rebase.email.send({
+            await ctx.corabase.email.send({
                 to: user.email,
                 subject: "Your trial has expired",
                 html: "<p>Please upgrade your subscription to continue.</p>"
@@ -396,11 +396,12 @@ La riga dell'esecuzione e il relativo conteggio vengono scritti in un'unica istr
 Una volta ogni ora e al suo avvio, lo scheduler elimina le righe della cronologia più vecchie di 30 giorni e conteggia le esecuzioni non ancora conteggiate, entrambe le operazioni in batch di 5.000 righe. Una cronologia scritta prima della versione 0.24 viene conteggiata dalla prima di queste scansioni di pulizia, al di fuori del percorso di boot. Fino al suo completamento, l'elenco somma ai contatori le esecuzioni non ancora conteggiate, garantendo che i numeri non subiscano variazioni durante l'aggiornamento. Lo stesso vale per le esecuzioni registrate da un server precedente durante un rolling deploy.
 
 ## Esempio: Job di pulizia giornaliero
+<span class="since-badge" data-since="0.42">Dalla 0.42</span>
 
 ```typescript
 // backend/crons/cleanup-sessions.ts
 import type { CronJobDefinition } from "@corabase/types";
-import { rebase } from "@corabase/server";
+import { corabase } from "@corabase/server";
 
 const job: CronJobDefinition = {
     schedule: "0 3 * * *",  // daily at 3 AM
@@ -410,13 +411,13 @@ const job: CronJobDefinition = {
     async handler(ctx) {
         ctx.log("Starting session cleanup...");
 
-        // Admin-scoped data access — see `ctx.rebase` above.
+        // Admin-scoped data access — see `ctx.corabase` above.
         const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-        const expired = await ctx.rebase.dataAsAdmin.sessions.findAll({
+        const expired = await ctx.corabase.dataAsAdmin.sessions.findAll({
             where: { last_seen_at: ["<", cutoff] }
         });
         for (const session of expired) {
-            await ctx.rebase.dataAsAdmin.sessions.delete(session.id as string);
+            await ctx.corabase.dataAsAdmin.sessions.delete(session.id as string);
         }
 
         ctx.log(`Cleaned up ${expired.length} expired sessions`);

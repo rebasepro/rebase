@@ -1,5 +1,5 @@
 ---
-sourceHash: b7edaf5d45fa871d
+sourceHash: 92684f3beeb9b1b2
 title: División en varios procesos
 sidebar_label: Procesos divididos
 description: Ejecute un bundle como varios procesos que cooperan —una API, un nivel de funciones, un worker— desde la misma imagen de runtime publicada, para que una función personalizada pesada deje de competir con la API de datos.
@@ -106,7 +106,7 @@ Ambos procesos necesitan la misma `DATABASE_URL`, el mismo `JWT_SECRET` y la mis
 `CORABASE_SERVICE_KEY`; son una única implementación, y un token emitido por uno debe ser
 aceptado por el otro. Un proceso con `CORABASE_FUNCTIONS_UPSTREAM` y sin
 `CORABASE_SERVICE_KEY` se negará a arrancar: sus propias llamadas
-`rebase.functions.invoke(...)`, desde un hook o una tarea cron,
+`corabase.functions.invoke(...)`, desde un hook o una tarea cron,
 llegan al proceso de funciones con esa clave.
 
 ## Mantener las mismas URLs
@@ -205,28 +205,28 @@ desactívelo en la API:
       CORABASE_ROLE: worker
       CORABASE_MIGRATE_ON_BOOT: none
       CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY}
-      # Only if a job calls rebase.functions:
+      # Only if a job calls corabase.functions:
       CORABASE_FUNCTIONS_UPSTREAM: http://functions:8080
 ```
 
-Un trabajo que se traslada a un worker conserva `rebase.dataAsAdmin`, `rebase.sql`,
-`rebase.storage` y `rebase.email`, que se comunican directamente con la base de datos, los buckets y
+Un trabajo que se traslada a un worker conserva `corabase.dataAsAdmin`, `corabase.sql`,
+`corabase.storage` y `corabase.email`, que se comunican directamente con la base de datos, los buckets y
 el servidor de correo. También conserva:
 
-- **`rebase.admin`** (usuarios, roles, restablecimientos de contraseña) **y `rebase.cron`.** Un
+- **`corabase.admin`** (usuarios, roles, restablecimientos de contraseña) **y `corabase.cron`.** Un
   worker no sirve ninguna superficie de administración en su puerto, pero incluye estos dos en el proceso,
   únicamente para sus propios trabajos.
-- **`rebase.functions`, con `CORABASE_FUNCTIONS_UPSTREAM`.** Un worker no sirve
-  funciones. Con el upstream configurado, sus propias llamadas `rebase.functions.invoke(...)`
+- **`corabase.functions`, con `CORABASE_FUNCTIONS_UPSTREAM`.** Un worker no sirve
+  funciones. Con el upstream configurado, sus propias llamadas `corabase.functions.invoke(...)`
   se reenvían al proceso de funciones, donde la función percibe la llamada
   como el servicio. El worker sigue sin responder a nada bajo `/api/functions`
   en su puerto. El worker necesita la `CORABASE_SERVICE_KEY` de la implementación para esto,
   al igual que la `api`.
 
-Pierde `rebase.auth`: esos son los flujos de inicio de sesión de personas, y un worker
-no sirve ninguno. Para tareas de cuentas desde un trabajo, use `rebase.admin`. También pierde el
+Pierde `corabase.auth`: esos son los flujos de inicio de sesión de personas, y un worker
+no sirve ninguno. Para tareas de cuentas desde un trabajo, use `corabase.admin`. También pierde el
 resto de la API de administración (copias de seguridad, logs, el editor de esquemas, etc.) y
-`rebase.functions` cuando no se ha configurado un upstream. Una llamada a cualquiera de estos responderá con
+`corabase.functions` cuando no se ha configurado un upstream. Una llamada a cualquiera de estos responderá con
 `404 NOT_FOUND` indicando la superficie que está desactivada y qué hacer en su lugar.
 
 Un proceso `functions` nunca ejecuta ninguno de los dos. Se escala según la carga de solicitudes y se

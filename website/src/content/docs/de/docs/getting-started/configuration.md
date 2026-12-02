@@ -1,5 +1,5 @@
 ---
-sourceHash: 79ea89391a83f1ec
+sourceHash: 6f542bdd9ab97bb5
 title: Umgebung & Konfiguration
 sidebar_label: Konfiguration
 description: Alle Umgebungsvariablen und Konfigurationsoptionen für Corabase-Projekte.
@@ -67,7 +67,7 @@ Die gesamte Konfiguration erfolgt über Umgebungsvariablen in Ihrer `.env`-Datei
 >
 > Das Einbetten einer absoluten URL in ein Produktions-Bundle funktioniert genau so lange, bis ein zweiter
 > Hostname auf dieselbe App verweist: Eine benutzerdefinierte Domain lädt die Seite dann von
-> `example.com` und ruft die API unter `example.rebase.website` auf. Das ist
+> `example.com` und ruft die API unter `example.corabase.net` auf. Das ist
 > Cross-Origin, weshalb jeder Request beim Preflight fehlschlägt. Den Origin in CORS zu erlauben,
 > behebt dies **nicht** — das Refresh-Cookie ist `SameSite=Lax` und wird nicht
 > cross-site gesendet. Sie würden also lediglich die Konsolenfehler beseitigen, hätten aber immer noch eine defekte
@@ -226,7 +226,7 @@ einem aus `backend/storage.ts` exportierten `storageAuthorize`-Hook (Standard im
 | `DB_POOL_IDLE_TIMEOUT` | Millisekunden, die eine ungenutzte Verbindung gehalten wird | `30000` |
 | `DB_POOL_CONNECT_TIMEOUT` | Millisekunden, die auf eine Verbindung gewartet wird | `10000` |
 | `DATABASE_DIRECT_URL` | Direkte (nicht gepoolte) Verbindung. [Realtime](/docs/backend/realtime) benötigt eine solche: `LISTEN`/`NOTIFY` übersteht keinen Transaktions-Pooler wie PgBouncer, und ohne sie werden Änderungsbenachrichtigungen mit einer Warnung deaktiviert, anstatt stillschweigend verloren zu gehen. Der [Job-Worker](/docs/backend/jobs) führt darüber auch sein Wake-up-`LISTEN` aus. Füllt das `directConnectionString` des Postgres-Adapters, wenn dieses nicht gesetzt ist. | — |
-| `DATABASE_READ_URL` | Read-Replica, wie beispielsweise ein Hot Standby. Wenn hier ein anderer Server angegeben ist, werden authentifizierte Lesezugriffe (Listen, einzelne Zeilen, Counts, Aggregate) dort unter derselben Row-Level Security bedient; Schreibvorgänge, Anmeldungen, Realtime, Crons, Jobs, die SQL-Konsole und `rebase.sql` verbleiben auf der primären Datenbank. Ein Leser, der gerade geschrieben hat, liest für die Dauer von `CORABASE_READ_STICKY_MS` von der primären Datenbank, und alle Benutzer tun dies, solange das Replikat um mehr als `CORABASE_READ_MAX_LAG_MS` hinterherhinkt oder fehlschlägt. Füllt das `readConnectionString` des Postgres-Adapters, wenn dieses nicht gesetzt ist; bis einschließlich Version 0.28 wurde der Pool des Replikats geöffnet, aber nie daraus gelesen. | — |
+| `DATABASE_READ_URL` | Read-Replica, wie beispielsweise ein Hot Standby. Wenn hier ein anderer Server angegeben ist, werden authentifizierte Lesezugriffe (Listen, einzelne Zeilen, Counts, Aggregate) dort unter derselben Row-Level Security bedient; Schreibvorgänge, Anmeldungen, Realtime, Crons, Jobs, die SQL-Konsole und `corabase.sql` verbleiben auf der primären Datenbank. Ein Leser, der gerade geschrieben hat, liest für die Dauer von `CORABASE_READ_STICKY_MS` von der primären Datenbank, und alle Benutzer tun dies, solange das Replikat um mehr als `CORABASE_READ_MAX_LAG_MS` hinterherhinkt oder fehlschlägt. Füllt das `readConnectionString` des Postgres-Adapters, wenn dieses nicht gesetzt ist; bis einschließlich Version 0.28 wurde der Pool des Replikats geöffnet, aber nie daraus gelesen. | — |
 | `CORABASE_READ_STICKY_MS` | Dauer nach einem Schreibvorgang, für die Lesezugriffe desselben Benutzers an die primäre Datenbank geleitet werden, damit nach einem Speichern und anschließendem Auflisten die Änderungen sichtbar sind. Pro Serverinstanz. | `5000` |
 | `CORABASE_READ_MAX_LAG_MS` | Verzögerung des Replikats (Lag), ab der alle Lesezugriffe an die primäre Datenbank geleitet werden. | `1000` |
 | `DATABASE_POOLED` | `true`, wenn `DATABASE_URL` über einen Pooler im Transaktionsmodus wie PgBouncer läuft. Der Pool sendet dann beim Verbindungsaufbau kein `search_path` oder `statement_timeout` (der Pooler würde diese ablehnen oder verwerfen) und setzt beides in jeder Transaktion; beim Start erhält die Datenbankrolle für Anweisungen außerhalb einer Transaktion einen Standard-`search_path` von `public`. `DATABASE_DIRECT_URL` wird dadurch erforderlich, und Realtime, das Wake-up des Job-Workers, Indexerstellungen, Branching und die SQL-Konsole verwenden diese. Die URL des Replikats wird ebenfalls als gepoolt angenommen. `DATABASE_POOLED__<KEY>` für eine andere Datenquelle. | — |
@@ -254,7 +254,7 @@ Server-Image. Ein Projekt, bei dem ein Eject durchgeführt wurde, steuert diese 
 | `CORABASE_STUDIO_DIR` | Verzeichnis, das das vorgefertigte Admin-Panel enthält, das unter `/_studio` bereitgestellt wird. Standardmäßig `/studio` im Container-Image. | `/studio` |
 | `CORABASE_HISTORY` | Zeichnet den [Entitäts-Änderungsverlauf](/docs/backend/history) auf. | `true` |
 | `CORABASE_COMPRESSION` | Antworten mit gzip/brotli komprimieren. | `true` |
-| `CORABASE_PUSH` | `true` aktiviert [Push-Benachrichtigungen](/docs/backend/push-notifications/): die `/api/push`-Routen, die Tabelle `cora.push_subscriptions` und `rebase.push`. | `false` |
+| `CORABASE_PUSH` | `true` aktiviert [Push-Benachrichtigungen](/docs/backend/push-notifications/): die `/api/push`-Routen, die Tabelle `cora.push_subscriptions` und `corabase.push`. | `false` |
 | `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` | Das VAPID-Schlüsselpaar, mit dem Push-Nachrichten signiert werden. Außerhalb der Produktion wird bei Fehlen ein Paar generiert und in `.rebase-dev-secrets.json` gespeichert; in der Produktion bleibt Push ohne diese Schlüssel deaktiviert. | — |
 | `CORABASE_VAPID_SUBJECT` | Eine `mailto:`-Adresse oder `https://`-URL, die von den Push-Diensten kontaktiert werden kann. Standardmäßig der Origin einer `https`-`CORABASE_PUBLIC_URL`. | — |
 | `CORABASE_MAX_BODY_SIZE` | Maximaler Request-Body, **in Bytes** (`10485760`, nicht `10MB` — ein Wert, der keine Zahl ist, verweigert den Start, anstatt das Limit stillschweigend aufzuheben). `0` deaktiviert das Limit. | `10485760` (10 MiB) |
@@ -302,7 +302,7 @@ Ein einziges Image und Bundle kann mehrfach gestartet werden, wobei jede Instanz
 | `CORABASE_JOB_WORKERS` | Überschreibt, ob dieser Prozess Job-Queue-Worker ausführt. Wenn nicht gesetzt, folgt er der Rolle. | — |
 | `CORABASE_FUNCTIONS_ONLY` | In diesem Prozess nur die benannten benutzerdefinierten Funktionen bereitstellen. | — |
 | `CORABASE_FUNCTIONS_EXCLUDE` | Alle benutzerdefinierten Funktionen außer den benannten bereitstellen. | — |
-| `CORABASE_FUNCTIONS_UPSTREAM` | Wohin der API-Prozess eine Funktionsanfrage weiterleitet, die er nicht selbst bedient. Auf einem `worker`, wohin dessen eigene `rebase.functions`-Aufrufe gehen. Eine `http(s)`-URL. | — |
+| `CORABASE_FUNCTIONS_UPSTREAM` | Wohin der API-Prozess eine Funktionsanfrage weiterleitet, die er nicht selbst bedient. Auf einem `worker`, wohin dessen eigene `corabase.functions`-Aufrufe gehen. Eine `http(s)`-URL. | — |
 
 ### MCP-Oberfläche
 
@@ -372,7 +372,7 @@ Jede Datenbank, jeder Bucket und jedes Topic, das ein Projekt in `backend/resour
 
 ### Die eigene Umgebung der CLI
 
-Wird von `rebase` gelesen, nicht vom Server. Nichts hiervon wirkt sich auf ein Deployment aus.
+Wird von `cora` gelesen, nicht vom Server. Nichts hiervon wirkt sich auf ein Deployment aus.
 
 | Variable | Beschreibung | Standard |
 |----------|--------------|----------|
@@ -507,7 +507,7 @@ andernfalls fragt er weiterhin `/api/...` an und erhält für alles einen 404-Fe
 ```typescript
 import { createCorabaseClient } from "@corabase/client";
 
-export const rebase = createCorabaseClient({
+export const corabase = createCorabaseClient({
     baseUrl: "https://api.example.com",
     apiPath: "/v1"          // must match the backend's basePath
 });

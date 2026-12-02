@@ -1,5 +1,5 @@
 ---
-sourceHash: 23c4e3c0fa8b9b46
+sourceHash: 5ac967bcea37d18b
 title: Runtime backend gestito
 sidebar_label: Runtime gestito
 description: Cosa può e non può fare un backend con runtime "managed" su Corabase Cloud — pacchetti e binari, memoria e CPU, timeout e dimensioni del body, filesystem, stato in memoria, segreti, archiviazione per i file generati e rete in uscita.
@@ -226,7 +226,7 @@ Alcuni dettagli:
 
 ### Monitor e attività pianificate in `/metrics`
 
-Una richiesta proveniente da un noto monitor di uptime (riconosciuto tramite `User-Agent`), o che contiene un header `x-rebase-probe` con qualsiasi valore, viene servita ma conteggiata in `corabase_probe_requests_total` anziché in `corabase_requests_total`, evitando così che un monitor venga conteggiato come traffico effettivo. `corabase_scheduled_jobs` rappresenta il numero di cron job abilitati e registrati nell'app e `corabase_background_workers` è pari a 1 mentre questo processo esegue un worker della coda di job; entrambi si arrestano quando una distribuzione viene scalata a zero, motivo per cui una piattaforma che sospende i progetti inattivi legge questi valori.
+Una richiesta proveniente da un noto monitor di uptime (riconosciuto tramite `User-Agent`), o che contiene un header `x-corabase-probe` con qualsiasi valore, viene servita ma conteggiata in `corabase_probe_requests_total` anziché in `corabase_requests_total`, evitando così che un monitor venga conteggiato come traffico effettivo. `corabase_scheduled_jobs` rappresenta il numero di cron job abilitati e registrati nell'app e `corabase_background_workers` è pari a 1 mentre questo processo esegue un worker della coda di job; entrambi si arrestano quando una distribuzione viene scalata a zero, motivo per cui una piattaforma che sospende i progetti inattivi legge questi valori.
 
 ## Variabili d'ambiente e segreti
 
@@ -308,8 +308,8 @@ un URL diretto del bucket da distribuire.
   URL di download contenente un token, valido per impostazione predefinita per 300 secondi
   (`STORAGE_DOWNLOAD_TOKEN_TTL`, fino a un massimo di una settimana).
 
-Da una funzione, puoi scrivere con `rebase.storage` (il bucket predefinito) o
-`rebase.bucket(…)` (un bucket specifico). Il tuo hook `storageAuthorize` determina comunque
+Da una funzione, puoi scrivere con `corabase.storage` (il bucket predefinito) o
+`corabase.bucket(…)` (un bucket specifico). Il tuo hook `storageAuthorize` determina comunque
 se la scrittura è consentita.
 
 Le trasformazioni di immagini (`?width=`, `?format=`) richiedono `sharp`, che è un modulo nativo
@@ -327,14 +327,14 @@ import { defineFunction, getSignal, requireEnv } from "@corabase/server/function
 
 const known = new Map<string, true>(); // per instance, lost on deploy: that is fine
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.get("/voice/:id", async (c) => {
         const id = c.req.param("id").replace(/[^a-z0-9-]/gi, "");
         const key = `public/voices/${id}.mp3`;
         const url = `/api/storage/file/${key}`;
 
         if (known.has(key)) return c.redirect(url);
-        const storage = rebase.storage;
+        const storage = corabase.storage;
         if (!storage) return c.json({ error: "Storage is not configured" }, 501);
 
         const listed = await storage.listObjects(key, { maxResults: 1 });

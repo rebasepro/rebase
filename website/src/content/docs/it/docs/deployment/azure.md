@@ -1,5 +1,5 @@
 ---
-sourceHash: 48073852778cc2fd
+sourceHash: fc9d0b592501a0fe
 title: Distribuzione di Corabase su Microsoft Azure
 description: Distribuisci la tua istanza Corabase in modo sicuro su Azure utilizzando Azure Database for PostgreSQL e Azure Container Apps.
 sidebar_label: Azure
@@ -46,8 +46,8 @@ COPY dist-bundle /bundle
    ```
 3. Esegui il build e il push, dalla directory radice del progetto:
    ```bash
-   docker build -t yourregistryname.azurecr.io/rebase-backend:latest .
-   docker push yourregistryname.azurecr.io/rebase-backend:latest
+   docker build -t yourregistryname.azurecr.io/corabase-backend:latest .
+   docker push yourregistryname.azurecr.io/corabase-backend:latest
    ```
 
 L'aggiornamento futuro di Corabase richiede solo la modifica di quella riga `FROM`. Il tuo bundle rimane invariato.
@@ -58,7 +58,7 @@ Azure Container Apps fornisce un ambiente per container serverless con ingress H
 
 1. Cerca **Container Apps** nel portale e fai clic su **Create**.
 2. Crea un nuovo Container Apps Environment nella tua regione UE.
-3. Nella scheda **Container**, punta al tuo registry ACR e seleziona l'immagine `rebase-backend:latest`.
+3. Nella scheda **Container**, punta al tuo registry ACR e seleziona l'immagine `corabase-backend:latest`.
 4. Imposta le **Variabili di ambiente** (Environment variables):
 
 | Name | Value |

@@ -1,5 +1,5 @@
 ---
-sourceHash: a8afdb7ca2dd6a1f
+sourceHash: 4e8e67d04352d5c4
 title: Implantação
 sidebar_label: Implantação
 description: Implante seu projeto Corabase em produção usando Docker, plataformas em nuvem ou configurações manuais.
@@ -7,7 +7,7 @@ description: Implante seu projeto Corabase em produção usando Docker, platafor
 
 ## O que uma Implantação Serve
 
-Um projeto Corabase é implantado como **um único servidor** (no Corabase Cloud: `https://<projeto>.rebase.website`). Esse servidor lida com:
+Um projeto Corabase é implantado como **um único servidor** (no Corabase Cloud: `https://<projeto>.corabase.net`). Esse servidor lida com:
 
 - **`/api/*`** — a API de dados, autenticação, tempo real (realtime) e armazenamento (storage)
 - **todo o restante** — seu `frontend/` compilado como uma SPA estática

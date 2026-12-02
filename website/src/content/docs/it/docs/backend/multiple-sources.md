@@ -1,5 +1,5 @@
 ---
-sourceHash: 0b9f282f8e919ac8
+sourceHash: 1a673b4570bc69bf
 title: Database e bucket multipli
 sidebar_label: Più sorgenti
 description: Instrada le tabelle verso diversi database e le colonne di archiviazione verso diversi bucket, e configura ciascuno di essi dall'ambiente.
@@ -75,11 +75,11 @@ In una funzione, gli stessi handle raggiungono la risorsa:
 import { defineFunction } from "@corabase/server/functions";
 import { analytics, media } from "../resources";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/report", async (c) => {
-        const rows = await rebase.sql("select count(*) from page_views", { database: analytics });
+        const rows = await corabase.sql("select count(*) from page_views", { database: analytics });
         const file = new File([JSON.stringify(rows)], "report.json", { type: "application/json" });
-        await rebase.bucket(media).putObject({ key: "report.json", file });
+        await corabase.bucket(media).putObject({ key: "report.json", file });
         return c.json({ ok: true });
     });
 });
@@ -321,7 +321,7 @@ export default defineCron({
     name: "Nightly cleanup",
     schedule: "0 3 * * *",
     timezone: "Europe/Madrid",
-    async handler({ rebase }) { /* … */ }
+    async handler({ corabase }) { /* … */ }
 });
 ```
 
@@ -401,7 +401,7 @@ una volta sola, indicando entrambe le soluzioni: collegalo (`STORAGE_TYPE=s3` e 
 In fase di sviluppo, un bucket dichiarato a cui nulla effettua il bind è una directory locale —
 `uploads__media` accanto al predefinito `uploads` — qualunque sia l'engine dichiarato, quindi
 `bucket("media", { engine: "s3" })` insieme a `cora dev` è sufficiente per caricare un
-file. L'avvio indica per quale engine la directory funge da sostituto, e `rebase
+file. L'avvio indica per quale engine la directory funge da sostituto, e `cora
 status` lo mostra in giallo accanto al segno di spunta. Questo non accade mai in produzione,
 o sul runtime gestito: un bucket inventato lì scriverebbe i caricamenti nel filesystem
 di un container che svanisce al rollout successivo, quindi un bucket non associato

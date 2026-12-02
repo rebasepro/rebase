@@ -1,5 +1,5 @@
 ---
-sourceHash: 93d0957de042e6d3
+sourceHash: 18a642ed9601b7a6
 title: Exécution sur une base de données existante ou partagée
 sidebar_label: Base de données existante ou partagée
 description: Exécutez Corabase sur une base de données PostgreSQL dont il n'est pas propriétaire — un cluster partagé avec d'autres applications, un second projet Corabase, Supabase ou une base de données verrouillée par un DBA — avec les paramètres rls, cora doctor --database et cora db request-role migrate.
@@ -319,7 +319,7 @@ soit le paramètre : derrière un rôle de connexion qui n'est pas propriétaire
 la table, l'inscription et la connexion fonctionnent tout de même.
 
 `cora_admin` ne détient aucun privilège et ne peut pas se connecter. Un
-appelant détenant le rôle `admin`, y compris `rebase.dataAsAdmin`, s'exécute sous
+appelant détenant le rôle `admin`, y compris `corabase.dataAsAdmin`, s'exécute sous
 `<request role>_admin` (`cora_user_admin` par défaut), qui hérite du rôle de
 requête et de `cora_admin`. Une connexion qui est elle-même soumise à la
 sécurité au niveau des lignes hérite de `cora_admin` pour le contexte du
@@ -347,7 +347,7 @@ pour un opérateur qui n'est pas étanche (leakproof), comme `&&` sur un tableau
 `~` ou un opérateur jsonb. Sans l'étape ci-dessous, la requête `tags && $1` d'un
 administrateur parcourait l'ensemble de la table, là où la même requête exécutée
 en tant que propriétaire utilisait l'index GIN. Cela concernait aussi bien
-`rebase.sqlAsAdmin`, `rebase.dataAsAdmin` que les utilisateurs administrateurs.
+`corabase.sqlAsAdmin`, `corabase.dataAsAdmin` que les utilisateurs administrateurs.
 
 Ainsi, le démarrage associe à chaque politique réservée aux administrateurs (que
 tout administrateur valide) une politique complémentaire `TO cora_admin_request

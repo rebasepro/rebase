@@ -45,8 +45,8 @@ COPY dist-bundle /bundle
    ```
 3. Build and push, from the project root:
    ```bash
-   docker build -t yourregistryname.azurecr.io/rebase-backend:latest .
-   docker push yourregistryname.azurecr.io/rebase-backend:latest
+   docker build -t yourregistryname.azurecr.io/corabase-backend:latest .
+   docker push yourregistryname.azurecr.io/corabase-backend:latest
    ```
 
 Upgrading Corabase later is a change to that `FROM` line. Your bundle is untouched.
@@ -57,7 +57,7 @@ Azure Container Apps provides a serverless container environment with built-in H
 
 1. Search the portal for **Container Apps** and click **Create**.
 2. Create a new Container Apps Environment in your EU region.
-3. In the **Container** tab, point to your ACR registry and select the `rebase-backend:latest` image.
+3. In the **Container** tab, point to your ACR registry and select the `corabase-backend:latest` image.
 4. Set the **Environment variables**:
 
 | Name | Value |

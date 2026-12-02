@@ -1,5 +1,5 @@
 ---
-sourceHash: 2afd36c982ac4482
+sourceHash: 54d461b48f0ca5dc
 title: Référence de la CLI
 sidebar_label: CLI
 description: Commandes de la CLI Corabase pour l'initialisation de projet, la génération de schéma, les migrations de base de données et la génération de SDK.
@@ -7,7 +7,7 @@ description: Commandes de la CLI Corabase pour l'initialisation de projet, la g�
 
 ## Vue d'ensemble
 
-La CLI Corabase (`rebase`) gère votre projet depuis l'échafaudage jusqu'au déploiement.
+La CLI Corabase (`cora`) gère votre projet depuis l'échafaudage jusqu'au déploiement.
 
 ## Installation
 
@@ -165,14 +165,14 @@ Chacune est détaillée sur [Commandes de base de données](/docs/cli/database/)
 
 ### `cora console`
 
-Un REPL Node avec les données du projet accessibles, ou un extrait de code exécuté avec `-e` :
+<span class="since-badge" data-since="0.42">Depuis 0.42</span> Un REPL Node avec les données du projet accessibles, ou un extrait de code exécuté avec `-e` :
 
 ```bash
 cora console
-cora console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
+cora console -e "corabase.dataAsAdmin.posts.find({ limit: 5 })"
 ```
 
-`rebase` (`dataAsAdmin`, `sql`, `withAuth(user)`) et `tables` (les tables du projet, chargées depuis `backend/schema`) sont dans la portée, et l'`await` de premier niveau fonctionne. La base de données est résolue de la même manière que `cora db push` la résout, et son ouverture n'y modifie rien. Avec `-e`, le résultat attendu est affiché sous forme de JSON sur stdout et une exception entraîne une sortie avec le code `1`. Options : `--eval`/`-e`, `--schema-dir`, `--database-url`, `--docker`. Voir [Scripts et la Console](/docs/backend/scripts/).
+`corabase` (`dataAsAdmin`, `sql`, `withAuth(user)`) et `tables` (les tables du projet, chargées depuis `backend/schema`) sont dans la portée, et l'`await` de premier niveau fonctionne. La base de données est résolue de la même manière que `cora db push` la résout, et son ouverture n'y modifie rien. Avec `-e`, le résultat attendu est affiché sous forme de JSON sur stdout et une exception entraîne une sortie avec le code `1`. Options : `--eval`/`-e`, `--schema-dir`, `--database-url`, `--docker`. Voir [Scripts et la Console](/docs/backend/scripts/).
 
 ### `cora migrate`
 

@@ -1,16 +1,18 @@
 ---
 title: Typed server-side data
 sidebar_label: Typed server-side data
-description: "Register your generated Database type once, and context.data, rebase.dataAsAdmin and the rebase a function or cron receives are typed from it: rows, filters, sorts, includes and write inputs."
+description: "Register your generated Database type once, and context.data, corabase.dataAsAdmin and the corabase a function or cron receives are typed from it: rows, filters, sorts, includes and write inputs."
 ---
+
+<span class="since-badge" data-since="0.42">Since 0.42</span>
 
 The browser client is typed by passing your generated `Database` to
 `createCorabaseClient<Database>()` (see [Typed SDK Generation](/docs/sdk#typed-sdk-generation)).
 The server-side data surfaces have no such call to pass it to:
 
 - `context.data` in a [table hook](/docs/collections/callbacks),
-- `rebase.dataAsAdmin` on the `rebase` singleton,
-- the `rebase` a [custom function](/docs/backend/custom-functions) or a
+- `corabase.dataAsAdmin` on the `corabase` singleton,
+- the `corabase` a [custom function](/docs/backend/custom-functions) or a
   [cron job](/docs/backend/cron-jobs) is handed.
 
 So you tell TypeScript once, for the whole project, which `Database` they serve.
@@ -67,7 +69,7 @@ A project that has not generated anything registers its schema module instead,
 and is typed straight from its `defineTable`s:
 
 ```ts
-// backend/rebase-env.d.ts
+// backend/corabase-env.d.ts
 declare module "@corabase/types" {
     interface Register {
         tables: typeof import("./schema");
@@ -119,9 +121,9 @@ table) in that hook is a type error.
 // backend/functions/stats.ts
 import { defineFunction } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.get("/", async (c) => {
-        const { data } = await rebase.dataAsAdmin.orders.find({
+        const { data } = await corabase.dataAsAdmin.orders.find({
             where: { status: ["==", "paid"] },   // `status` and its values are checked
         });
         return c.json({ paid: data.length });
@@ -136,9 +138,9 @@ import { defineCron } from "@corabase/server";
 export default defineCron({
     name: "Cleanup",
     schedule: "0 3 * * *",
-    async handler({ rebase }) {
+    async handler({ corabase }) {
         // `create` takes the table's Insert type: required columns are required.
-        await rebase.dataAsAdmin.auditLog.create({ action: "cleanup" });
+        await corabase.dataAsAdmin.auditLog.create({ action: "cleanup" });
     },
 });
 ```
@@ -165,14 +167,14 @@ registering:
 ```ts
 import type { Database } from "../../generated/sdk/database.types";
 
-export default defineFunction<Database>((app, { rebase }) => {
-    // rebase.dataAsAdmin is typed from Database here
+export default defineFunction<Database>((app, { corabase }) => {
+    // corabase.dataAsAdmin is typed from Database here
 });
 ```
 
 ## Helpers that take the data object
 
-A helper that receives `context.data` or `rebase.dataAsAdmin` names the
+A helper that receives `context.data` or `corabase.dataAsAdmin` names the
 registered type, so it stays typed and accepts both:
 
 ```ts

@@ -44,7 +44,7 @@ then the managed development database, which `restore` refuses.
 
 A relative
 `--out`, the default `./backups` and a dump path given to `cora db restore`
-all resolve against the directory you run `rebase` from, normally the project
+all resolve against the directory you run `cora` from, normally the project
 root, so `cora db backup` and `cora db backups list` meet in one place. A
 relative `BACKUP_DESTINATION` resolves against the backend directory, where the
 server reads it too. All three commands refuse an option they do not take
@@ -61,7 +61,7 @@ retention and listing sort by.
 
 | Option | Description |
 | --- | --- |
-| `--out`, `-o` | A local path, or an `s3://bucket/prefix` / `gs://bucket/prefix` URL. Defaults to `$BACKUP_DESTINATION`, then `./backups` in the directory you run `rebase` from. |
+| `--out`, `-o` | A local path, or an `s3://bucket/prefix` / `gs://bucket/prefix` URL. Defaults to `$BACKUP_DESTINATION`, then `./backups` in the directory you run `cora` from. |
 | `--exclude-schema <s>` | Leave a schema out of the dump (repeatable). A pattern that matches `rebase` is refused — see below. |
 | `--no-owner` | Omit ownership commands, for restoring as a different role. |
 | `--enable-row-security` | Dump as an admin subject instead of failing on row-level security. **May produce a partial dump** — see [Row-level security](#row-level-security-and-the-dump-that-is-silently-short). |
@@ -144,7 +144,7 @@ export default resolved.config
 ```
 
 The storage controller is passed in rather than taken from the job's context,
-because the context's `rebase.storage` is the client-side storage API, not a
+because the context's `corabase.storage` is the client-side storage API, not a
 controller for the backup bucket.
 
 A backup is not held to the controller's upload limits. `maxFileSize` (50 MB

@@ -21,12 +21,13 @@ planner, the generated SDK and the admin panel. By the time you reach
 longer reach your project. So climb only as far as you have to.
 
 ## The ladder
+<span class="since-badge" data-since="0.42">Since 0.42</span>
 
 | # | Rung | Reaches | Does **not** reach | Cost of being here |
 |---|---|---|---|---|
 | 1 | **Declaration** — a column, a relation, an index, a `search` block, an `rls` rule | The schema, the generated SDK, the admin panel, the migration planner | Anything that has to run code | None. This is the supported path |
 | 2 | **Table hook** — `beforeQuery`, `afterRead`, `beforeSave`, `afterSave`, `beforeDelete`, `afterDelete` | Every read and write of one table, on every transport, inside the request's own transaction | Requests that touch no table; the response envelope; anything asynchronous to the write | Runs on the hot path, holding the transaction open |
-| 3 | **Custom function** — a Hono app in `functions/` | Its own URL, with auth resolved, the driver scoped to the caller and `rebase` in hand | The built-in `/api/data` routes. It sits *beside* them, not in front | One more surface to authorize; no SDK method is generated for it |
+| 3 | **Custom function** — a Hono app in `functions/` | Its own URL, with auth resolved, the driver scoped to the caller and `corabase` in hand | The built-in `/api/data` routes. It sits *beside* them, not in front | One more surface to authorize; no SDK method is generated for it |
 | 4 | **Your own routes and middleware** on the Hono app | Anything HTTP, including paths that run *before* Corabase's routers | The driver and the caller's identity, unless you guard the route yourself | Outside every Corabase router: no auth middleware has run |
 | 5 | **Your own server** — build the backend with `createCorabaseBackend` and mount the route groups you want, or embed the driver alone in Express, Fastify or plain `http` | Each route group, at the path you choose, and which process starts the timers; at the bottom, the data adapter and realtime alone | With the driver alone: everything else, from auth routes and storage to cron and the admin API | You call each step `initializeCorabaseBackend` made for you |
 | 6 | **`cora eject`** | The entrypoint and the `Dockerfile`, in your repository | — | **Platform runtime upgrades stop reaching this project.** CORS, auth wiring, storage and shutdown become yours |
@@ -67,7 +68,7 @@ A declaration is data. If the answer depends on who is asking, go to rung 2.
 `backend/hooks.ts` (`initializeCorabaseBackend({ hooks })` when ejected).
 
 Hooks fire on **every** data path — REST, the SDK, WebSocket subscriptions
-and server-side writes through `rebase.dataAsAdmin` — and each runs inside the
+and server-side writes through `corabase.dataAsAdmin` — and each runs inside the
 transaction opened for that request. That is the whole value: there is no way to
 reach a table's rows that goes around them.
 
@@ -151,22 +152,23 @@ holds — leaving the insert to fail on the constraint instead.
   connection with it. Anything that talks to a third party belongs on the queue.
 
 ## 3. Custom functions
+<span class="since-badge" data-since="0.42">Since 0.42</span>
 
 **Scope:** one URL under `/api/functions`.
 
 A Hono app in `backend/functions/`, discovered by filename the way cron jobs
 are, or passed as a value (`functions: { promote }`). Auth middleware has already run when your handler is reached,
-the driver is scoped to the caller, and `rebase` is in hand for storage, email,
+the driver is scoped to the caller, and `corabase` is in hand for storage, email,
 jobs and `dataAsAdmin`.
 
 ```typescript
 // backend/functions/promote.ts
 import { defineFunction } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/", async (c) => {
         const { id } = await c.req.json<{ id: string }>();
-        await rebase.dataAsAdmin.table("products").update(id, { featured: true });
+        await corabase.dataAsAdmin.table("products").update(id, { featured: true });
         return c.json({ ok: true });
     });
 });

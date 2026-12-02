@@ -1,5 +1,5 @@
 ---
-sourceHash: 40624a66a6aed398
+sourceHash: 936c4264b9b065b6
 title: Agrégats et recherche
 sidebar_label: Agrégats & recherche
 description: "Comptez, additionnez et regroupez avec le SDK, filtrez dans les colonnes JSON, et exécutez des recherches plein texte et vectorielles depuis le client."
@@ -133,7 +133,7 @@ GET /api/data/orders/aggregate?select=count()&groupBy=customer&orderBy=count:des
 
 Un agrégat lit les valeurs stockées et n'exécute jamais `afterRead`. Ainsi, sur une table réécrite par un hook `afterRead` — qu'il soit global, propre à la table ou issu du `.transform()` d'une colonne —, seuls `count()` et `fingerprint()` sans `groupBy` sont pris en charge, aussi bien via HTTP qu'en processus local ; toute autre requête renvoie une erreur `400 AGGREGATE_MASKED_BY_AFTER_READ`, car une somme, un maximum ou un groupe lirait les valeurs masquées par le hook.
 
-Depuis le SDK, `aggregate()` accepte le même `orderBy` que `find()` — un tuple `[clé, "asc" | "desc"]` ou une liste de tuples — où la clé est une colonne `groupBy` ou une clé de résultat. Les deux sont typées : sur un modèle généré, une clé qui n'est ni l'une ni l'autre ne compile pas. Dans le processus (`rebase.data`), les groupes reviennent dans le même ordre que via HTTP.
+Depuis le SDK, `aggregate()` accepte le même `orderBy` que `find()` — un tuple `[clé, "asc" | "desc"]` ou une liste de tuples — où la clé est une colonne `groupBy` ou une clé de résultat. Les deux sont typées : sur un modèle généré, une clé qui n'est ni l'une ni l'autre ne compile pas. Dans le processus (`corabase.data`), les groupes reviennent dans le même ordre que via HTTP.
 
 ```ts
 const topCustomers = await client.data.orders.aggregate({

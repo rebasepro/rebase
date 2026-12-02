@@ -1,5 +1,5 @@
 ---
-sourceHash: 3c37deeecfad8fc8
+sourceHash: f14d9b17622da29a
 title: cora cloud
 sidebar_label: cora cloud
 description: Die Befehlsgruppen für Corabase Cloud in der CLI – Auth, Projektverknüpfung, Deploys, Benachrichtigungen, Konfiguration, Organisationen, Datenbanken, Ressourcen, Compute, Storage, Cluster, Abrechnung und Nutzung.
@@ -170,7 +170,7 @@ Deploy endet mit dem Rückweg: `cora cloud rollback`. Eine statische App, die ei
 bereitgestellt wurde, kann derzeit noch nicht zurückgerollt werden; siehe
 [Roll back](/docs/deployment/cloud#roll-back).
 
-`--preview` stellt den Build unter `https://<project>--<name>.rebase.website` bereit und
+`--preview` stellt den Build unter `https://<project>--<name>.corabase.net` bereit und
 lässt die Produktionsumgebung unberührt. Eine Vorschau des Backends führt ein eigenes Backend auf einer
 eigenen, leeren Datenbank aus, wobei die statischen Apps integriert sind. Eine statische App kann auf
 Corabase Cloud noch nicht einzeln in der Vorschau angezeigt werden: `cora cloud deploy <app> --preview`

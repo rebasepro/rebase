@@ -92,7 +92,7 @@ export const getPublicProposal = defineRpc("get_public_proposal", {
 
 ```ts
 // in the browser: supabase.rpc("get_public_proposal", { token })
-const proposal = await rebase.rpc("get_public_proposal", { token });
+const proposal = await corabase.rpc("get_public_proposal", { token });
 ```
 
 Only declared functions are callable, and every `public` one is rate-limited.
@@ -155,7 +155,7 @@ in `backend/functions/`. The usual substitutions:
 |---|---|
 | `Deno.serve(handler)` | `defineFunction((app) => app.post("/", handler))` |
 | `Deno.env.get("X")` | `requireEnv(c, "X")` inside the handler |
-| `createClient(url, serviceRoleKey)` | `rebase.dataAsAdmin` or `rebase.sql` on the server |
+| `createClient(url, serviceRoleKey)` | `corabase.dataAsAdmin` or `corabase.sql` on the server |
 | a client with the user's JWT | `getSql(c)`: SQL as the caller, under row-level security |
 | `EdgeRuntime.waitUntil(p)` | `waitUntil(c, p)` ([background work](/docs/backend/background-work/)) |
 

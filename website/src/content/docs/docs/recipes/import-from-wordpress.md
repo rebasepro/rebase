@@ -32,8 +32,8 @@ type WpPost = {
 const WP = "https://blog.example.com/wp-json/wp/v2/posts";
 const STATUS: Record<string, string> = { publish: "published", future: "scheduled", draft: "draft", pending: "review" };
 
-const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
-const posts = rebase.dataAsAdmin.table<Record<string, unknown>>("posts");
+const corabase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
+const posts = corabase.dataAsAdmin.table<Record<string, unknown>>("posts");
 
 for (let page = 1; ; page++) {
     const response = await fetch(`${WP}?per_page=100&page=${page}&status=publish,future,draft,pending`, {
@@ -55,7 +55,7 @@ for (let page = 1; ; page++) {
     }
 }
 
-await rebase.close();
+await corabase.close();
 ```
 
 Run it from `backend/` with

@@ -1,5 +1,5 @@
 ---
-sourceHash: 4c853421f48123c8
+sourceHash: addcfce6d28710cc
 title: Views
 sidebar_label: Views
 description: "Einen SQL-View oder einen Materialized View mit defineView schreibgeschützt bereitstellen: security_invoker-Views, gesteuert durch die gelesenen Tabellen, Materialized Views rollenabhängig beschränkt, bei Bedarf aktualisiert, erstellt via db push."
@@ -71,9 +71,9 @@ export const langs = defineView("langs", {
 
 Postgres wendet keine Row-Level Security auf einen Materialized View an: Wer ihn lesen darf, liest alles. Daher stellt Corabase ihn nur Aufrufern bereit, die eine der `roles` besitzen (`["admin"]`, wenn nicht angegeben, was `dataAsAdmin` besitzt), und weist alle anderen mit `403 VIEW_NOT_READABLE` ab. Speichern Sie nichts darin, was seine Leser nicht sehen dürfen.
 
-Diese Regel wird auch in der Datenbank durchgesetzt, sodass [als Aufrufer ausgeführtes SQL](/docs/backend/custom-functions/#3-getsqlc--sql-as-the-caller) sie ebenfalls erfüllt. Die Zeilen werden unter `<view>_rebase_rows` gespeichert, was nur der Datenbank-Owner lesen darf, und der Name des Views selbst ist ein View darüber, der Zeilen nur an Aufrufer mit einer der `roles` sowie an den Server selbst (`rebase.sql()`, Cron-Jobs) zurückgibt. Fragen Sie immer den Namen des Views ab, niemals die gespeicherten Zeilen.
+Diese Regel wird auch in der Datenbank durchgesetzt, sodass [als Aufrufer ausgeführtes SQL](/docs/backend/custom-functions/#3-getsqlc--sql-as-the-caller) sie ebenfalls erfüllt. Die Zeilen werden unter `<view>_rebase_rows` gespeichert, was nur der Datenbank-Owner lesen darf, und der Name des Views selbst ist ein View darüber, der Zeilen nur an Aufrufer mit einer der `roles` sowie an den Server selbst (`corabase.sql()`, Cron-Jobs) zurückgibt. Fragen Sie immer den Namen des Views ab, niemals die gespeicherten Zeilen.
 
-Die Zeilen entsprechen dem Stand der letzten Aktualisierung. Aktualisieren Sie mit `refresh()` – auf dem Server als `rebase.dataAsAdmin.langs.refresh()` oder über einen Client, der mit einer der Rollen angemeldet ist – oder über HTTP:
+Die Zeilen entsprechen dem Stand der letzten Aktualisierung. Aktualisieren Sie mit `refresh()` – auf dem Server als `corabase.dataAsAdmin.langs.refresh()` oder über einen Client, der mit einer der Rollen angemeldet ist – oder über HTTP:
 
 ```typescript
 await client.data.langs.refresh();

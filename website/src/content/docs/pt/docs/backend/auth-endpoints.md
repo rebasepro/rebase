@@ -1,5 +1,5 @@
 ---
-sourceHash: 512cb0934d141026
+sourceHash: 8284d4b20a7e441f
 title: Endpoints de autenticação e tokens
 sidebar_label: Endpoints de autenticação
 description: As rotas de autenticação montadas pelo backend do Corabase, seus formatos de resposta, autenticação multifator, o contexto de banco de dados visto por uma política, JWKS e chaves de serviço.
@@ -478,10 +478,11 @@ auth: {
 Os clientes se autenticam com o cabeçalho `Authorization: Bearer <service-key>`. 
 
 ### Chave interna por inicialização (Per-Boot)
+<span class="since-badge" data-since="0.42">A partir do 0.42</span>
 
 Se `CORABASE_SERVICE_KEY` não for fornecido na sua configuração, o Corabase gera automaticamente uma **chave interna por inicialização** aleatória. 
 
-Essa chave nunca é registrada em logs e nunca sai do processo. Ela é usada pelo singleton `rebase` para autenticar nas APIs do próprio plano de controle do servidor (autenticação, armazenamento, etc.). Isso garante que tarefas administrativas (como enviar um e-mail de boas-vindas ou gerar um URL de armazenamento) sempre funcionem imediatamente no desenvolvimento e em produção sem exigir o gerenciamento manual de chaves.
+Essa chave nunca é registrada em logs e nunca sai do processo. Ela é usada pelo singleton `corabase` para autenticar nas APIs do próprio plano de controle do servidor (autenticação, armazenamento, etc.). Isso garante que tarefas administrativas (como enviar um e-mail de boas-vindas ou gerar um URL de armazenamento) sempre funcionem imediatamente no desenvolvimento e em produção sem exigir o gerenciamento manual de chaves.
 
 ### Proteção contra Timing Attacks e requisitos de chave
 

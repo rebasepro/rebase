@@ -1,5 +1,5 @@
 ---
-sourceHash: 23c4e3c0fa8b9b46
+sourceHash: 5ac967bcea37d18b
 title: Runtime de backend gerenciado
 sidebar_label: Runtime Gerenciado
 description: O que um backend com runtime "managed" pode e não pode fazer no Corabase Cloud — pacotes e binários, memória e CPU, limites de tempo e tamanhos de corpo, o sistema de arquivos, estado em memória, segredos, armazenamento para arquivos gerados e rede de saída.
@@ -142,7 +142,7 @@ Alguns detalhes:
 
 ### Monitores e tarefas agendadas em `/metrics`
 
-Uma requisição vinda de um monitor de uptime conhecido (identificado pelo seu `User-Agent`), ou uma que carregue o cabeçalho `x-rebase-probe` com qualquer valor, é atendida mas contabilizada em `corabase_probe_requests_total` em vez de `corabase_requests_total`, para que um monitor não seja interpretado como tráfego. `corabase_scheduled_jobs` é o número de cron jobs ativados e registrados no aplicativo, e `corabase_background_workers` é 1 enquanto esse processo executa um worker de fila de jobs; ambos param enquanto uma implantação é escalada para zero, razão pela qual uma plataforma que suspende projetos inativos os lê.
+Uma requisição vinda de um monitor de uptime conhecido (identificado pelo seu `User-Agent`), ou uma que carregue o cabeçalho `x-corabase-probe` com qualquer valor, é atendida mas contabilizada em `corabase_probe_requests_total` em vez de `corabase_requests_total`, para que um monitor não seja interpretado como tráfego. `corabase_scheduled_jobs` é o número de cron jobs ativados e registrados no aplicativo, e `corabase_background_workers` é 1 enquanto esse processo executa um worker de fila de jobs; ambos param enquanto uma implantação é escalada para zero, razão pela qual uma plataforma que suspende projetos inativos os lê.
 
 ## Variáveis de ambiente e segredos
 
@@ -195,7 +195,7 @@ Um deploy com storage é recusado até que o projeto defina quem pode ler e grav
 - Uma chave sob **`public/`** é servida para qualquer pessoa, sem token, em uma URL que nunca muda. Use-a para arquivos que qualquer visitante pode carregar, como áudio gerado para um jogo público.
 - Qualquer outra chave é privada. Um cliente requisita a `/api/storage/metadata/<key>` uma URL de download contendo um token, válido por 300 segundos por padrão (`STORAGE_DOWNLOAD_TOKEN_TTL`, até uma semana).
 
-A partir de uma função, grave com `rebase.storage` (o bucket padrão) ou `rebase.bucket(…)` (um bucket nomeado). Seu hook `storageAuthorize` ainda decide se a gravação é permitida.
+A partir de uma função, grave com `corabase.storage` (o bucket padrão) ou `corabase.bucket(…)` (um bucket nomeado). Seu hook `storageAuthorize` ainda decide se a gravação é permitida.
 
 Transformações de imagem (`?width=`, `?format=`) precisam do `sharp`, que é um módulo nativo e não está presente na imagem gerenciada. No runtime gerenciado, uma requisição de transformação retorna a imagem original.
 
@@ -208,14 +208,14 @@ import { defineFunction, getSignal, requireEnv } from "@corabase/server/function
 
 const known = new Map<string, true>(); // per instance, lost on deploy: that is fine
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.get("/voice/:id", async (c) => {
         const id = c.req.param("id").replace(/[^a-z0-9-]/gi, "");
         const key = `public/voices/${id}.mp3`;
         const url = `/api/storage/file/${key}`;
 
         if (known.has(key)) return c.redirect(url);
-        const storage = rebase.storage;
+        const storage = corabase.storage;
         if (!storage) return c.json({ error: "Storage is not configured" }, 501);
 
         const listed = await storage.listObjects(key, { maxResults: 1 });

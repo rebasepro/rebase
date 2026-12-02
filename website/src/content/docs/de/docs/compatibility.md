@@ -1,5 +1,5 @@
 ---
-sourceHash: 63f95b102e2b1666
+sourceHash: 7d103ff60e2b3504
 slug: de/docs/compatibility
 title: Kompatibilität
 description: Was Corabase über Versionen hinweg verspricht und was nicht – die sechs versionierten Verträge, wie jeder einzelne fehlschlägt und was sich in einem Minor-Release noch ändern kann.
@@ -123,6 +123,7 @@ dieser Version gilt also für Sie, und der Hinweis zum vorherigen Release beschr
 das stabile Release, von dem Sie gekommen sind.
 
 ## Die versionierten Verträge
+<span class="since-badge" data-since="0.42">Seit 0.42</span>
 
 Die untenstehenden Werte werden aus dem Quellcode ausgelesen; betrachten Sie die
 Dateireferenzen als maßgebliche Wahrheit und diese Tabelle als Übersicht.
@@ -134,19 +135,20 @@ grep -n "AUTH_SCHEMA_VERSION =" packages/server-postgres/src/auth/schema-version
 
 | # | Vertrag | Deklariert in | Geprüft in | Kompatibilitätsrichtung |
 |---|---|---|---|---|
-| 1 | `rebase`-Bereich in `corabase.json` | Projekt des Benutzers | CLI beim Build | Projekt gibt an, welche Runtimes es akzeptiert |
+| 1 | `corabase`-Bereich in `corabase.json` | Projekt des Benutzers | CLI beim Build | Projekt gibt an, welche Runtimes es akzeptiert |
 | 2 | `BUNDLE_FORMAT_VERSION` | `packages/types/src/types/project_manifest.ts` | `packages/server/src/boot/bundle.ts` | **abwärtskompatibel**, wo das Layout es erlaubt — Format 3 weist die Formate 1 und 2 ab |
 | 3 | `RUNTIME_CONTRACT_VERSION` | dieselbe Datei | dieselbe Datei | **exakte Übereinstimmung, in beide Richtungen** |
 | 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | beim Booten, gegen `cora.schema_meta` | **nur vorwärtskompatibel** — neue Runtime migriert alte Datenbanken |
 | 5 | `manifest.schemaVersion` | ausgegeben von `cora build` | vom SDK als `x-corabase-schema` gesendet, sofern konfiguriert | informativ — identifiziert, gegen welches Schema ein Client gebaut wurde |
 | 6 | Abgeleitete Datenbank-Bezeichner | `contracts/derived-names.txt` | `pnpm check:derived-names` | **eingefroren** — ein Name, den ein Release einmal erzeugt hat, wird niemals neu abgeleitet |
 
-### 1 — `rebase` in `corabase.json`
+### 1 — `corabase` in `corabase.json`
 
-Ein SemVer-Bereich, ähnlich zu lesen wie `engines` in einer `package.json`: welche
-Runtime-Versionen dieses Projekt akzeptiert. Er heißt bewusst `rebase` und nicht
+<span class="since-badge" data-since="0.42">Seit 0.42</span> Ein SemVer-Bereich, ähnlich zu lesen wie `engines` in einer `package.json`: welche
+Runtime-Versionen dieses Projekt akzeptiert. Er heißt bewusst `corabase` und nicht
 `runtime`, da `runtime` bei einer App bereits angibt, *wer den Prozess besitzt*
-(`managed` | `custom`).
+(`managed` | `custom`). Ein Manifest
+aus der Zeit vor der Umbenennung in Corabase schreibt `rebase`; das wird weiterhin gelesen.
 
 ### 2 — `BUNDLE_FORMAT_VERSION` (aktuell 3)
 
@@ -234,7 +236,7 @@ den Client, um ihn zu übermitteln:
 ```typescript
 import { SCHEMA_VERSION } from "./generated/sdk/schema.meta";
 
-const rebase = createCorabaseClient<Database>({
+const corabase = createCorabaseClient<Database>({
     baseUrl: "http://localhost:3001",
     tables: tablesDictionary,
     schemaVersion: SCHEMA_VERSION,
@@ -415,7 +417,7 @@ fehlschlägt, sobald er verletzt wird:
 | `pnpm check:derived-names` | Jeder Spalten-, Constraint-, Junction-, Enum- und Policy-Name, den das Framework ableitet – und dass Boot und `db push` diese identisch ableiten |
 | `pnpm rls:check` | Die Policies des generierten Schemas |
 | `pnpm check:api-surface` | Jeder Export und dessen Member der fünf Pakete, die das Image bereitstellt — `@corabase/server`, `types`, `client`, `common`, `utils` — plus der Einstiegspunkt `@corabase/server/functions`, abgeglichen gegen die sechs Abschnitte von `contracts/server.api.txt`. Dies sind die Pakete, die `infra/docker/entrypoint.mjs` per Symlink über die eigenen Kopien eines bereitgestellten Bundles legt. Das Entfernen eines Exports aus einem dieser Pakete führt bei niemandem zu einem Kompilierfehler — sondern zu einem Boot-Fehler in der gesamten Flotte während eines Rollouts, den niemand angefordert hat |
-| `pnpm test:gates` | Die eigenen Tests der Gates anhand von Fixtures — 47 Dateien, darunter `check:api-surface` und die unten beschriebene Release-Bump-Prüfung —, sodass ein Gate, das den zu schützenden Bereich nicht mehr erfasst, hier fehlschlägt. `check:api-surface` konnte während seiner gesamten bisherigen Laufzeit nicht feststellen, wenn ein Member aus `const rebase` verschwand |
+| `pnpm test:gates` | Die eigenen Tests der Gates anhand von Fixtures — 47 Dateien, darunter `check:api-surface` und die unten beschriebene Release-Bump-Prüfung —, sodass ein Gate, das den zu schützenden Bereich nicht mehr erfasst, hier fehlschlägt. `check:api-surface` konnte während seiner gesamten bisherigen Laufzeit nicht feststellen, wenn ein Member aus `const corabase` verschwand |
 | `node tooling/scripts/check-release-bump.mjs` | Dass die Bump-Stufe, unter der ein Release ausgeliefert wird, zu den Änderungen passt, die das Release an den obigen Baselines vorgenommen hat — ausgeführt von `publish.yml`, bevor das Changelog gestempelt wird |
 | saas CI | Die Control Plane, gebaut gegen den `main`-Branch dieses Repositories, bei eigenen Pushes und nächtlich |
 

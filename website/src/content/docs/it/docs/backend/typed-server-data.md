@@ -1,17 +1,19 @@
 ---
-sourceHash: 744593548602959f
+sourceHash: 5badaf228bcb9e66
 title: Dati server-side tipizzati
 sidebar_label: Dati server-side tipizzati
-description: "Registra il tipo Database generato una sola volta, e context.data, rebase.dataAsAdmin e l'istanza di rebase ricevuta da una funzione o un cron saranno tipizzati a partire da esso: righe, filtri, ordinamenti, include e input di scrittura."
+description: "Registra il tipo Database generato una sola volta, e context.data, corabase.dataAsAdmin e l'istanza di corabase ricevuta da una funzione o un cron saranno tipizzati a partire da esso: righe, filtri, ordinamenti, include e input di scrittura."
 ---
+
+<span class="since-badge" data-since="0.42">Dalla 0.42</span>
 
 Il client browser viene tipizzato passando il tuo `Database` generato a
 `createCorabaseClient<Database>()` (vedi [Generazione SDK tipizzato](/docs/sdk#typed-sdk-generation)).
 Le superfici dei dati lato server non prevedono una chiamata di questo tipo a cui passarlo:
 
 - `context.data` in un [hook di tabella](/docs/collections/callbacks),
-- `rebase.dataAsAdmin` sul singleton `rebase`,
-- l'istanza di `rebase` passata a una [funzione personalizzata](/docs/backend/custom-functions) o a un
+- `corabase.dataAsAdmin` sul singleton `corabase`,
+- l'istanza di `corabase` passata a una [funzione personalizzata](/docs/backend/custom-functions) o a un
   [cron job](/docs/backend/cron-jobs).
 
 Pertanto, indichi a TypeScript una sola volta, per l'intero progetto, quale `Database` gestiscono.
@@ -68,7 +70,7 @@ Un progetto che non ha generato nulla registra invece il proprio modulo schema,
 e viene tipizzato direttamente dai suoi `defineTable`:
 
 ```ts
-// backend/rebase-env.d.ts
+// backend/corabase-env.d.ts
 declare module "@corabase/types" {
     interface Register {
         tables: typeof import("./schema");
@@ -120,9 +122,9 @@ in quell'hook genererà un errore di tipo.
 // backend/functions/stats.ts
 import { defineFunction } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.get("/", async (c) => {
-        const { data } = await rebase.dataAsAdmin.orders.find({
+        const { data } = await corabase.dataAsAdmin.orders.find({
             where: { status: ["==", "paid"] },   // `status` and its values are checked
         });
         return c.json({ paid: data.length });
@@ -137,9 +139,9 @@ import { defineCron } from "@corabase/server";
 export default defineCron({
     name: "Cleanup",
     schedule: "0 3 * * *",
-    async handler({ rebase }) {
+    async handler({ corabase }) {
         // `create` takes the table's Insert type: required columns are required.
-        await rebase.dataAsAdmin.auditLog.create({ action: "cleanup" });
+        await corabase.dataAsAdmin.auditLog.create({ action: "cleanup" });
     },
 });
 ```
@@ -166,14 +168,14 @@ di effettuare la registrazione:
 ```ts
 import type { Database } from "../../generated/sdk/database.types";
 
-export default defineFunction<Database>((app, { rebase }) => {
-    // rebase.dataAsAdmin is typed from Database here
+export default defineFunction<Database>((app, { corabase }) => {
+    // corabase.dataAsAdmin is typed from Database here
 });
 ```
 
 ## Helper che accettano l'oggetto dati
 
-Un helper che riceve `context.data` o `rebase.dataAsAdmin` specifica il
+Un helper che riceve `context.data` o `corabase.dataAsAdmin` specifica il
 tipo registrato, così rimane tipizzato e accetta entrambi:
 
 ```ts

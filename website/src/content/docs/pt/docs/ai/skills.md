@@ -1,5 +1,5 @@
 ---
-sourceHash: 619e2f1b6d7050e6
+sourceHash: 5cffa0a3a1178e3e
 title: Agent Skills
 sidebar_label: Agent Skills
 description: cora skills install grava 24 habilidades de referência do Corabase em seu repositório, no formato esperado pelo seu assistente de IA — Cursor, Claude Code, Windsurf, Gemini CLI e Antigravity.
@@ -159,7 +159,7 @@ Sem `--agent`, ele atualiza os assistentes cujos diretórios o projeto já possu
 Os comandos também exibem uma linha ao final informando quando há uma versão mais recente do Corabase disponível,
 para que um assistente que esteja trabalhando no projeto saiba da nova versão sem precisar ser avisado.
 
-Cada diretório de destino contém um manifesto `.rebase-skills.json` com o registro do que o
+Cada diretório de destino contém um manifesto `.corabase-skills.json` com o registro do que o
 comando gravou, permitindo que uma nova execução diferencie uma edição própria de uma cópia de uma versão anterior. Faça o commit
 desse manifesto junto com as habilidades.
 
@@ -192,7 +192,7 @@ como alternativa — útil para um repositório de frontend separado que se comu
 | `corabase-custom-functions` | Endpoints de API customizados via descoberta de funções baseada em arquivos |
 | `corabase-cron-jobs` | Agendamento de tarefas recorrentes em segundo plano |
 | `corabase-webhooks` | Webhooks HTTP de saída, assinaturas HMAC, tentativas e backoff |
-| `corabase-email` | SMTP, modelos (templates), provedores customizados, o singleton `rebase.email` |
+| `corabase-email` | SMTP, modelos (templates), provedores customizados, o singleton `corabase.email` |
 | `corabase-entity-history` | Versionamento de entidades, rastreamento de alterações, logs de auditoria, reversão |
 | `corabase-admin` | Navegação no painel de administração, gavetas laterais (drawers), URLs, incorporação de painéis de coleção |
 | `corabase-customize-admin` | Customização do admin com componentes React — singletons, páginas de configurações, ações em massa, modos de visualização, campos customizados, substituição de partes integradas |

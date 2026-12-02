@@ -16,7 +16,7 @@ so there is one number to track. Without `--version` you get the newest; pin it
 for a real deployment, the same way you would pin `image.tag`:
 
 ```bash
-helm install rebase oci://registry-1.docker.io/rebasepro/rebase \
+helm install corabase oci://registry-1.docker.io/rebasepro/rebase \
   --set config.databaseUrl='postgres://user:pass@host:5432/db' \
   --set config.jwtSecret="$(openssl rand -hex 32)" \
   --set config.serviceKey="$(openssl rand -hex 32)" \
@@ -58,7 +58,7 @@ backups and your failover, which is a much larger promise than "run the app".
 > [Self-Hosting](/docs/deployment/self-hosting) for the path that is.
 
 To work from a checkout instead — a modified chart, or an air-gapped install —
-`helm install rebase ./infra/charts/rebase` takes the same values.
+`helm install corabase ./infra/charts/rebase` takes the same values.
 
 ## Getting your project into the pod
 

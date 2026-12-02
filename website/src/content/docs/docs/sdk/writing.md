@@ -429,7 +429,7 @@ cannot make it atomic answers `BATCH_UNSUPPORTED` rather than looping.
 
 `idempotencyKey` and `returning` work as they do on every other write.
 
-Server-side, `rebase.dataAsAdmin.batch([...])` and `context.data.batch([...])`
+Server-side, `corabase.dataAsAdmin.batch([...])` and `context.data.batch([...])`
 take the same operations and answer the same result, in the caller's own
 transaction. `batch` is reserved there as `table` is: a table whose
 accessor is `batch` is reached with `data.table("batch")`.

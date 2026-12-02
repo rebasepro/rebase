@@ -291,9 +291,9 @@ auth: {
 ```
 
 ```ts
-await rebase.auth.sendEmailOtp("someone@example.com");
+await corabase.auth.sendEmailOtp("someone@example.com");
 // …the person reads six digits out of their inbox…
-const { user } = await rebase.auth.verifyEmailOtp("someone@example.com", "384102");
+const { user } = await corabase.auth.verifyEmailOtp("someone@example.com", "384102");
 ```
 
 The address is sent again with the code, and that is not a convenience. What is

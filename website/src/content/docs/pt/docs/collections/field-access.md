@@ -1,5 +1,5 @@
 ---
-sourceHash: ff6ca85d0759282a
+sourceHash: 5309a0d3b40be161
 title: Acesso a campos
 sidebar_label: Acesso a campos
 description: "Permissões de leitura e gravação por coluna por função com .access(), colunas que nunca saem do servidor com .private() e colunas que clientes não podem gravar com .readOnly(). Um chamador liberado pelas políticas da linha ainda assim não recebe uma coluna que suas funções não possam ler."
@@ -54,7 +54,7 @@ contexto da chamada: `user.roles` na requisição autenticada.
 ### Por que `admin` sempre passa
 
 Toda política de linha de base que o Corabase injeta carrega uma cláusula `rolesOverlap(['admin'])`, e
-`rebase.dataAsAdmin` é executado como `{ uid: "service", roles: ["admin"] }`. Uma regra de campo
+`corabase.dataAsAdmin` é executado como `{ uid: "service", roles: ["admin"] }`. Uma regra de campo
 que pudesse bloquear um administrador de uma coluna do seu próprio banco de dados também
 bloquearia o Studio de renderizá-la e a CLI de exportá-la. Se você precisa de uma coluna que
 nenhum administrador leia via API, use `read: []`.
@@ -264,15 +264,15 @@ nunca lê de volta aparece no corpo da requisição, mas não na linha retornada
 
 ## Gravações em processo
 
-Gravações em processo — como `context.data` em um hook, ou `rebase.dataAsAdmin` em um hook, em uma função
+Gravações em processo — como `context.data` em um hook, ou `corabase.dataAsAdmin` em um hook, em uma função
 ou em um job cron — não passam pela verificação de gravação: `.readOnly()`, um `access.write` por campo e
 `.private()` são regras que operam na fronteira da API. É isso que torna a regra viável: algo precisa ser
 capaz de gravar o hash da senha. O que permanece válido em processo, tanto para uma coluna quanto para o
 link associado a ela: stamps do servidor têm precedência sobre valores fornecidos, uma linha não pode mudar
 de tenant e sua chave não pode ser alterada. O Row-level security continua valendo em todos os lugares.
 
-Leituras por meio de `rebase.dataAsAdmin` possuem a função `admin`, de modo que regras de função não ocultam
-nada delas. `[]` ainda oculta — inclusive de `dataAsAdmin`. Use [`rebase.sql()`](/docs/backend/custom-functions)
+Leituras por meio de `corabase.dataAsAdmin` possuem a função `admin`, de modo que regras de função não ocultam
+nada delas. `[]` ainda oculta — inclusive de `dataAsAdmin`. Use [`corabase.sql()`](/docs/backend/custom-functions)
 se precisar da coluna bruta.
 
 ## Validação

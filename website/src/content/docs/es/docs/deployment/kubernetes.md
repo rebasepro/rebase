@@ -1,5 +1,5 @@
 ---
-sourceHash: c2ccd1ce09d6ace4
+sourceHash: 22bb699b37c1ced6
 title: Kubernetes
 sidebar_label: Kubernetes
 description: Despliega Corabase en un clúster de Kubernetes con el chart oficial de Helm — un Deployment o varios, un Job de migración que gestiona el esquema y aplicaciones estáticas en el mismo host.
@@ -18,7 +18,7 @@ la más reciente; fíjala para un despliegue real, de la misma forma en que fija
 `image.tag`:
 
 ```bash
-helm install rebase oci://registry-1.docker.io/rebasepro/rebase \
+helm install corabase oci://registry-1.docker.io/rebasepro/rebase \
   --set config.databaseUrl='postgres://user:pass@host:5432/db' \
   --set config.jwtSecret="$(openssl rand -hex 32)" \
   --set config.serviceKey="$(openssl rand -hex 32)" \
@@ -61,7 +61,7 @@ datos asumiría la gestión de tus copias de seguridad y de tu conmutación por 
 > y consulta [Autoalojamiento](/docs/deployment/self-hosting) para conocer la vía que sí lo está.
 
 Para trabajar en su lugar desde un repositorio clonado (checkout) —un chart modificado
-o una instalación aislada (air-gapped)—, `helm install rebase ./infra/charts/rebase`
+o una instalación aislada (air-gapped)—, `helm install corabase ./infra/charts/rebase`
 acepta los mismos valores.
 
 ## Cómo incorporar tu proyecto al pod

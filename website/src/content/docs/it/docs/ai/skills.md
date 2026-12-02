@@ -1,5 +1,5 @@
 ---
-sourceHash: 619e2f1b6d7050e6
+sourceHash: 5cffa0a3a1178e3e
 title: Agent Skills
 sidebar_label: Agent Skills
 description: cora skills install scrive 24 skill di riferimento di Corabase nel tuo repository, nel layout previsto dal tuo assistente IA — Cursor, Claude Code, Windsurf, Gemini CLI e Antigravity.
@@ -160,7 +160,7 @@ Senza `--agent`, il comando aggiorna gli assistenti le cui directory sono già
 presenti nel progetto. I comandi mostrano inoltre una riga conclusiva quando è disponibile una nuova versione di Corabase, così un
 assistente al lavoro sul progetto viene informato della nuova release senza dover ricevere indicazioni esplicite.
 
-Ogni directory di destinazione contiene un manifest `.rebase-skills.json` di ciò che il
+Ogni directory di destinazione contiene un manifest `.corabase-skills.json` di ciò che il
 comando ha scritto, consentendo a una successiva esecuzione di distinguere una modifica manuale dalla copia di una versione precedente.
 Includilo nel commit insieme alle skill.
 
@@ -193,7 +193,7 @@ directory di lavoro — utile nel caso di un repository frontend separato che co
 | `corabase-custom-functions` | Endpoint API personalizzati tramite rilevamento delle funzioni basato su file |
 | `corabase-cron-jobs` | Pianificazione di task ricorrenti in background |
 | `corabase-webhooks` | Webhook HTTP in uscita, firme HMAC, tentativi e backoff |
-| `corabase-email` | SMTP, template, provider personalizzati, il singleton `rebase.email` |
+| `corabase-email` | SMTP, template, provider personalizzati, il singleton `corabase.email` |
 | `corabase-entity-history` | Versionamento delle entità, tracciamento delle modifiche, log di audit, ripristino |
 | `corabase-admin` | Navigazione nel pannello di amministrazione, cassetti laterali (drawer), URL, incorporamento dei pannelli di collezione |
 | `corabase-customize-admin` | Personalizzazione dell'admin con componenti React — singleton, pagine di impostazioni, azioni di massa, modalità di visualizzazione, campi personalizzati, sostituzione delle sezioni predefinite |

@@ -1,5 +1,5 @@
 ---
-sourceHash: ff6ca85d0759282a
+sourceHash: 5309a0d3b40be161
 title: Accesso ai campi
 sidebar_label: Accesso ai campi
 description: "Permessi di lettura e scrittura per colonna in base al ruolo con .access(), colonne che non lasciano mai il server con .private() e colonne che i client non possono scrivere con .readOnly(). Un chiamante autorizzato dalle policy della riga non riceve comunque una colonna che i suoi ruoli non possono leggere."
@@ -45,7 +45,7 @@ I ruoli sono ruoli applicativi di Corabase — gli stessi che `cora.roles()` res
 
 ### Perché `admin` passa sempre
 
-Ogni policy di base inserita da Corabase include un ramo `rolesOverlap(['admin'])`, e `rebase.dataAsAdmin` viene eseguito come `{ uid: "service", roles: ["admin"] }`. Una regola di campo che potesse escludere un amministratore da una colonna del proprio database impedirebbe anche allo Studio di visualizzarla e alla CLI di esportarla. Se serve una colonna che nessun amministratore possa leggere tramite l'API, si usa `read: []`.
+Ogni policy di base inserita da Corabase include un ramo `rolesOverlap(['admin'])`, e `corabase.dataAsAdmin` viene eseguito come `{ uid: "service", roles: ["admin"] }`. Una regola di campo che potesse escludere un amministratore da una colonna del proprio database impedirebbe anche allo Studio di visualizzarla e alla CLI di esportarla. Se serve una colonna che nessun amministratore possa leggere tramite l'API, si usa `read: []`.
 
 ### Perché il piano attendibile passa
 
@@ -168,9 +168,9 @@ Un campo che nessuno può leggere è assente dallo schema di lettura e dai param
 
 ## Scritture in-process
 
-Le scritture in-process — `context.data` in un hook, `rebase.dataAsAdmin` in un hook, una funzione o un cron job — non passano attraverso il controllo di scrittura: `.readOnly()`, un `access.write` per campo e `.private()` sono regole che si applicano al perimetro dell'API. È proprio questo che rende la regola applicabile: qualcosa deve pur essere in grado di memorizzare l'hash della password. Ciò che si applica comunque in-process, sia per una colonna sia per il collegamento ad essa associato: gli stamp del server prevalgono su un valore fornito, una riga non può cambiare tenant e la sua chiave non può essere modificata. La sicurezza a livello di riga si applica ovunque.
+Le scritture in-process — `context.data` in un hook, `corabase.dataAsAdmin` in un hook, una funzione o un cron job — non passano attraverso il controllo di scrittura: `.readOnly()`, un `access.write` per campo e `.private()` sono regole che si applicano al perimetro dell'API. È proprio questo che rende la regola applicabile: qualcosa deve pur essere in grado di memorizzare l'hash della password. Ciò che si applica comunque in-process, sia per una colonna sia per il collegamento ad essa associato: gli stamp del server prevalgono su un valore fornito, una riga non può cambiare tenant e la sua chiave non può essere modificata. La sicurezza a livello di riga si applica ovunque.
 
-Le letture tramite `rebase.dataAsAdmin` detengono il ruolo `admin`, quindi una regola basata sui ruoli non nasconde loro nulla. `[]` continua comunque a farlo — anche nei confronti di `dataAsAdmin`. Usa [`rebase.sql()`](/docs/backend/custom-functions) se hai bisogno della colonna non elaborata.
+Le letture tramite `corabase.dataAsAdmin` detengono il ruolo `admin`, quindi una regola basata sui ruoli non nasconde loro nulla. `[]` continua comunque a farlo — anche nei confronti di `dataAsAdmin`. Usa [`corabase.sql()`](/docs/backend/custom-functions) se hai bisogno della colonna non elaborata.
 
 ## Validazione
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 69138d0bd579d4ac
+sourceHash: 391db17cc159adc8
 title: Tâches d'arrière-plan
 sidebar_label: Tâches d'arrière-plan
 description: "Exécuter du travail après la réponse d'une fonction personnalisée : waitUntil, ce que l'hôte en fait à l'arrêt, et ce qui est perdu sans lui."
@@ -10,11 +10,11 @@ Le travail qui doit survivre à la réponse s'effectue dans `waitUntil` :
 ```typescript
 import { defineFunction, requireAuth, waitUntil } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/orders", requireAuth, async (c) => {
         const order = await c.req.json();
         // The caller does not wait for this, but shutdown does.
-        waitUntil(c, rebase.email.send({
+        waitUntil(c, corabase.email.send({
             to: "warehouse@example.com",
             subject: "New order",
             html: "<p>Pick and pack</p>"

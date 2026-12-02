@@ -1,5 +1,5 @@
 ---
-sourceHash: d4d40775371855a2
+sourceHash: 62db436d94913fe8
 title: Descripción general del Backend
 sidebar_label: Backend
 description: El backend de Corabase proporciona un servidor completo con API REST, autenticación, almacenamiento, tiempo real mediante WebSockets e historial de entidades — todo inicializado con una única llamada a función.
@@ -66,7 +66,7 @@ dos backends en un mismo proceso, llame a los pasos manualmente. Consulte
 
 ## Dónde reside cada opción
 
-Esa llamada corresponde a la estructura **ejected** — la que usted mismo escribe tras ejecutar `rebase
+Esa llamada corresponde a la estructura **ejected** — la que usted mismo escribe tras ejecutar `cora
 eject`, o en un servidor personalizado. Un proyecto generado automáticamente (scaffolded) no la tiene: el
 runtime publicado inicia el proyecto, y cada opción se suministra como una variable
 de entorno en `.env`, una exportación desde `backend/storage.ts` o `backend/hooks.ts`,
@@ -290,6 +290,7 @@ El resto de `CorabaseBackendConfig` está documentado en su página correspondie
 con el runtime sobre el rol del proceso.
 
 ## La instancia del Backend
+<span class="since-badge" data-since="0.42">Desde 0.42</span>
 
 `initializeCorabaseBackend` devuelve el backend que ha construido, ya montado y
 en funcionamiento. Su tipo es `CorabaseBackendInstance`, que extiende de `CorabaseBackend`, el
@@ -314,12 +315,12 @@ instance.shutdown()          // Drain and stop; also closes the server it was gi
 ```
 
 También proporciona
-`rebase`, el cliente en el mismo proceso (in-process), `fetch(request)`, `routes`, los grupos
+`corabase`, el cliente en el mismo proceso (in-process), `fetch(request)`, `routes`, los grupos
 de rutas como sub-aplicaciones Hono, `services`, sus propias claves JWT, modelo de accesos, almacén de claves de API y
 limitadores de tasa (rate limiters), además de `verifyCredential(token)`; consulte
 [Integración de servidor personalizado](/docs/backend/custom-server/).
 
-> **Nota:** Aunque la instancia expone estos servicios internos, el código de la aplicación (como funciones personalizadas y tareas cron) debe utilizar el singleton `rebase` de `@corabase/server` para interactuar con la API del backend. Dentro de una petición, ejecución cron o tarea, `rebase` representa al backend que lo atiende; en otros contextos es el predeterminado del proceso, establecido por `initializeCorabaseBackend`.
+> **Nota:** Aunque la instancia expone estos servicios internos, el código de la aplicación (como funciones personalizadas y tareas cron) debe utilizar el singleton `corabase` de `@corabase/server` para interactuar con la API del backend. Dentro de una petición, ejecución cron o tarea, `corabase` representa al backend que lo atiende; en otros contextos es el predeterminado del proceso, establecido por `initializeCorabaseBackend`.
 
 ## API REST
 

@@ -137,7 +137,7 @@ Restore into Postgres in Docker (`cora db restore <dump> --docker --clean --yes`
 then `cora db pull --from "$(cora db url --docker)" --yes` copies it into
 the managed database. A backup of the managed database leaves it as it was.
 Relative paths,
-and the default `./backups`, resolve against the directory you run `rebase`
+and the default `./backups`, resolve against the directory you run `cora`
 from, so the three lines above meet in one directory; an option a command does
 not take is refused before anything runs.
 The dump and its roles file are readable by you only (0600), and

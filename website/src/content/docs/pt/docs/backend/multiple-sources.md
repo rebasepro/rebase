@@ -1,5 +1,5 @@
 ---
-sourceHash: 0b9f282f8e919ac8
+sourceHash: 1a673b4570bc69bf
 title: Múltiplos Bancos de Dados e Buckets
 sidebar_label: Múltiplas Fontes
 description: Direcione tabelas para diferentes bancos de dados e colunas de armazenamento para diferentes buckets, e configure cada um a partir do ambiente.
@@ -75,11 +75,11 @@ Em uma função, os mesmos handles acessam o recurso:
 import { defineFunction } from "@corabase/server/functions";
 import { analytics, media } from "../resources";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/report", async (c) => {
-        const rows = await rebase.sql("select count(*) from page_views", { database: analytics });
+        const rows = await corabase.sql("select count(*) from page_views", { database: analytics });
         const file = new File([JSON.stringify(rows)], "report.json", { type: "application/json" });
-        await rebase.bucket(media).putObject({ key: "report.json", file });
+        await corabase.bucket(media).putObject({ key: "report.json", file });
         return c.json({ ok: true });
     });
 });
@@ -321,7 +321,7 @@ export default defineCron({
     name: "Nightly cleanup",
     schedule: "0 3 * * *",
     timezone: "Europe/Madrid",
-    async handler({ rebase }) { /* … */ }
+    async handler({ corabase }) { /* … */ }
 });
 ```
 
@@ -401,7 +401,7 @@ uma vez, com ambas as correções: vincule-o (`STORAGE_TYPE=s3` e `S3_BUCKET`, o
 Em desenvolvimento, um bucket declarado que não possui vinculação é um diretório local —
 `uploads__media` ao lado do `uploads` padrão — qualquer que seja o engine declarado, portanto
 `bucket("media", { engine: "s3" })` mais `cora dev` é suficiente para enviar um
-arquivo. O boot informa qual engine o diretório está substituindo, e o `rebase
+arquivo. O boot informa qual engine o diretório está substituindo, e o `cora
 status` o exibe em amarelo ao lado da marca de seleção. Isso nunca acontece em produção,
 ou no runtime gerenciado: um bucket criado lá gravaria uploads em um
 sistema de arquivos do container que desaparece no próximo rollout, portanto um bucket não vinculado

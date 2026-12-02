@@ -1,5 +1,5 @@
 ---
-sourceHash: 69138d0bd579d4ac
+sourceHash: 391db17cc159adc8
 title: Lavoro in background
 sidebar_label: Lavoro in background
 description: "Esegui lavoro dopo che una funzione personalizzata ha risposto: waitUntil, cosa ne fa l'host allo spegnimento e cosa si perde senza."
@@ -10,11 +10,11 @@ Il lavoro che deve proseguire oltre la risposta va inserito in `waitUntil`:
 ```typescript
 import { defineFunction, requireAuth, waitUntil } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/orders", requireAuth, async (c) => {
         const order = await c.req.json();
         // The caller does not wait for this, but shutdown does.
-        waitUntil(c, rebase.email.send({
+        waitUntil(c, corabase.email.send({
             to: "warehouse@example.com",
             subject: "New order",
             html: "<p>Pick and pack</p>"

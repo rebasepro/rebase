@@ -1,5 +1,5 @@
 ---
-sourceHash: 79ea89391a83f1ec
+sourceHash: 6f542bdd9ab97bb5
 title: Entorno y Configuración
 sidebar_label: Configuración
 description: Todas las variables de entorno y opciones de configuración para proyectos de Corabase.
@@ -66,7 +66,7 @@ Toda la configuración se realiza mediante variables de entorno en el archivo `.
 >
 > Incrustar una URL absoluta en un bundle de producción funciona hasta que un segundo
 > nombre de host apunta a la misma app: un dominio personalizado carga entonces la página desde
-> `example.com` y llama a la API en `example.rebase.website`, lo cual es
+> `example.com` y llama a la API en `example.corabase.net`, lo cual es
 > cross-origin, haciendo que cada petición falle en el preflight. Permitir el origen en CORS
 > **no** lo soluciona — la cookie de actualización (refresh cookie) es `SameSite=Lax` y no se
 > envía cross-site, por lo que eliminarías los errores de consola pero la
@@ -225,7 +225,7 @@ por defecto), `STORAGE_POLICIES`, `STORAGE_PUBLIC_READ` o `STORAGE_ALLOW_ANY_AUT
 | `DB_POOL_IDLE_TIMEOUT` | Milisegundos que se mantiene una conexión inactiva | `30000` |
 | `DB_POOL_CONNECT_TIMEOUT` | Milisegundos de espera para obtener una conexión | `10000` |
 | `DATABASE_DIRECT_URL` | Conexión directa (sin pooler). [Realtime](/docs/backend/realtime) requiere una: `LISTEN`/`NOTIFY` no funciona a través de un pooler en modo transacción como PgBouncer, y sin ella las notificaciones de cambio se deshabilitan con una advertencia en lugar de perderse en silencio. El [procesador de trabajos (job worker)](/docs/backend/jobs) también mantiene su `LISTEN` de reactivación en ella. Completa el valor `directConnectionString` del adaptador de Postgres cuando no está configurado. | — |
-| `DATABASE_READ_URL` | Réplica de lectura, como un hot standby. Cuando apunta a otro servidor, las lecturas autenticadas (listados, filas individuales, recuentos, agregaciones) se sirven allí bajo la misma seguridad a nivel de fila; las escrituras, inicio de sesión, tiempo real, crons, trabajos, la consola SQL y `rebase.sql` permanecen en el primario. Un lector que acaba de escribir leerá del primario durante `CORABASE_READ_STICKY_MS`, y todos lo harán mientras la réplica tenga un retraso superior a `CORABASE_READ_MAX_LAG_MS` o falle. Completa el valor `readConnectionString` del adaptador de Postgres cuando no está configurado; hasta la versión 0.28 inclusive, el pool de la réplica se abría pero nunca se leía de él. | — |
+| `DATABASE_READ_URL` | Réplica de lectura, como un hot standby. Cuando apunta a otro servidor, las lecturas autenticadas (listados, filas individuales, recuentos, agregaciones) se sirven allí bajo la misma seguridad a nivel de fila; las escrituras, inicio de sesión, tiempo real, crons, trabajos, la consola SQL y `corabase.sql` permanecen en el primario. Un lector que acaba de escribir leerá del primario durante `CORABASE_READ_STICKY_MS`, y todos lo harán mientras la réplica tenga un retraso superior a `CORABASE_READ_MAX_LAG_MS` o falle. Completa el valor `readConnectionString` del adaptador de Postgres cuando no está configurado; hasta la versión 0.28 inclusive, el pool de la réplica se abría pero nunca se leía de él. | — |
 | `CORABASE_READ_STICKY_MS` | Tras una escritura, cuánto tiempo se dirigen las lecturas del mismo usuario al primario, asegurando que un guardado seguido de un listado refleje los cambios guardados. Por instancia de servidor. | `5000` |
 | `CORABASE_READ_MAX_LAG_MS` | Retraso de réplica a partir del cual todas las lecturas se redirigen al primario. | `1000` |
 | `DATABASE_POOLED` | `true` cuando `DATABASE_URL` pasa a través de un pooler en modo transacción como PgBouncer. En tal caso, el pool no envía `search_path` ni `statement_timeout` al conectarse (el pooler los rechazaría o descartaría) y define ambos en cada transacción; el arranque asigna al rol de base de datos un `search_path` por defecto de `public` para sentencias fuera de una transacción. `DATABASE_DIRECT_URL` pasa a ser obligatorio, y el tiempo real, la reactivación del job worker, la creación de índices, el branching y la consola SQL lo utilizarán. La URL de la réplica también se asume con pooler. Usa `DATABASE_POOLED__<KEY>` para otra fuente de datos. | — |
@@ -253,7 +253,7 @@ publicada. Un proyecto que ha hecho eject gestiona estas decisiones directamente
 | `CORABASE_STUDIO_DIR` | Directorio que contiene el panel de administración precompilado servido en `/_studio`. Por defecto es `/studio` en la imagen del contenedor. | `/studio` |
 | `CORABASE_HISTORY` | Registrar el [historial de cambios de entidades](/docs/backend/history). | `true` |
 | `CORABASE_COMPRESSION` | Respuestas comprimidas con gzip/brotli. | `true` |
-| `CORABASE_PUSH` | `true` habilita las [notificaciones push](/docs/backend/push-notifications/): las rutas `/api/push`, la tabla `cora.push_subscriptions` y `rebase.push`. | `false` |
+| `CORABASE_PUSH` | `true` habilita las [notificaciones push](/docs/backend/push-notifications/): las rutas `/api/push`, la tabla `cora.push_subscriptions` y `corabase.push`. | `false` |
 | `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` | El par de claves VAPID con el que se firman los mensajes push. Fuera de producción, se genera un par y se almacena en `.rebase-dev-secrets.json` si no están definidos; en producción, las notificaciones push permanecen desactivadas sin ellos. | — |
 | `CORABASE_VAPID_SUBJECT` | Una dirección `mailto:` o URL `https://` con la que los servicios de push puedan contactar. Por defecto toma el origen de un `CORABASE_PUBLIC_URL` con `https`. | — |
 | `CORABASE_MAX_BODY_SIZE` | Tamaño máximo del cuerpo de la petición, **en bytes** (`10485760`, no `10MB` —un valor que no sea un número provocará un fallo de arranque en lugar de eliminar silenciosamente el límite). `0` desactiva el límite. | `10485760` (10 MiB) |
@@ -312,7 +312,7 @@ combinaciones impiden el arranque— se encuentra en
 | `CORABASE_JOB_WORKERS` | Sobrescribe si este proceso ejecuta workers de la cola de trabajos. Sin definir, se rige según el rol. | — |
 | `CORABASE_FUNCTIONS_ONLY` | Servir solo las funciones personalizadas nombradas en este proceso. | — |
 | `CORABASE_FUNCTIONS_EXCLUDE` | Servir todas las funciones personalizadas excepto las especificadas. | — |
-| `CORABASE_FUNCTIONS_UPSTREAM` | Destino al que el proceso de la API redirige una petición de función que no sirve él mismo. En un `worker`, adonde se envían sus propias llamadas a `rebase.functions`. Una URL `http(s)`. | — |
+| `CORABASE_FUNCTIONS_UPSTREAM` | Destino al que el proceso de la API redirige una petición de función que no sirve él mismo. En un `worker`, adonde se envían sus propias llamadas a `corabase.functions`. Una URL `http(s)`. | — |
 
 ### Superficie MCP
 
@@ -406,7 +406,7 @@ la variable exacta que está leyendo y si está definida.
 
 ### El entorno propio de la CLI
 
-Leído por `rebase`, no por el servidor. Ninguno de estos valores afecta a un despliegue.
+Leído por `cora`, no por el servidor. Ninguno de estos valores afecta a un despliegue.
 
 | Variable | Descripción | Por defecto |
 |----------|-------------|-------------|
@@ -542,7 +542,7 @@ de lo contrario, seguirá solicitando `/api/...` y obtendrá respuestas 404 en t
 ```typescript
 import { createCorabaseClient } from "@corabase/client";
 
-export const rebase = createCorabaseClient({
+export const corabase = createCorabaseClient({
     baseUrl: "https://api.example.com",
     apiPath: "/v1"          // must match the backend's basePath
 });

@@ -1,5 +1,5 @@
 ---
-sourceHash: ff6ca85d0759282a
+sourceHash: 5309a0d3b40be161
 title: Accès aux champs
 sidebar_label: Accès aux champs
 description: "Permissions de lecture et d'écriture par colonne selon le rôle avec .access(), colonnes qui ne quittent jamais le serveur avec .private(), et colonnes non modifiables par les clients avec .readOnly(). Un appelant autorisé par les stratégies de la ligne ne reçoit tout de même pas une colonne que ses rôles ne lui permettent pas de lire."
@@ -45,7 +45,7 @@ Les rôles sont les rôles applicatifs de Corabase — ceux-là mêmes que `cora
 
 ### Pourquoi `admin` passe toujours
 
-Chaque stratégie de base injectée par Corabase comporte une branche `rolesOverlap(['admin'])`, et `rebase.dataAsAdmin` s'exécute en tant que `{ uid: "service", roles: ["admin"] }`. Une règle de champ qui empêcherait un administrateur d'accéder à une colonne de sa propre base de données empêcherait également le Studio de l'afficher et la CLI de l'exporter. Si vous avez besoin d'une colonne qu'aucun administrateur ne peut lire via l'API, utilisez `read: []`.
+Chaque stratégie de base injectée par Corabase comporte une branche `rolesOverlap(['admin'])`, et `corabase.dataAsAdmin` s'exécute en tant que `{ uid: "service", roles: ["admin"] }`. Une règle de champ qui empêcherait un administrateur d'accéder à une colonne de sa propre base de données empêcherait également le Studio de l'afficher et la CLI de l'exporter. Si vous avez besoin d'une colonne qu'aucun administrateur ne peut lire via l'API, utilisez `read: []`.
 
 ### Pourquoi le plan de confiance passe
 
@@ -168,9 +168,9 @@ Un champ que personne ne peut lire est absent du schéma de lecture et des param
 
 ## Écritures in-process
 
-Les écritures in-process — `context.data` dans un hook, `rebase.dataAsAdmin` dans un hook, une fonction ou une tâche cron — ne sont pas soumises au contrôle d'écriture : `.readOnly()`, un `access.write` par champ et `.private()` sont des règles propres aux limites de l'API. C'est précisément ce qui rend la règle applicable : il faut bien que quelque chose puisse stocker le hash du mot de passe. Ce qui reste en revanche appliqué in-process, pour une colonne comme pour le lien qui lui est associé : les horodatages du serveur prévalent sur une valeur fournie, une ligne ne peut pas changer de tenant, et sa clé ne peut pas être modifiée. La sécurité au niveau des lignes s'applique partout.
+Les écritures in-process — `context.data` dans un hook, `corabase.dataAsAdmin` dans un hook, une fonction ou une tâche cron — ne sont pas soumises au contrôle d'écriture : `.readOnly()`, un `access.write` par champ et `.private()` sont des règles propres aux limites de l'API. C'est précisément ce qui rend la règle applicable : il faut bien que quelque chose puisse stocker le hash du mot de passe. Ce qui reste en revanche appliqué in-process, pour une colonne comme pour le lien qui lui est associé : les horodatages du serveur prévalent sur une valeur fournie, une ligne ne peut pas changer de tenant, et sa clé ne peut pas être modifiée. La sécurité au niveau des lignes s'applique partout.
 
-Les lectures via `rebase.dataAsAdmin` détiennent le rôle `admin`, de sorte qu'une règle de rôle ne leur masque rien. `[]` le fait toujours — y compris pour `dataAsAdmin`. Utilisez [`rebase.sql()`](/docs/backend/custom-functions) si vous avez besoin d'accéder à la colonne brute.
+Les lectures via `corabase.dataAsAdmin` détiennent le rôle `admin`, de sorte qu'une règle de rôle ne leur masque rien. `[]` le fait toujours — y compris pour `dataAsAdmin`. Utilisez [`corabase.sql()`](/docs/backend/custom-functions) si vous avez besoin d'accéder à la colonne brute.
 
 ## Validation
 

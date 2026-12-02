@@ -1,5 +1,5 @@
 ---
-sourceHash: cb96aeda44e983fb
+sourceHash: 6b06b38f72cfb3b1
 title: Serveur MCP
 sidebar_label: Serveur MCP
 description: Connectez Claude Code, Cursor, Gemini CLI ou n'importe quel client MCP à un projet Corabase — les 53 outils exposés, l'identifiant avec lequel il s'authentifie et le filtre loopback qui sépare un agent de la production.
@@ -429,7 +429,7 @@ signale. Si un assistant semble lire la mauvaise base de données, appelez d'abo
 
 ### Sur quel projet agit un appel
 
-`activeProject` s'applique à l'échelle de la machine, et un serveur est souvent installé une seule fois pour toute la machine. Ainsi, chaque outil qui agit sur un projet (tous sauf les outils de registre `rebase_project_*`, `corabase_cloud_projects_list`, `corabase_cloud_provision` et `corabase_dev_logs`) résout son projet **par appel**, et accepte un paramètre optionnel `project` : le nom d'un projet enregistré, ou un slug ou id Corabase Cloud. L'appel est vérifié par rapport à la liaison Cloud (`.rebase/cloud.json`) du répertoire dans lequel la session travaille : la première racine ([root](https://modelcontextprotocol.io/specification/latest/client/roots)) du client, sinon le répertoire de travail du serveur.
+`activeProject` s'applique à l'échelle de la machine, et un serveur est souvent installé une seule fois pour toute la machine. Ainsi, chaque outil qui agit sur un projet (tous sauf les outils de registre `corabase_project_*`, `corabase_cloud_projects_list`, `corabase_cloud_provision` et `corabase_dev_logs`) résout son projet **par appel**, et accepte un paramètre optionnel `project` : le nom d'un projet enregistré, ou un slug ou id Corabase Cloud. L'appel est vérifié par rapport à la liaison Cloud (`.rebase/cloud.json`) du répertoire dans lequel la session travaille : la première racine ([root](https://modelcontextprotocol.io/specification/latest/client/roots)) du client, sinon le répertoire de travail du serveur.
 
 | L'appel | Le répertoire de la session | Résultat |
 |---|---|---|

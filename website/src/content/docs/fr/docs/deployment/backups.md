@@ -1,5 +1,5 @@
 ---
-sourceHash: 487e2624ad9d371b
+sourceHash: 8c0b88b42e355c59
 title: Sauvegardes et restauration
 sidebar_label: Sauvegardes
 description: Effectuez, planifiez, listez et restaurez des sauvegardes de base de données avec pg_dump — ce qu'une sauvegarde contient, le fichier de rôles associé, et le seul élément non couvert, vos fichiers téléversés.
@@ -45,7 +45,7 @@ puis la base de données de développement managée, que `restore` refuse.
 
 Un chemin relatif pour
 `--out`, la valeur par défaut `./backups` et un chemin de dump fourni à `cora db restore`
-sont tous résolus par rapport au répertoire depuis lequel vous exécutez `rebase`, normalement la racine du projet,
+sont tous résolus par rapport au répertoire depuis lequel vous exécutez `cora`, normalement la racine du projet,
 afin que `cora db backup` et `cora db backups list` se rejoignent au même endroit. Un
 `BACKUP_DESTINATION` relatif se résout par rapport au répertoire du backend, où le
 serveur le lit également. Les trois commandes refusent toute option qu'elles ne prennent pas en charge
@@ -62,7 +62,7 @@ au tri pour la rétention et le listage.
 
 | Option | Description |
 | --- | --- |
-| `--out`, `-o` | Un chemin local, ou une URL `s3://bucket/prefix` / `gs://bucket/prefix`. Valeur par défaut : `$BACKUP_DESTINATION`, puis `./backups` dans le répertoire d'exécution de `rebase`. |
+| `--out`, `-o` | Un chemin local, ou une URL `s3://bucket/prefix` / `gs://bucket/prefix`. Valeur par défaut : `$BACKUP_DESTINATION`, puis `./backups` dans le répertoire d'exécution de `cora`. |
 | `--exclude-schema <s>` | Exclure un schéma du dump (répétable). Tout motif correspondant à `rebase` est refusé — voir ci-dessous. |
 | `--no-owner` | Omettre les commandes de propriété, pour restaurer sous un rôle différent. |
 | `--enable-row-security` | Effectuer le dump en tant que sujet administrateur au lieu d'échouer sur la sécurité au niveau des lignes (RLS). **Peut générer un dump partiel** — voir [Sécurité au niveau des lignes](#sécurité-au-niveau-des-lignes-et-le-dump-silencieusement-incomplet). |
@@ -145,7 +145,7 @@ export default resolved.config
 ```
 
 Le contrôleur de stockage est passé en argument plutôt que récupéré depuis le contexte de la tâche,
-car le `rebase.storage` du contexte correspond à l'API de stockage côté client, et non à un
+car le `corabase.storage` du contexte correspond à l'API de stockage côté client, et non à un
 contrôleur dédié au bucket de sauvegarde.
 
 Une sauvegarde n'est pas soumise aux limites d'upload du contrôleur. `maxFileSize` (50 Mo

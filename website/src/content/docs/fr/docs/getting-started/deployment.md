@@ -1,5 +1,5 @@
 ---
-sourceHash: a8afdb7ca2dd6a1f
+sourceHash: 4e8e67d04352d5c4
 title: Déploiement
 sidebar_label: Déploiement
 description: Déployez votre projet Corabase en production à l'aide de Docker, de plateformes cloud ou d'installations manuelles.
@@ -7,7 +7,7 @@ description: Déployez votre projet Corabase en production à l'aide de Docker, 
 
 ## Ce qu'un déploiement sert
 
-Un projet Corabase se déploie sous la forme d'**un seul serveur** (sur Corabase Cloud : `https://<projet>.rebase.website`). Ce serveur gère :
+Un projet Corabase se déploie sous la forme d'**un seul serveur** (sur Corabase Cloud : `https://<projet>.corabase.net`). Ce serveur gère :
 
 - **`/api/*`** — l'API de données, l'authentification, le temps réel et le stockage
 - **tout le reste** — votre dossier `frontend/` compilé sous forme de SPA statique

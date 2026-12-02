@@ -1,5 +1,5 @@
 ---
-sourceHash: 2712627a25602ecb
+sourceHash: 0566eb7e2481737d
 title: Índice de endpoints
 sidebar_label: Índice de endpoints
 description: Cada rota HTTP que um backend Corabase monta — dados, autenticação, armazenamento, administração, meta — com o controle de acesso de cada uma e a página que a explica.
@@ -295,7 +295,7 @@ qualquer requisição com `404 SCHEMA_UNAVAILABLE`: não há chamador para quem 
 `auth.requireAuth: false` não altera isso.
 
 As respostas incluem `ETag: W/"<schema version>-<view>"`, `Cache-Control: private,
-no-cache` e o cabeçalho `x-rebase-schema`; uma requisição cujo cabeçalho `If-None-Match`
+no-cache` e o cabeçalho `x-corabase-schema`; uma requisição cujo cabeçalho `If-None-Match`
 indicar a tag atual recebe `304`. A tag muda sempre que o schema é alterado,
 inclusive após uma edição de schema em tempo real.
 

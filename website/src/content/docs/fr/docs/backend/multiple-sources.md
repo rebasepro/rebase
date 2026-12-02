@@ -1,5 +1,5 @@
 ---
-sourceHash: 0b9f282f8e919ac8
+sourceHash: 1a673b4570bc69bf
 title: Bases de données et buckets multiples
 sidebar_label: Sources multiples
 description: Acheminez des tables vers différentes bases de données et des colonnes de stockage vers différents buckets, et configurez chacun d'eux depuis l'environnement.
@@ -65,11 +65,11 @@ Dans une fonction, les mêmes handles permettent d'accéder à la ressource :
 import { defineFunction } from "@corabase/server/functions";
 import { analytics, media } from "../resources";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/report", async (c) => {
-        const rows = await rebase.sql("select count(*) from page_views", { database: analytics });
+        const rows = await corabase.sql("select count(*) from page_views", { database: analytics });
         const file = new File([JSON.stringify(rows)], "report.json", { type: "application/json" });
-        await rebase.bucket(media).putObject({ key: "report.json", file });
+        await corabase.bucket(media).putObject({ key: "report.json", file });
         return c.json({ ok: true });
     });
 });
@@ -229,7 +229,7 @@ export default defineCron({
     name: "Nightly cleanup",
     schedule: "0 3 * * *",
     timezone: "Europe/Madrid",
-    async handler({ rebase }) { /* … */ }
+    async handler({ corabase }) { /* … */ }
 });
 ```
 

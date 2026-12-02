@@ -1,5 +1,5 @@
 ---
-sourceHash: 4a4efbe40440f7af
+sourceHash: 38ea048faba67af4
 title: L'API context.data
 sidebar_label: API context.data
 description: Lisez et écrivez dans d'autres tables depuis un hook de table avec context.data — ses méthodes, les privilèges avec lesquels il s'exécute, la sémantique des transactions et la connexion maintenue par un hook.
@@ -45,7 +45,7 @@ Chaque accesseur de table (`context.data.<slug>`) fournit ces méthodes :
 
 ### Limites connues in-process
 
-La même surface via HTTP (`@corabase/client`) réalise certaines choses que celle in-process (`context.data`, `rebase.data`, `rebase.dataAsAdmin`) ne fait pas. Rien de tout cela n'est nouveau dans la version 0.31 :
+La même surface via HTTP (`@corabase/client`) réalise certaines choses que celle in-process (`context.data`, `corabase.data`, `corabase.dataAsAdmin`) ne fait pas. Rien de tout cela n'est nouveau dans la version 0.31 :
 
 - Une ligne in-process ne comporte aucun `_matches` de recherche ni aucune version : `etagOf(row)` vaut `undefined`, passez donc `ifMatch` à partir d'une ligne lue via HTTP.
 - `listenCount()` n'est pas disponible in-process : elle lève l'erreur « Realtime is not available ».
@@ -85,7 +85,7 @@ afterSave: async ({ values, context }) => {
 **`context.data` hérite des privilèges de ce qui a déclenché le hook.** Il ne s'agit pas d'un niveau de confiance fixe.
 
 - Déclenché par une **requête utilisateur** (REST, temps réel, modification dans le CMS) → **portée utilisateur (user-scoped)**. Le hook s'exécute au sein de la transaction soumise au RLS ouverte pour cette requête, les politiques s'appliquent donc aux lectures *et* aux écritures. Un hook ne peut pas voir une ligne que son appelant ne pourrait pas voir.
-- Déclenché par **`rebase.dataAsAdmin` ou une tâche cron** (le même singleton) → **portée administrateur (admin-scoped)**, et non sans portée (unscoped). Ce pilote est délimité en tant que `{ uid: "service", roles: ["admin"] }`, le hook s'exécute donc toujours sur une transaction liée au RLS — vos politiques sont évaluées par rapport à cette identité.
+- Déclenché par **`corabase.dataAsAdmin` ou une tâche cron** (le même singleton) → **portée administrateur (admin-scoped)**, et non sans portée (unscoped). Ce pilote est délimité en tant que `{ uid: "service", roles: ["admin"] }`, le hook s'exécute donc toujours sur une transaction liée au RLS — vos politiques sont évaluées par rapport à cette identité.
 - Déclenché par **le pilote de base** (flux d'authentification intégrés, migrations) → **sans portée (unscoped)**. Il s'exécute sur la connexion propriétaire et contourne le RLS.
 :::
 

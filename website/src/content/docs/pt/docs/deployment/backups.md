@@ -1,5 +1,5 @@
 ---
-sourceHash: 487e2624ad9d371b
+sourceHash: 8c0b88b42e355c59
 title: Backups e restauração
 sidebar_label: Backups
 description: Crie, agende, liste e restaure backups de banco de dados com pg_dump — o que um backup contém, o arquivo de roles que o acompanha e a única coisa que ele não cobre, seus arquivos enviados.
@@ -44,7 +44,7 @@ no `.env`, Postgres no Docker (`--docker`, ou o último `cora dev --docker`),
 e então o banco de dados de desenvolvimento gerenciado, que o `restore` recusa.
 
 Um `--out` relativo, o padrão `./backups` e o caminho de dump fornecido para `cora db restore`
-são todos resolvidos em relação ao diretório de onde você executa o `rebase`, normalmente a raiz do projeto,
+são todos resolvidos em relação ao diretório de onde você executa o `cora`, normalmente a raiz do projeto,
 para que `cora db backup` e `cora db backups list` se encontrem no mesmo lugar. Um
 `BACKUP_DESTINATION` relativo é resolvido em relação ao diretório do backend, de onde o
 servidor também o lê. Todos os três comandos recusam qualquer opção não suportada
@@ -61,7 +61,7 @@ a retenção e a listagem usam para ordenação.
 
 | Opção | Descrição |
 | --- | --- |
-| `--out`, `-o` | Um caminho local ou uma URL `s3://bucket/prefix` / `gs://bucket/prefix`. O padrão é `$BACKUP_DESTINATION`, depois `./backups` no diretório a partir do qual você executa o `rebase`. |
+| `--out`, `-o` | Um caminho local ou uma URL `s3://bucket/prefix` / `gs://bucket/prefix`. O padrão é `$BACKUP_DESTINATION`, depois `./backups` no diretório a partir do qual você executa o `cora`. |
 | `--exclude-schema <s>` | Exclui um schema do dump (repetível). Um padrão que corresponda a `rebase` é recusado — veja abaixo. |
 | `--no-owner` | Omite comandos de propriedade (ownership), para restaurar como uma role diferente. |
 | `--enable-row-security` | Faz o dump como um sujeito admin em vez de falhar devido à segurança em nível de linha (row-level security). **Pode gerar um dump parcial** — veja [Segurança em nível de linha](#segurança-em-nível-de-linha-e-o-dump-silenciosamente-incompleto). |
@@ -142,7 +142,7 @@ export default resolved.config
 ```
 
 O controller de armazenamento é passado diretamente em vez de ser obtido a partir do contexto do job,
-pois o `rebase.storage` do contexto é a API de armazenamento do lado do cliente, e não um
+pois o `corabase.storage` do contexto é a API de armazenamento do lado do cliente, e não um
 controller para o bucket de backup.
 
 Um backup não está sujeito aos limites de upload do controller. `maxFileSize` (50 MB,

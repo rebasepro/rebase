@@ -75,8 +75,8 @@ does a name declared twice.
 From the SDK:
 
 ```typescript
-const proposal = await rebase.rpc<Proposal | null>("get_public_proposal", { token });
-const trips = await rebase.rpc<Trip[]>("my_trips", { limit: 20 });
+const proposal = await corabase.rpc<Proposal | null>("get_public_proposal", { token });
+const trips = await corabase.rpc<Trip[]>("my_trips", { limit: 20 });
 ```
 
 Over HTTP:
@@ -95,7 +95,7 @@ import type { RpcArgs } from "@corabase/server/schema";
 import type { myTrips } from "../../backend/schema/rpc";
 
 const args: RpcArgs<typeof myTrips> = { limit: 20 };
-const trips = await rebase.rpc<Trip[]>("my_trips", args);
+const trips = await corabase.rpc<Trip[]>("my_trips", args);
 ```
 
 ## Arguments

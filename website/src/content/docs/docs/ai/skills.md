@@ -159,7 +159,7 @@ With no `--agent` it refreshes the assistants whose directories the project
 already has. Commands also end with a line when a newer Corabase is out, so an
 assistant working in the project learns about the release without being told.
 
-Each target directory holds a `.rebase-skills.json` manifest of what the
+Each target directory holds a `.corabase-skills.json` manifest of what the
 command wrote, so a re-run can tell an edit from an older release's copy. Commit
 it with the skills.
 
@@ -192,7 +192,7 @@ directory — useful for a separate frontend repo that talks to a Corabase backe
 | `corabase-custom-functions` | Custom API endpoints via file-based function discovery |
 | `corabase-cron-jobs` | Scheduling recurring background tasks |
 | `corabase-webhooks` | Outbound HTTP webhooks, HMAC signatures, retry and backoff |
-| `corabase-email` | SMTP, templates, custom providers, the `rebase.email` singleton |
+| `corabase-email` | SMTP, templates, custom providers, the `corabase.email` singleton |
 | `corabase-entity-history` | Entity versioning, change tracking, audit logs, reverting |
 | `corabase-admin` | Navigating the admin panel, side drawers, URLs, embedding collection panels |
 | `corabase-customize-admin` | Customizing the admin with React components — singletons, settings pages, bulk actions, view modes, custom fields, replacing built-in parts |

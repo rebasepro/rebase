@@ -1,5 +1,5 @@
 ---
-sourceHash: 963cf75c23a553fc
+sourceHash: 1fd80fed12c9084f
 title: Autenticazione
 sidebar_label: Autenticazione
 description: Configura l'autenticazione JWT, i provider OAuth, le email SMTP, la protezione dai bot e la tabella degli utenti sul backend di Corabase.
@@ -292,9 +292,9 @@ auth: {
 ```
 
 ```ts
-await rebase.auth.sendEmailOtp("someone@example.com");
+await corabase.auth.sendEmailOtp("someone@example.com");
 // …l'utente legge le sei cifre dalla propria casella di posta…
-const { user } = await rebase.auth.verifyEmailOtp("someone@example.com", "384102");
+const { user } = await corabase.auth.verifyEmailOtp("someone@example.com", "384102");
 ```
 
 L'indirizzo email viene reinviato insieme al codice, e non si tratta di una mera comodità. Ciò che viene

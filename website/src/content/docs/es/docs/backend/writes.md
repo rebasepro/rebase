@@ -1,5 +1,5 @@
 ---
-sourceHash: 2229a4346ece8f3c
+sourceHash: 52af98d5a42b080c
 title: Escritura a través de REST
 sidebar_label: Escritura a través de REST
 description: Claves de idempotencia, escrituras condicionales con ETag e If-Match, operaciones de campo, upserts sobre una clave natural, return=minimal y lotes entre tablas.
@@ -29,7 +29,7 @@ un geopunto como `{ latitude, longitude }`, un `bytea` como una
 URL `data:application/octet-stream;base64,`. Una relación a-uno escrita como un
 objeto (`{ "author": { "id": 5 } }`) devuelve un `400 VALIDATION_INVALID_VALUE`
 ("'posts.author' links one 'authors' row: write that row's key …"), al igual que un
-vector escrito como `{ "value": [...] }`. En el proceso, `rebase.data` también admite un
+vector escrito como `{ "value": [...] }`. En el proceso, `corabase.data` también admite un
 `Date` y un `Buffer` / `Uint8Array`.
 
 Escribir una relación `hasMany` o `hasOne` desde el padre (`{ "replies": [1, 2] }`
@@ -42,7 +42,7 @@ rows of 'replies'"), al igual que lo hace una escritura de la clave en la fila s
 Una actualización no puede cambiar la clave de una fila. Un cuerpo que indique la clave con otro
 valor resulta en un `400 KEY_IMMUTABLE`, antes de que se ejecute cualquier hook y sin escribir nada,
 independientemente de cómo llegue la actualización: REST, el socket en tiempo real, MCP o el
-`rebase.data` dentro del proceso. La clave que la fila ya tiene sí se acepta, tal como la envía un formulario
+`corabase.data` dentro del proceso. La clave que la fila ya tiene sí se acepta, tal como la envía un formulario
 que devuelve la fila completa. Para mover una fila a una nueva clave, créela
 allí y elimine la antigua.
 
@@ -182,7 +182,7 @@ límite. Dos decrementos concurrentes de un stock de 1 no pueden tener éxito a 
 el segundo se evalúa frente a la fila confirmada por el primero. Un número no definido cuenta
 como `0` y un array no definido como vacío. Una operación rechazada no escribe nada, ni siquiera
 los valores normales que la acompañan en el cuerpo. Dado que la comprobación forma parte de la
-sentencia, también se mantiene para las escrituras en proceso mediante `rebase.data`, las cuales omiten
+sentencia, también se mantiene para las escrituras en proceso mediante `corabase.data`, las cuales omiten
 la validación a nivel de solicitud.
 
 ### Upsert sobre una clave natural

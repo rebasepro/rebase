@@ -1,5 +1,5 @@
 ---
-sourceHash: f5274198b7a3cbfb
+sourceHash: a7bc2900c3e30231
 title: Der Remote-MCP-Endpunkt
 sidebar_label: Remote-MCP-Endpunkt
 description: Stellen Sie MCP über ein bereitgestelltes Backend unter /mcp bereit, sodass Nutzer Ihrer App Claude oder Cursor unter ihrer eigenen Identität verbinden können – OAuth mit Genehmigungsbildschirm, siebzehn Tools unter drei Scopes, jeder Aufruf unter ihrer eigenen Row-Level-Security.
@@ -32,6 +32,7 @@ Eine Anfrage an einen Alias erhält Dokumente, einen Issuer und eine Challenge, 
 `cora dev` ist die einzige Ausnahme: Es aktiviert `/mcp` für den Server, den es startet, und dieser Server gibt seine eigene Adresse, `http://localhost:<port>`, als öffentliche URL an, sodass nichts konfiguriert werden muss. Eine `CORABASE_MCP_ENABLED`-Zeile in der Shell oder in `.env` entscheidet weiterhin, einschließlich `false`. Das Dev-Banner gibt den Endpunkt auf einer `MCP:`-Zeile aus, sobald er eingebunden ist.
 
 ## Einen Client verbinden
+<span class="since-badge" data-since="0.42">Seit 0.42</span>
 
 ```bash
 cora mcp connect            # pick the clients to connect, from a list
@@ -54,7 +55,7 @@ Clients, die als installiert erkannt werden, sind bereits vorausgewählt. Claude
 
 Der abgefragte Server ist der des Projekts selbst: `CORABASE_BASE_URL`, andernfalls das laufende `cora dev`. `--cloud` fragt das Corabase-Cloud-Projekt ab, mit dem das Verzeichnis verknüpft ist, und `--url <server>` jedes beliebige Backend. Ein Server mit deaktiviertem `/mcp` antwortet dort nicht, und der Befehl erklärt, wie man es aktiviert.
 
-Der Server wird unter dem Namen des Projekts registriert, mit `-local` für eine Instanz auf diesem Rechner, sodass sowohl ein lokales als auch ein bereitgestelltes Projekt verbunden werden können; `--name` ändert dies. Er heißt niemals `rebase`, der Name des [Entwickler-MCP-Servers](/docs/ai/mcp/) in der `.mcp.json` eines Projekts, den ein zweiter Server desselben Namens verdecken würde.
+Der Server wird unter dem Namen des Projekts registriert, mit `-local` für eine Instanz auf diesem Rechner, sodass sowohl ein lokales als auch ein bereitgestelltes Projekt verbunden werden können; `--name` ändert dies. Er heißt niemals `corabase`, der Name des [Entwickler-MCP-Servers](/docs/ai/mcp/) in der `.mcp.json` eines Projekts, den ein zweiter Server desselben Namens verdecken würde.
 
 Das Admin-Panel bietet dieselben Schritte. Seine Seitenleiste enthält eine Schaltfläche **Connect AI**, die die vom Server veröffentlichte URL, den Befehl `claude mcp add`, die Installationslinks für Cursor und VS Code sowie bei einem bereitgestellten Projekt die Connector-Schritte für Claude und ChatGPT anzeigt. Darunter werden die Agenten aufgelistet, die die angemeldete Person verbunden hat, jeweils mit einer Option zum Trennen der Verbindung. Jeder angemeldete Benutzer sieht die Schaltfläche, solange `/mcp` aktiviert ist. Wenn es deaktiviert ist, sieht sie nur ein Administrator, zusammen mit Hinweisen zur Aktivierung.
 

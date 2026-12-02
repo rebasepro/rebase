@@ -1,5 +1,5 @@
 ---
-sourceHash: 2afd36c982ac4482
+sourceHash: 54d461b48f0ca5dc
 title: Riferimento CLI
 sidebar_label: CLI
 description: Comandi della CLI di Corabase per l'inizializzazione del progetto, la generazione degli schemi, le migrazioni del database e la generazione dell'SDK.
@@ -7,7 +7,7 @@ description: Comandi della CLI di Corabase per l'inizializzazione del progetto, 
 
 ## Panoramica
 
-La CLI di Corabase (`rebase`) gestisce il tuo progetto dallo scaffolding al deployment.
+La CLI di Corabase (`cora`) gestisce il tuo progetto dallo scaffolding al deployment.
 
 ## Installazione
 
@@ -165,14 +165,14 @@ Ciascuno è illustrato nei [Comandi database](/docs/cli/database/), insieme all'
 
 ### `cora console`
 
-Un REPL Node con i dati del progetto aperti, o un singolo snippet eseguito con `-e`:
+<span class="since-badge" data-since="0.42">Dalla 0.42</span> Un REPL Node con i dati del progetto aperti, o un singolo snippet eseguito con `-e`:
 
 ```bash
 cora console
-cora console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
+cora console -e "corabase.dataAsAdmin.posts.find({ limit: 5 })"
 ```
 
-`rebase` (`dataAsAdmin`, `sql`, `withAuth(user)`) e `tables` (le tabelle del progetto, caricate da `backend/schema`) sono nello scope, e l'`await` di primo livello funziona. Il database viene risolto come lo risolve `cora db push`, e aprirlo non modifica nulla al suo interno. Con `-e`, il risultato atteso viene stampato in formato JSON su stdout e un'eccezione esce con codice `1`. Flag: `--eval`/`-e`, `--schema-dir`, `--database-url`, `--docker`. Consulta [Script e la Console](/docs/backend/scripts/).
+`corabase` (`dataAsAdmin`, `sql`, `withAuth(user)`) e `tables` (le tabelle del progetto, caricate da `backend/schema`) sono nello scope, e l'`await` di primo livello funziona. Il database viene risolto come lo risolve `cora db push`, e aprirlo non modifica nulla al suo interno. Con `-e`, il risultato atteso viene stampato in formato JSON su stdout e un'eccezione esce con codice `1`. Flag: `--eval`/`-e`, `--schema-dir`, `--database-url`, `--docker`. Consulta [Script e la Console](/docs/backend/scripts/).
 
 ### `cora migrate`
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 4a4efbe40440f7af
+sourceHash: 38ea048faba67af4
 title: Die context.data-API
 sidebar_label: context.data-API
 description: Lesen und schreiben Sie andere Tabellen aus einem Tabellen-Hook heraus mit context.data – seine Methoden, die Berechtigungen, mit denen er ausgeführt wird, Transaktionssemantiken und die Verbindung, die ein Hook hält.
@@ -45,7 +45,7 @@ Jeder Tabellen-Accessor (`context.data.<slug>`) stellt die folgenden Methoden be
 
 ### Bekannte Einschränkungen im In-Process-Betrieb
 
-Dieselbe Schnittstelle über HTTP (`@corabase/client`) bietet einige Dinge, die die In-Process-Variante (`context.data`, `rebase.data`, `rebase.dataAsAdmin`) nicht unterstützt. Nichts davon ist neu in 0.31:
+Dieselbe Schnittstelle über HTTP (`@corabase/client`) bietet einige Dinge, die die In-Process-Variante (`context.data`, `corabase.data`, `corabase.dataAsAdmin`) nicht unterstützt. Nichts davon ist neu in 0.31:
 
 - Eine In-Process-Zeile enthält keine Such-`_matches` und keine Version: `etagOf(row)` ist `undefined`, übergeben Sie also `ifMatch` aus einer Zeile, die Sie über HTTP gelesen haben.
 - `listenCount()` ist in-process nicht verfügbar: Es wirft „Realtime is not available“.
@@ -84,7 +84,7 @@ afterSave: async ({ values, context }) => {
 **`context.data` erbt die Berechtigungen von dem, was den Hook ausgelöst hat.** Es handelt sich nicht um eine feste Vertrauensstufe.
 
 - Ausgelöst durch eine **Benutzeranfrage** (REST, Realtime, eine Bearbeitung im CMS) → **benutzerbezogen (user-scoped)**. Der Hook wird innerhalb der für diese Anfrage geöffneten, RLS-gebundenen Transaktion ausgeführt, sodass Richtlinien für Lese- *und* Schreibvorgänge gelten. Ein Hook kann keine Zeile sehen, die sein Aufrufer nicht sehen konnte.
-- Ausgelöst durch **`rebase.dataAsAdmin` oder einen Cron-Job** (dasselbe Singleton) → **admin-bezogen (admin-scoped)**, nicht unbeschränkt. Dieser Treiber ist auf `{ uid: "service", roles: ["admin"] }` beschränkt, sodass der Hook weiterhin in einer RLS-gebundenen Transaktion ausgeführt wird – Ihre Richtlinien werden für diese Identität ausgewertet.
+- Ausgelöst durch **`corabase.dataAsAdmin` oder einen Cron-Job** (dasselbe Singleton) → **admin-bezogen (admin-scoped)**, nicht unbeschränkt. Dieser Treiber ist auf `{ uid: "service", roles: ["admin"] }` beschränkt, sodass der Hook weiterhin in einer RLS-gebundenen Transaktion ausgeführt wird – Ihre Richtlinien werden für diese Identität ausgewertet.
 - Ausgelöst durch **den Basis-Treiber** (integrierte Auth-Flows, Migrationen) → **unbeschränkt (unscoped)**. Er läuft auf der Owner-Verbindung und umgeht RLS.
 :::
 

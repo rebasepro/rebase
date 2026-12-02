@@ -286,7 +286,7 @@ so its policies stay `TO public` whatever the setting: behind a connection role
 that does not own the table, sign-up and sign-in work all the same.
 
 `cora_admin` holds no privileges and cannot log in. A caller holding the
-`admin` role, `rebase.dataAsAdmin` included, runs as `<request role>_admin`
+`admin` role, `corabase.dataAsAdmin` included, runs as `<request role>_admin`
 (`cora_user_admin` by default), which inherits the request role and
 `cora_admin`. A connection that is itself subject to row-level security
 inherits `cora_admin` for the server context. Boot creates all of this when
@@ -312,7 +312,7 @@ A policy that is not a constant stops Postgres from using an index for an
 operator that is not leakproof, such as `&&` on an array, `~` or a jsonb
 operator. Without the step below, an admin's `tags && $1` scanned the whole
 table, where the same query as the owner used the GIN index. That covered
-`rebase.sqlAsAdmin`, `rebase.dataAsAdmin` and admin users alike.
+`corabase.sqlAsAdmin`, `corabase.dataAsAdmin` and admin users alike.
 
 So boot gives each admin-only policy that every admin passes a companion
 `TO cora_admin_request USING (true)`, named `<policy>_ar_<hash>`. For an

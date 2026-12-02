@@ -1,5 +1,5 @@
 ---
-sourceHash: 619e2f1b6d7050e6
+sourceHash: 5cffa0a3a1178e3e
 title: Agent Skills
 sidebar_label: Agent Skills
 description: cora skills install schreibt 24 Corabase-Referenz-Skills in Ihr Repository, genau in dem Layout, das Ihr KI-Assistent erwartet – Cursor, Claude Code, Windsurf, Gemini CLI und Antigravity.
@@ -108,7 +108,7 @@ cora skills install
 
 Ohne `--agent` werden die Assistenten aktualisiert, deren Verzeichnisse das Projekt bereits enthält. Befehle enden zudem mit einem Hinweis, wenn eine neuere Corabase-Version verfügbar ist, sodass ein im Projekt arbeitender Assistent von dem Release erfährt, ohne eigens informiert werden zu müssen.
 
-Jedes Zielverzeichnis enthält ein `.rebase-skills.json`-Manifest der vom Befehl geschriebenen Daten, sodass ein erneuter Durchlauf eine Bearbeitung von einer Kopie eines älteren Release unterscheiden kann. Committen Sie dieses zusammen mit den Skills.
+Jedes Zielverzeichnis enthält ein `.corabase-skills.json`-Manifest der vom Befehl geschriebenen Daten, sodass ein erneuter Durchlauf eine Bearbeitung von einer Kopie eines älteren Release unterscheiden kann. Committen Sie dieses zusammen mit den Skills.
 
 - Eine Datei, die niemand bearbeitet hat, wird durch die Kopie des neuen Release ersetzt.
 - Eine Datei, die Sie bearbeitet haben, bleibt erhalten und wird vom Befehl aufgelistet. `--force` ersetzt sie.
@@ -135,7 +135,7 @@ Der Befehl funktioniert auch außerhalb eines Corabase-Projekts und greift dann 
 | `corabase-custom-functions` | Benutzerdefinierte API-Endpunkte über dateibasierte Funktionserkennung |
 | `corabase-cron-jobs` | Planung wiederkehrender Hintergrundaufgaben |
 | `corabase-webhooks` | Ausgehende HTTP-Webhooks, HMAC-Signaturen, Wiederholungsversuche und Backoff |
-| `corabase-email` | SMTP, Vorlagen, benutzerdefinierte Provider, das `rebase.email`-Singleton |
+| `corabase-email` | SMTP, Vorlagen, benutzerdefinierte Provider, das `corabase.email`-Singleton |
 | `corabase-entity-history` | Entitätsversionierung, Änderungsverfolgung, Audit-Logs, Wiederherstellung |
 | `corabase-admin` | Navigation im Admin-Panel, Side-Drawers, URLs, Einbetten von Collection-Panels |
 | `corabase-customize-admin` | Anpassen des Admins mit React-Komponenten – Singletons, Einstellungsseiten, Bulk-Aktionen, Ansichtsmodi, benutzerdefinierte Felder, Ersetzen integrierter Teile |

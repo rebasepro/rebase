@@ -1,5 +1,5 @@
 ---
-sourceHash: 2afd36c982ac4482
+sourceHash: 54d461b48f0ca5dc
 title: CLI-Referenz
 sidebar_label: CLI
 description: Corabase-CLI-Befehle für Projektinitialisierung, Schemagenerierung, Datenbankmigrationen und SDK-Generierung.
@@ -7,7 +7,7 @@ description: Corabase-CLI-Befehle für Projektinitialisierung, Schemagenerierung
 
 ## Übersicht
 
-Die Corabase CLI (`rebase`) verwaltet Ihr Projekt vom Scaffolding bis zum Deployment.
+Die Corabase CLI (`cora`) verwaltet Ihr Projekt vom Scaffolding bis zum Deployment.
 
 ## Installation
 
@@ -162,14 +162,14 @@ Jeder Befehl wird unter [Datenbank-Befehle](/docs/cli/database/) beschrieben, ei
 
 ### `cora console`
 
-Eine Node-REPL mit geöffneten Projektdaten oder ein einzelnes Snippet, das mit `-e` ausgeführt wird:
+<span class="since-badge" data-since="0.42">Seit 0.42</span> Eine Node-REPL mit geöffneten Projektdaten oder ein einzelnes Snippet, das mit `-e` ausgeführt wird:
 
 ```bash
 cora console
-cora console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
+cora console -e "corabase.dataAsAdmin.posts.find({ limit: 5 })"
 ```
 
-`rebase` (`dataAsAdmin`, `sql`, `withAuth(user)`) und `tables` (die Tabellen des Projekts, geladen aus `backend/schema`) befinden sich im Scope, und Top-Level-`await` funktioniert. Die Datenbank wird genauso aufgelöst wie bei `cora db push`, und das Öffnen verändert nichts daran. Mit `-e` wird das per `await` abgewartete Ergebnis als JSON auf stdout ausgegeben, und ein geworfener Fehler (throw) beendet mit `1`. Flags: `--eval`/`-e`, `--schema-dir`, `--database-url`, `--docker`. Siehe [Skripte und die Konsole](/docs/backend/scripts/).
+`corabase` (`dataAsAdmin`, `sql`, `withAuth(user)`) und `tables` (die Tabellen des Projekts, geladen aus `backend/schema`) befinden sich im Scope, und Top-Level-`await` funktioniert. Die Datenbank wird genauso aufgelöst wie bei `cora db push`, und das Öffnen verändert nichts daran. Mit `-e` wird das per `await` abgewartete Ergebnis als JSON auf stdout ausgegeben, und ein geworfener Fehler (throw) beendet mit `1`. Flags: `--eval`/`-e`, `--schema-dir`, `--database-url`, `--docker`. Siehe [Skripte und die Konsole](/docs/backend/scripts/).
 
 ### `cora migrate`
 

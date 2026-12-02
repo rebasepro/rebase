@@ -1,8 +1,8 @@
 ---
-sourceHash: ca566b7435b4fa0a
+sourceHash: 6287e313209f8143
 title: Push-Benachrichtigungen
 sidebar_label: Push-Benachrichtigungen
-description: Web Push an die Browser Ihrer Benutzer – Chrome, Firefox, Edge und Safari auf iPhone, iPad und Mac – gesendet aus Funktionen und Cron-Jobs mit rebase.push.
+description: Web Push an die Browser Ihrer Benutzer – Chrome, Firefox, Edge und Safari auf iPhone, iPad und Mac – gesendet aus Funktionen und Cron-Jobs mit corabase.push.
 ---
 
 ## Übersicht
@@ -20,7 +20,7 @@ Dafür sind drei Schritte erforderlich:
 
 1. Der Server aktiviert Push und verfügt über ein Schlüsselpaar.
 2. Der Browser registriert einen Service Worker und abonniert Push-Nachrichten über das SDK.
-3. Ihr Servercode sendet Benachrichtigungen mit `rebase.push`.
+3. Ihr Servercode sendet Benachrichtigungen mit `corabase.push`.
 
 ## Aktivierung
 
@@ -149,18 +149,19 @@ const subscription = await client.push.getSubscription(); // null now
 ```
 
 ## Senden
+<span class="since-badge" data-since="0.42">Seit 0.42</span>
 
-`rebase.push` ist in Funktionen, Cron-Jobs, Tabellen-Hooks und Job-Handlern
-verfügbar, ähnlich wie `rebase.email`.
+`corabase.push` ist in Funktionen, Cron-Jobs, Tabellen-Hooks und Job-Handlern
+verfügbar, ähnlich wie `corabase.email`.
 
 ```typescript
-import { defineCron, rebase } from "@corabase/server";
+import { defineCron, corabase } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 9 * * *",
     name: "Morning nudge",
     async handler() {
-        const result = await rebase.push.sendToUser("user-123", {
+        const result = await corabase.push.sendToUser("user-123", {
             title: "Your daily puzzle is ready",
             body: "Tap to play",
             url: "/daily"
@@ -185,19 +186,20 @@ wenn das Ergebnis wichtig ist, oder übergeben Sie den Vorgang an `waitUntil` in
 zuerst zu beantworten.
 
 ### Eine Nachricht in der Sprache des jeweiligen Browsers
+<span class="since-badge" data-since="0.42">Seit 0.42</span>
 
 Übergeben Sie eine Funktion anstelle eines Objekts; diese wird einmal pro Browser mit
 diesem Abonnement aufgerufen:
 
 ```typescript
-import { rebase } from "@corabase/server";
+import { corabase } from "@corabase/server";
 
 const words: Record<string, { title: string; body: string }> = {
     en: { title: "Ada is asking you to a game", body: "Tap to join" },
     es: { title: "Ada te invita a una partida", body: "Toca para unirte" }
 };
 
-await rebase.push.sendToUser("user-123", (subscription) => ({
+await corabase.push.sendToUser("user-123", (subscription) => ({
     ...(words[subscription.lang ?? "en"] ?? words.en),
     url: "/join?room=ABCD"
 }), { urgency: "high", ttl: 30 * 60, topic: "invite-ada", tag: "invite-ada" });
@@ -216,11 +218,12 @@ Eine Payload darf als JSON maximal 3993 Bytes groß sein (das Limit von Web Push
 Fehler, bevor etwas gesendet wird, ebenso wie eine ungültige Option.
 
 ### Wer Benachrichtigungen aktiviert hat
+<span class="since-badge" data-since="0.42">Seit 0.42</span>
 
 ```typescript
-import { rebase } from "@corabase/server";
+import { corabase } from "@corabase/server";
 
-const browsers = await rebase.push.subscriptionsOf("user-123");
+const browsers = await corabase.push.subscriptionsOf("user-123");
 // [{ id, userId, endpointHost: "web.push.apple.com", lang: "es", createdAt, lastSentAt }]
 ```
 
@@ -228,10 +231,11 @@ const browsers = await rebase.push.subscriptionsOf("user-123");
 Android, `updates.push.services.mozilla.com` für Firefox, `*.push.apple.com` für
 Safari, `*.notify.windows.com` für Edge.
 
-`rebase.push.isConfigured()` ist `false`, wenn Push deaktiviert ist oder keine Schlüssel hinterlegt sind. Überprüfen
+`corabase.push.isConfigured()` ist `false`, wenn Push deaktiviert ist oder keine Schlüssel hinterlegt sind. Überprüfen
 Sie dies vor dem Senden, falls Ihr Code auch ohne Push fortfahren kann.
 
 ## Eigene Daten pro Browser
+<span class="since-badge" data-since="0.42">Seit 0.42</span>
 
 Corabase speichert nur, was für die Zustellung einer Nachricht erforderlich ist, und nichts weiter. Für eigene
 Einstellungen pro Browser, wie beispielsweise eine Erinnerungszeit, führen Sie eine Tabelle, die den
@@ -244,7 +248,7 @@ import { col, defineTable } from "@corabase/server/schema";
 
 export const reminderSettings = defineTable("reminder_settings", {
     columns: {
-        // the subscription id, from client.push.subscribe() or rebase.push.subscriptionsOf()
+        // the subscription id, from client.push.subscribe() or corabase.push.subscriptionsOf()
         id: col.text().primaryKey(),
         userId: col.text().notNull(),
         remindAt: col.integer().validate({ min: 0, max: 23 })
@@ -258,15 +262,15 @@ Ein stündlicher Cron-Job liest dann die Datensätze aus, die in dieser Stunde f
 Browser:
 
 ```typescript
-import { defineCron, rebase } from "@corabase/server";
+import { defineCron, corabase } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 * * * *",
     name: "Reminders",
     async handler(ctx) {
         const hour = (ctx.scheduledAt ?? new Date()).getUTCHours();
-        const due = await rebase.dataAsAdmin.reminder_settings.findAll({ where: { remindAt: ["==", hour] } });
-        const result = await rebase.push.sendToSubscriptions(due.map((row) => String(row.id)), { title: "Time to play" });
+        const due = await corabase.dataAsAdmin.reminder_settings.findAll({ where: { remindAt: ["==", hour] } });
+        const result = await corabase.push.sendToSubscriptions(due.map((row) => String(row.id)), { title: "Time to play" });
         return `sent ${result.sent}`;
     }
 });
@@ -352,6 +356,6 @@ Sender, falls Sie diesen umschließen möchten.
 
 ## Verwandte Themen
 
-- [Eigene Funktionen](/docs/backend/custom-functions/) und [Cron-Jobs](/docs/backend/cron-jobs/): Von wo aus `rebase.push` aufgerufen wird.
-- [Hintergrund-Jobs](/docs/backend/jobs/): Um aus einer Warteschlange mit Wiederholungsversuchen zu senden, reihen Sie einen Job ein, dessen Handler `rebase.push` aufruft.
-- [E-Mail-Verifizierung](/docs/backend/email-verification/): `rebase.email`, der andere Kommunikationskanal.
+- [Eigene Funktionen](/docs/backend/custom-functions/) und [Cron-Jobs](/docs/backend/cron-jobs/): Von wo aus `corabase.push` aufgerufen wird.
+- [Hintergrund-Jobs](/docs/backend/jobs/): Um aus einer Warteschlange mit Wiederholungsversuchen zu senden, reihen Sie einen Job ein, dessen Handler `corabase.push` aufruft.
+- [E-Mail-Verifizierung](/docs/backend/email-verification/): `corabase.email`, der andere Kommunikationskanal.

@@ -1,5 +1,5 @@
 ---
-sourceHash: 06d39578ab94d20d
+sourceHash: 018a1eda6e24111d
 title: Gravação de dados
 sidebar_label: Gravação de dados
 description: create, upsert, update e delete com o SDK — operações de campo, gravações condicionais, chaves de idempotência, gravações em lote e gravação entre tabelas em uma única transação.
@@ -429,7 +429,7 @@ a atomicidade responde com `BATCH_UNSUPPORTED` em vez de executar um loop.
 
 `idempotencyKey` e `returning` funcionam da mesma forma que em qualquer outra gravação.
 
-No lado do servidor, `rebase.dataAsAdmin.batch([...])` e `context.data.batch([...])`
+No lado do servidor, `corabase.dataAsAdmin.batch([...])` e `context.data.batch([...])`
 aceitam as mesmas operações e respondem com o mesmo resultado, na transação do próprio chamador.
 `batch` é uma palavra reservada ali, assim como `table`: uma tabela cujo
 acessador seja `batch` é acessada com `data.table("batch")`.

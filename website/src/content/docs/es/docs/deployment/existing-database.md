@@ -1,5 +1,5 @@
 ---
-sourceHash: 93d0957de042e6d3
+sourceHash: 18a642ed9601b7a6
 title: Ejecución en una base de datos existente o compartida
 sidebar_label: Base de datos existente o compartida
 description: Ejecuta Corabase en una base de datos PostgreSQL que no le pertenece — un clúster compartido con otras aplicaciones, un segundo proyecto de Corabase, Supabase o una base de datos restringida por un DBA — con la configuración de rls, cora doctor --database y cora db request-role migrate.
@@ -242,7 +242,7 @@ export const invoices = defineTable("invoices", {
 ```
 
 Corabase no emite DDL de RLS ni de políticas para tablas `"external"` y nunca
-purga sus políticas (`--prune-policies`), mientras que el arranque y `rebase
+purga sus políticas (`--prune-policies`), mientras que el arranque y `cora
 doctor` siguen verificando que `ENABLE ROW LEVEL SECURITY` esté activo en la
 tabla en Postgres.
 
@@ -304,7 +304,7 @@ configuración: detrás de un rol de conexión que no es propietario de la tabla
 el registro y el inicio de sesión funcionan de la misma manera.
 
 `cora_admin` no posee privilegios y no puede iniciar sesión. Un emisor que
-tenga el rol `admin`, incluido `rebase.dataAsAdmin`, se ejecuta como `<request
+tenga el rol `admin`, incluido `corabase.dataAsAdmin`, se ejecuta como `<request
 role>_admin` (`cora_user_admin` por defecto), que hereda el rol de solicitud y
 `cora_admin`. Una conexión que esté sujeta a seguridad a nivel de fila hereda
 `cora_admin` para el contexto del servidor. El arranque crea todo esto cuando
@@ -329,7 +329,7 @@ Una política que no sea constante impide que Postgres utilice un índice para u
 operador que no sea leakproof, como `&&` en un array, `~` o un operador jsonb.
 Sin el paso siguiente, un `tags && $1` de un admin escaneaba toda la tabla,
 mientras que la misma consulta como propietario utilizaba el índice GIN. Esto
-afectaba por igual a `rebase.sqlAsAdmin`, `rebase.dataAsAdmin` y a los usuarios
+afectaba por igual a `corabase.sqlAsAdmin`, `corabase.dataAsAdmin` y a los usuarios
 administradores.
 
 Por ello, el arranque proporciona a cada política exclusiva de admin que todo

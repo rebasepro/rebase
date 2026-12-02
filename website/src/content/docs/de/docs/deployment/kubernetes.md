@@ -1,5 +1,5 @@
 ---
-sourceHash: c2ccd1ce09d6ace4
+sourceHash: 22bb699b37c1ced6
 title: Kubernetes
 sidebar_label: Kubernetes
 description: Bereitstellung von Corabase auf einem Kubernetes-Cluster mit dem offiziellen Helm-Chart – ein Deployment oder mehrere, ein Migrations-Job, der das Schema verwaltet, und statische Apps auf demselben Host.
@@ -12,7 +12,7 @@ Das offizielle Chart ist das Kubernetes-Pendant zum Docker-Compose-Self-Hosting-
 Es wird als OCI-Artefakt neben dem Runtime-Image veröffentlicht, und beide tragen dieselbe Version – das Chart, das die Runtime `0.17.3` bereitstellt, *ist* Chart `0.17.3`, sodass es nur eine Versionsnummer gibt, die Sie im Blick behalten müssen. Ohne `--version` erhalten Sie die neueste Version; pinnen Sie sie für ein echtes Deployment fest, genauso wie Sie `image.tag` festlegen würden:
 
 ```bash
-helm install rebase oci://registry-1.docker.io/rebasepro/rebase \
+helm install corabase oci://registry-1.docker.io/rebasepro/rebase \
   --set config.databaseUrl='postgres://user:pass@host:5432/db' \
   --set config.jwtSecret="$(openssl rand -hex 32)" \
   --set config.serviceKey="$(openssl rand -hex 32)" \
@@ -30,7 +30,7 @@ Das Chart stellt **ausschließlich die Runtime** bereit. Es stellt kein Postgres
 
 > **Reifegrad.** Zwei separate Aspekte werden in der CI geprüft, ein dritter nicht. Das Chart wird mit Helm v4.2.4 gelintet und gerendert – jede auf dieser Seite dokumentierte Topologie, einschließlich des obigen Installationsbefehls sowie Tests für alle unten aufgeführten Ablehnungsfälle. Das vom Chart bereitgestellte Runtime-Image wird gebaut und gegen ein echtes Postgres gestartet, und zwar für beide Arten, wie ein Bundle bereitgestellt werden kann. Was **nie ausgeführt wurde, ist das Chart gegen einen Live-Cluster**: Nichts hat diese Manifeste bisher geschedult, daher sind die Probes, die Reihenfolge des Pre-Install-Migrations-Jobs und das Ingress als YAML syntaktisch korrekt, aber als echtes Deployment unerprobt. Betrachten Sie es als gut getesteten Ausgangspunkt und nicht als praxiserprobten Standard, und lesen Sie [Self-Hosting](/docs/deployment/self-hosting) für den bewährten Weg.
 
-Um stattdessen aus einem Checkout heraus zu arbeiten – für ein modifiziertes Chart oder eine Air-Gapped-Installation – akzeptiert `helm install rebase ./infra/charts/rebase` dieselben Values.
+Um stattdessen aus einem Checkout heraus zu arbeiten – für ein modifiziertes Chart oder eine Air-Gapped-Installation – akzeptiert `helm install corabase ./infra/charts/rebase` dieselben Values.
 
 ## Das Projekt in den Pod bringen
 

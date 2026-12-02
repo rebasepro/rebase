@@ -1,5 +1,5 @@
 ---
-sourceHash: 61ed75ddc58be04e
+sourceHash: c4f6a3df4e60932a
 title: "Guida: Migrazione da Supabase"
 sidebar_label: Migrazione da Supabase
 description: "Sposta un progetto Supabase su Corabase: effettua l'introspezione dello schema, applica gli oggetti SQL che non sono tabelle, copia i dati mantenendo gli ID utente, porta le edge function ed effettua il deployment, tutto da CLI."
@@ -93,7 +93,7 @@ export const getPublicProposal = defineRpc("get_public_proposal", {
 
 ```ts
 // in the browser: supabase.rpc("get_public_proposal", { token })
-const proposal = await rebase.rpc("get_public_proposal", { token });
+const proposal = await corabase.rpc("get_public_proposal", { token });
 ```
 
 Solo le funzioni dichiarate sono invocabili, e ciascuna funzione `public` è soggetta a rate limit.
@@ -156,7 +156,7 @@ in `backend/functions/`. Le sostituzioni consuete:
 |---|---|
 | `Deno.serve(handler)` | `defineFunction((app) => app.post("/", handler))` |
 | `Deno.env.get("X")` | `requireEnv(c, "X")` all'interno dell'handler |
-| `createClient(url, serviceRoleKey)` | `rebase.dataAsAdmin` o `rebase.sql` sul server |
+| `createClient(url, serviceRoleKey)` | `corabase.dataAsAdmin` o `corabase.sql` sul server |
 | a client with the user's JWT | `getSql(c)`: SQL come chiamante, sotto row-level security |
 | `EdgeRuntime.waitUntil(p)` | `waitUntil(c, p)` ([operazioni in background](/docs/backend/background-work/)) |
 

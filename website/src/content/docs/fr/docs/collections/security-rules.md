@@ -1,5 +1,5 @@
 ---
-sourceHash: ee681a81e71e9eb7
+sourceHash: e35e6e614f4d81cc
 title: Sécurité au niveau des lignes
 sidebar_label: Sécurité au niveau des lignes
 description: "Chaque table déclare sa posture rls — admin-only, inherit ou une liste de règles — et Corabase la compile en politiques de sécurité au niveau des lignes Postgres. Formes de règles, conditions raccourcies, defaultRls et verrouillage par défaut."
@@ -390,10 +390,10 @@ paiement, un brouillon avant l'inscription.
 :::caution[`serverContext()` n'est pas satisfait par `dataAsAdmin`]
 Il se compile en `cora.uid() IS NULL`, ce qui n'est vrai que pour les flux
 intégrés qui s'exécutent sans utilisateur (inscription, migrations).
-`rebase.dataAsAdmin` s'exécute avec `uid: "service"` et le rôle `admin`, il est
+`corabase.dataAsAdmin` s'exécute avec `uid: "service"` et le rôle `admin`, il est
 donc **faux** dans ce cas. Une table avec `defaultPolicies: false` dont la seule
 règle est `serverContext()` refusera ces écritures et ne renverra aucune ligne
-pour ces lectures. `rebase.sql()` est l'accesseur qui contourne les politiques.
+pour ces lectures. `corabase.sql()` est l'accesseur qui contourne les politiques.
 :::
 
 ## Permissif et restrictif
@@ -488,7 +488,7 @@ export const staff = defineTable("staff", {
 Les rôles sont les mêmes rôles : `policy.rolesOverlap(["hr"])` dans une règle et
 `.access({ read: ["hr"] })` sur une colonne désignent le même `hr`. Les règles
 de colonne sont appliquées par le serveur, elles couvrent donc chaque route
-d'API ; une requête exécutée via `rebase.sql()` voit toutes les colonnes, car
+d'API ; une requête exécutée via `corabase.sql()` voit toutes les colonnes, car
 elle contourne la sécurité au niveau des lignes.
 
 ## Prochaines étapes

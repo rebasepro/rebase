@@ -55,7 +55,7 @@ to open on your own machine.
 flags, and both are required — on a terminal they are prompted for, and a
 headless run that omits either exits with `input_required` rather than inventing
 one. **The subdomain is not editable afterwards:** it is the
-`<slug>.rebase.website` host the project answers on, so pick it deliberately.
+`<slug>.corabase.net` host the project answers on, so pick it deliberately.
 
 `--link` binds this directory to the project in the same call, so there is no
 separate `link` step. It writes `.rebase/cloud.json`, which records the project id
@@ -150,8 +150,8 @@ live there:
 ```text
   ✓ Deployed songbuzz in 1m 12s  (deployment fb3c7442-9937-4179-8d3c-88a106da149d)
 
-    game     static   https://songbuzz.rebase.website      live
-    backend  backend  https://songbuzz.rebase.website/api  live
+    game     static   https://songbuzz.corabase.net      live
+    backend  backend  https://songbuzz.corabase.net/api  live
 
   ✓ Live: the new version answers on every address above.
   Something wrong? `cora cloud rollback` puts the previous deployment back.
@@ -270,7 +270,7 @@ cora cloud deploy --preview
 ```
 
 This builds and uploads exactly what `deploy` would, but serves it at an address
-of its own, such as `https://shop--k3x9ab.rebase.website`. Production keeps
+of its own, such as `https://shop--k3x9ab.corabase.net`. Production keeps
 serving what it served before. The deploy prints the preview's address when the
 build finishes.
 

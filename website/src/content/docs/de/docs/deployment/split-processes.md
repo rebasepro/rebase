@@ -1,5 +1,5 @@
 ---
-sourceHash: b7edaf5d45fa871d
+sourceHash: 92684f3beeb9b1b2
 title: Aufteilung in mehrere Prozesse
 sidebar_label: Aufgeteilte Prozesse
 description: Führen Sie ein Bundle als mehrere kooperierende Prozesse aus – eine API, eine Functions-Ebene, ein Worker – aus demselben veröffentlichten Runtime-Image, sodass eine ressourcenintensive benutzerdefinierte Funktion nicht mehr mit der Daten-API konkurriert.
@@ -105,7 +105,7 @@ docker compose up --scale functions=3
 Beide Prozesse benötigen dieselbe `DATABASE_URL`, dasselbe `JWT_SECRET` und denselben
 `CORABASE_SERVICE_KEY` – sie bilden ein gemeinsames Deployment, und ein von einem Prozess erstelltes
 Token muss vom anderen akzeptiert werden. Ein Prozess mit `CORABASE_FUNCTIONS_UPSTREAM` und ohne
-`CORABASE_SERVICE_KEY` verweigert den Start: Seine eigenen `rebase.functions.invoke(...)`-Aufrufe
+`CORABASE_SERVICE_KEY` verweigert den Start: Seine eigenen `corabase.functions.invoke(...)`-Aufrufe
 aus einem Hook oder einem Cron-Job erreichen den Functions-Prozess mit diesem Schlüssel.
 
 ## Beibehaltung der URLs
@@ -203,27 +203,27 @@ und deaktivieren Sie diese auf der API:
       CORABASE_ROLE: worker
       CORABASE_MIGRATE_ON_BOOT: none
       CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY}
-      # Only if a job calls rebase.functions:
+      # Only if a job calls corabase.functions:
       CORABASE_FUNCTIONS_UPSTREAM: http://functions:8080
 ```
 
-Ein Job, der auf einen Worker verschoben wird, behält den Zugriff auf `rebase.dataAsAdmin`, `rebase.sql`,
-`rebase.storage` und `rebase.email`, die direkt mit der Datenbank, den Buckets und
+Ein Job, der auf einen Worker verschoben wird, behält den Zugriff auf `corabase.dataAsAdmin`, `corabase.sql`,
+`corabase.storage` und `corabase.email`, die direkt mit der Datenbank, den Buckets und
 dem Mailserver kommunizieren. Er behält außerdem:
 
-- **`rebase.admin`** (Benutzer, Rollen, Passwort-Resets) **und `rebase.cron`.** Ein
+- **`corabase.admin`** (Benutzer, Rollen, Passwort-Resets) **und `corabase.cron`.** Ein
   Worker stellt auf seinem Port keine Admin-Oberfläche bereit, bindet diese beiden jedoch in-process ein –
   ausschließlich für seine eigenen Jobs.
-- **`rebase.functions` mit `CORABASE_FUNCTIONS_UPSTREAM`.** Ein Worker stellt selbst keine
-  Functions bereit. Ist der Upstream konfiguriert, werden seine eigenen `rebase.functions.invoke(...)`-Aufrufe
+- **`corabase.functions` mit `CORABASE_FUNCTIONS_UPSTREAM`.** Ein Worker stellt selbst keine
+  Functions bereit. Ist der Upstream konfiguriert, werden seine eigenen `corabase.functions.invoke(...)`-Aufrufe
   an den Functions-Prozess weitergeleitet, wo die Funktion den Aufruf
   als vom Service ausgehend sieht. Der Worker liefert auf seinem Port weiterhin nichts unter `/api/functions` aus.
   Hierfür benötigt der Worker, genau wie die `api`, den `CORABASE_SERVICE_KEY` des Deployments.
 
-Der Zugriff auf `rebase.auth` entfällt: Dies sind Anmelde-Flows für Benutzer, und ein Worker
-stellt keine solchen bereit. Für Account-Verwaltung innerhalb eines Jobs verwenden Sie stattdessen `rebase.admin`. Zudem entfällt der
+Der Zugriff auf `corabase.auth` entfällt: Dies sind Anmelde-Flows für Benutzer, und ein Worker
+stellt keine solchen bereit. Für Account-Verwaltung innerhalb eines Jobs verwenden Sie stattdessen `corabase.admin`. Zudem entfällt der
 Zugriff auf die übrige Admin-API (Backups, Logs, der Schema-Editor usw.) sowie auf
-`rebase.functions`, sofern kein Upstream gesetzt ist. Ein Aufruf an einen dieser Bereiche antwortet mit
+`corabase.functions`, sofern kein Upstream gesetzt ist. Ein Aufruf an einen dieser Bereiche antwortet mit
 `404 NOT_FOUND` unter Angabe der deaktivierten Schnittstelle und möglicher Alternativen.
 
 Ein `functions`-Prozess führt niemals Hintergrundaufgaben aus. Er wird anhand der Anfragelast skaliert und

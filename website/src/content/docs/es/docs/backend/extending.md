@@ -1,5 +1,5 @@
 ---
-sourceHash: d29a30e656470766
+sourceHash: 413238c8fe608f19
 title: Corabase no hace X
 sidebar_label: Extender el servidor
 description: La escala de extensiones del lado del servidor — declaración, hook de tabla, función personalizada, tus propias rutas, tu propio servidor, eject — con lo que cada uno puede y no puede alcanzar.
@@ -22,12 +22,13 @@ de esquemas, el SDK generado y el panel de administración. Para cuando llegas a
 entorno de ejecución de la plataforma ya no llegarán a tu proyecto. Así que sube solo hasta donde sea necesario.
 
 ## La escala
+<span class="since-badge" data-since="0.42">Desde 0.42</span>
 
 | # | Peldaño | Alcanza | **No** alcanza | Coste de estar aquí |
 |---|---|---|---|---|
 | 1 | **Declaración** — una columna, una relación, un índice, un bloque `search`, una regla `rls` | El esquema, el SDK generado, el panel de administración, el planificador de migraciones | Cualquier cosa que requiera ejecutar código | Ninguno. Este es el camino soportado |
 | 2 | **Hook de tabla** — `beforeQuery`, `afterRead`, `beforeSave`, `afterSave`, `beforeDelete`, `afterDelete` | Cada lectura y escritura de una tabla, en cada transporte, dentro de la propia transacción de la petición | Peticiones que no tocan ninguna tabla; el envoltorio de la respuesta; cualquier cosa asíncrona a la escritura | Se ejecuta en la ruta crítica (hot path), manteniendo la transacción abierta |
-| 3 | **Función personalizada** — una app Hono en `functions/` | Su propia URL, con la autenticación resuelta, el driver limitado al llamador y `rebase` disponible | Las rutas integradas `/api/data`. Se sitúa *al lado* de ellas, no delante | Una superficie más para autorizar; no se genera ningún método del SDK para ella |
+| 3 | **Función personalizada** — una app Hono en `functions/` | Su propia URL, con la autenticación resuelta, el driver limitado al llamador y `corabase` disponible | Las rutas integradas `/api/data`. Se sitúa *al lado* de ellas, no delante | Una superficie más para autorizar; no se genera ningún método del SDK para ella |
 | 4 | **Tus propias rutas y middleware** en la app Hono | Cualquier cosa HTTP, incluyendo rutas que se ejecutan *antes* de los enrutadores de Corabase | El driver y la identidad del llamador, a menos que protejas la ruta tú mismo | Fuera de todo enrutador de Corabase: no se ha ejecutado ningún middleware de autenticación |
 | 5 | **Tu propio servidor** — construye el backend con `createCorabaseBackend` y monta los grupos de rutas que desees, o integra el driver solo en Express, Fastify o `http` básico | Cada grupo de rutas, en la ruta que elijas, y qué proceso inicia los temporizadores; en el nivel más bajo, el adaptador de datos y realtime solos | Con el driver solo: todo lo demás, desde las rutas de autenticación y almacenamiento hasta cron y la API de administración | Invocas cada paso que `initializeCorabaseBackend` hacía por ti |
 | 6 | **`cora eject`** | El punto de entrada y el `Dockerfile`, en tu repositorio | — | **Las actualizaciones del entorno de ejecución de la plataforma dejan de llegar a este proyecto.** CORS, configuración de autenticación, almacenamiento y apagado pasan a ser tu responsabilidad |
@@ -68,7 +69,7 @@ Una declaración son datos. Si la respuesta depende de quién esté preguntando,
 `backend/hooks.ts` (`initializeCorabaseBackend({ hooks })` al hacer eject).
 
 Los hooks se activan en **cada** ruta de datos — REST, el SDK, suscripciones por
-WebSocket y escrituras en el servidor mediante `rebase.dataAsAdmin` — y cada uno se ejecuta dentro de la
+WebSocket y escrituras en el servidor mediante `corabase.dataAsAdmin` — y cada uno se ejecuta dentro de la
 transacción abierta para esa petición. Ese es todo su valor: no hay forma de
 acceder a las filas de una tabla esquivándolos.
 
@@ -152,22 +153,23 @@ posee — provocando que la inserción falle en la restricción (constraint) de 
   del pool con ella. Cualquier cosa que se comunique con un tercero debe ir en la cola.
 
 ## 3. Funciones personalizadas
+<span class="since-badge" data-since="0.42">Desde 0.42</span>
 
 **Alcance:** una URL bajo `/api/functions`.
 
 Una app Hono en `backend/functions/`, detectada por el nombre de archivo del mismo modo
 que las tareas cron, o pasada como un valor (`functions: { promote }`). El middleware de autenticación ya se ha ejecutado cuando se alcanza tu manejador,
-el driver está limitado al llamador y `rebase` está disponible para almacenamiento, correo electrónico,
+el driver está limitado al llamador y `corabase` está disponible para almacenamiento, correo electrónico,
 jobs y `dataAsAdmin`.
 
 ```typescript
 // backend/functions/promote.ts
 import { defineFunction } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/", async (c) => {
         const { id } = await c.req.json<{ id: string }>();
-        await rebase.dataAsAdmin.table("products").update(id, { featured: true });
+        await corabase.dataAsAdmin.table("products").update(id, { featured: true });
         return c.json({ ok: true });
     });
 });

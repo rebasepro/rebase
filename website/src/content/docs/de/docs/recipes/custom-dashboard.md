@@ -1,5 +1,5 @@
 ---
-sourceHash: 4bccc274a0711d60
+sourceHash: 5556970f4f0ba4cb
 title: "Rezept: Benutzerdefiniertes Dashboard"
 sidebar_label: Benutzerdefiniertes Dashboard
 description: "Erstellen Sie eine Dashboard-Seite mit KPI-Kacheln und Diagrammen – Zahlen in SQL berechnet, dargestellt mit den Bausteinen von @corabase/ui."
@@ -25,13 +25,13 @@ Berechtigungen und Row-Level Security auch für die Zahlen gelten:
 // functions/dashboard.ts
 import { defineFunction, requireAuth } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.use("/*", requireAuth);
 
     // GET /api/functions/dashboard/summary
     app.get("/summary", async (c) => {
-        if (!rebase.sql) return c.json({ error: "SQL not available" }, 501);
-        const [row] = await rebase.sql(`
+        if (!corabase.sql) return c.json({ error: "SQL not available" }, 501);
+        const [row] = await corabase.sql(`
             SELECT
                 COUNT(*) FILTER (WHERE order_date >= now() - interval '30 days')                       AS orders,
                 COUNT(*) FILTER (WHERE order_date >= now() - interval '60 days'
@@ -48,8 +48,8 @@ export default defineFunction((app, { rebase }) => {
 
     // GET /api/functions/dashboard/daily — every day present, an empty one is zero
     app.get("/daily", async (c) => {
-        if (!rebase.sql) return c.json({ error: "SQL not available" }, 501);
-        const rows = await rebase.sql(`
+        if (!corabase.sql) return c.json({ error: "SQL not available" }, 501);
+        const rows = await corabase.sql(`
             SELECT to_char(days.day, 'YYYY-MM-DD') AS day, COALESCE(SUM(o.total), 0) AS revenue
             FROM generate_series(current_date - 29, current_date, interval '1 day') AS days(day)
             LEFT JOIN orders o ON o.order_date >= days.day AND o.order_date < days.day + interval '1 day'

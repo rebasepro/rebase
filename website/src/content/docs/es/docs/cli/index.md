@@ -1,5 +1,5 @@
 ---
-sourceHash: 2afd36c982ac4482
+sourceHash: 54d461b48f0ca5dc
 title: Referencia de la CLI
 sidebar_label: CLI
 description: Comandos de la CLI de Corabase para la inicialización de proyectos, generación de esquemas, migraciones de bases de datos y generación del SDK.
@@ -7,7 +7,7 @@ description: Comandos de la CLI de Corabase para la inicialización de proyectos
 
 ## Descripción general
 
-La CLI de Corabase (`rebase`) gestiona tu proyecto desde el andamiaje (scaffolding) hasta el despliegue.
+La CLI de Corabase (`cora`) gestiona tu proyecto desde el andamiaje (scaffolding) hasta el despliegue.
 
 ## Instalación
 
@@ -226,14 +226,14 @@ profundidad en [Generación de esquemas](/docs/cli/schema/).
 
 ### `cora console`
 
-Un REPL de Node con los datos del proyecto disponibles, o un fragmento ejecutado con `-e`:
+<span class="since-badge" data-since="0.42">Desde 0.42</span> Un REPL de Node con los datos del proyecto disponibles, o un fragmento ejecutado con `-e`:
 
 ```bash
 cora console
-cora console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
+cora console -e "corabase.dataAsAdmin.posts.find({ limit: 5 })"
 ```
 
-`rebase` (`dataAsAdmin`, `sql`, `withAuth(user)`) y `tables` (las
+`corabase` (`dataAsAdmin`, `sql`, `withAuth(user)`) y `tables` (las
 tablas del proyecto, cargadas desde `backend/schema`) están en el ámbito (scope), y `await`
 en el nivel superior funciona. La base de datos se resuelve de la misma forma que la
 resuelve `cora db push`, y abrirla no cambia nada en ella. Con `-e`, el resultado esperado

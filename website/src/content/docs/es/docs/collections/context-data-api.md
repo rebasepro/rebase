@@ -1,5 +1,5 @@
 ---
-sourceHash: 4a4efbe40440f7af
+sourceHash: 38ea048faba67af4
 title: La API context.data
 sidebar_label: API context.data
 description: Lee y escribe en otras tablas desde dentro de un hook de tabla con context.data — sus métodos, los privilegios con los que se ejecuta, la semántica de transacciones y la conexión que mantiene un hook.
@@ -51,7 +51,7 @@ Cada accessor de tabla (`context.data.<slug>`) proporciona estos métodos:
 ### Límites conocidos en proceso
 
 La misma superficie a través de HTTP (`@corabase/client`) hace algunas cosas que la versión en
-proceso (`context.data`, `rebase.data`, `rebase.dataAsAdmin`) no hace.
+proceso (`context.data`, `corabase.data`, `corabase.dataAsAdmin`) no hace.
 Nada de esto es nuevo en 0.31:
 
 - Una fila en proceso no contiene `_matches` de búsqueda ni versión: `etagOf(row)`
@@ -97,7 +97,7 @@ un envío aprobado crea un trabajo publicado y se vincula de vuelta a él.
 **`context.data` hereda los privilegios de lo que haya activado el hook.** No es un nivel de confianza fijo.
 
 - Activado por una **petición de usuario** (REST, tiempo real, una edición en el CMS) → **con alcance de usuario (user-scoped)**. El hook se ejecuta dentro de la transacción vinculada a RLS abierta para esa petición, por lo que las políticas se aplican tanto a lecturas *como* a escrituras. Un hook no puede ver una fila que quien lo invocó no pudiera ver.
-- Activado por **`rebase.dataAsAdmin` o un cron job** (el mismo singleton) → **con alcance de administrador (admin-scoped)**, no sin alcance. Ese driver tiene el alcance `{ uid: "service", roles: ["admin"] }`, por lo que el hook aún se ejecuta en una transacción vinculada a RLS; tus políticas se evalúan contra esa identidad.
+- Activado por **`corabase.dataAsAdmin` o un cron job** (el mismo singleton) → **con alcance de administrador (admin-scoped)**, no sin alcance. Ese driver tiene el alcance `{ uid: "service", roles: ["admin"] }`, por lo que el hook aún se ejecuta en una transacción vinculada a RLS; tus políticas se evalúan contra esa identidad.
 - Activado por **el driver base** (flujos de autenticación integrados, migraciones) → **sin alcance (unscoped)**. Se ejecuta en la conexión del propietario y omite RLS.
 :::
 

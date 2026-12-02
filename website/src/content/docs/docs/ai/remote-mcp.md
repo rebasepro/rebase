@@ -48,6 +48,7 @@ in the shell or in `.env` still decides, `false` included. The dev banner
 prints the endpoint on an `MCP:` line once it has mounted.
 
 ## Connecting a client
+<span class="since-badge" data-since="0.42">Since 0.42</span>
 
 ```bash
 cora mcp connect            # pick the clients to connect, from a list
@@ -82,7 +83,7 @@ there, and the command says how to switch it on.
 
 The server is registered as the project's name, with `-local` for one on this
 machine, so a local and a deployed project can both be connected; `--name`
-changes it. It is never `rebase`, the name of the [developer MCP
+changes it. It is never `corabase`, the name of the [developer MCP
 server](/docs/ai/mcp/) in a project's `.mcp.json`, which a second server of the
 same name would hide.
 

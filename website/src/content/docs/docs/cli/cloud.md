@@ -169,7 +169,7 @@ deploy ends with the way back, `cora cloud rollback`. A static app deployed on
 its own cannot be rolled back yet; see
 [Roll back](/docs/deployment/cloud#roll-back).
 
-`--preview` serves the build at `https://<project>--<name>.rebase.website` and
+`--preview` serves the build at `https://<project>--<name>.corabase.net` and
 leaves production alone. A preview of the backend runs its own backend, on an
 empty database of its own, with its static apps folded in. A static app cannot be
 previewed on its own on Corabase Cloud yet: `cora cloud deploy <app> --preview`

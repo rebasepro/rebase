@@ -114,6 +114,7 @@ everything that had reached `main` when it was built, so a badge naming its
 version applies to you, and the note about the release before describes the stable release you came from.
 
 ## The versioned contracts
+<span class="since-badge" data-since="0.42">Since 0.42</span>
 
 The values below are read from source; treat the file references as the truth
 and this table as the map.
@@ -125,18 +126,19 @@ grep -n "AUTH_SCHEMA_VERSION =" packages/server-postgres/src/auth/schema-version
 
 | # | Contract | Declared in | Checked in | Compatibility direction |
 |---|---|---|---|---|
-| 1 | `rebase` range in `corabase.json` | the user's project | CLI at build | project states which runtimes it accepts |
+| 1 | `corabase` range in `corabase.json` | the user's project | CLI at build | project states which runtimes it accepts |
 | 2 | `BUNDLE_FORMAT_VERSION` | `packages/types/src/types/project_manifest.ts` | `packages/server/src/boot/bundle.ts` | **backward compatible** where the layout allows — format 3 refuses formats 1 and 2 |
 | 3 | `RUNTIME_CONTRACT_VERSION` | same file | same file | **exact match, both directions** |
 | 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | at boot, against `cora.schema_meta` | **forward only** — new runtime migrates old databases |
 | 5 | `manifest.schemaVersion` | emitted by `cora build` | sent by the SDK as `x-corabase-schema` when configured | advisory — identifies which schema a client was built against |
 | 6 | Derived database identifiers | `contracts/derived-names.txt` | `pnpm check:derived-names` | **frozen** — a name a release emitted is never re-derived |
 
-### 1 — `rebase` in `corabase.json`
+### 1 — `corabase` in `corabase.json`
 
-A semver range, read like `engines` in a `package.json`: which runtime versions
-this project accepts. Named `rebase` rather than `runtime` deliberately, because
-`runtime` already means *who owns the process* (`managed` | `custom`) on an app.
+<span class="since-badge" data-since="0.42">Since 0.42</span> A semver range, read like `engines` in a `package.json`: which runtime versions
+this project accepts. Named `corabase` rather than `runtime` deliberately, because
+`runtime` already means *who owns the process* (`managed` | `custom`) on an app. A
+manifest written before the rename to Corabase says `rebase`, which is still read.
 
 ### 2 — `BUNDLE_FORMAT_VERSION` (currently 3)
 
@@ -215,7 +217,7 @@ client to send it:
 ```typescript
 import { SCHEMA_VERSION } from "./generated/sdk/schema.meta";
 
-const rebase = createCorabaseClient<Database>({
+const corabase = createCorabaseClient<Database>({
     baseUrl: "http://localhost:3001",
     tables: tablesDictionary,
     schemaVersion: SCHEMA_VERSION,
@@ -369,7 +371,7 @@ None of the above is a convention — each has a test that fails when it breaks:
 | `pnpm check:derived-names` | every column, constraint, junction, enum and policy name the framework derives — and that boot and `db push` derive them identically |
 | `pnpm rls:check` | the generated schema's policies |
 | `pnpm check:api-surface` | every export, and its members, of the five packages the image supplies — `@corabase/server`, `types`, `client`, `common`, `utils` — plus the `@corabase/server/functions` entry point, against the six sections of `contracts/server.api.txt`. These are the packages `infra/docker/entrypoint.mjs` symlinks over a deployed bundle's own copies, so removing an export from one is not a compile error for anyone — it is a boot failure across the fleet, during a rollout nobody asked for |
-| `pnpm test:gates` | the gates' own tests, over fixtures — forty-seven files, `check:api-surface` and the release-bump check below among them — so a gate that stops seeing what it guards fails here. `check:api-surface` spent its whole life unable to see a member disappear from `const rebase` |
+| `pnpm test:gates` | the gates' own tests, over fixtures — forty-seven files, `check:api-surface` and the release-bump check below among them — so a gate that stops seeing what it guards fails here. `check:api-surface` spent its whole life unable to see a member disappear from `const corabase` |
 | `node tooling/scripts/check-release-bump.mjs` | that the bump level a release ships under matches what the release did to the baselines above — run by `publish.yml` before the changelog is stamped |
 | saas CI | the control plane built against this repo's `main`, on its own pushes and nightly |
 

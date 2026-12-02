@@ -13,10 +13,10 @@ a backup job, another service — connects with a key you create.
 
 | | |
 |---|---|
-| Endpoint | `https://s3.eu-central-1.rebase.pro` |
+| Endpoint | `https://s3.eu-central-1.corabase.dev` |
 | Region | `eu-central-1` |
-| Path-style URL | `https://s3.eu-central-1.rebase.pro/<bucket>/<key>` |
-| Virtual-hosted URL | `https://<bucket>.s3.eu-central-1.rebase.pro/<key>` |
+| Path-style URL | `https://s3.eu-central-1.corabase.dev/<bucket>/<key>` |
+| Virtual-hosted URL | `https://<bucket>.s3.eu-central-1.corabase.dev/<key>` |
 
 Both URL styles work, so a client can use either.
 
@@ -207,26 +207,26 @@ aws configure --profile corabase
 Then pass the endpoint on each command:
 
 ```bash
-aws s3 ls s3://my-bucket --profile corabase --endpoint-url https://s3.eu-central-1.rebase.pro
-aws s3 cp ./report.pdf s3://my-bucket/reports/ --profile corabase --endpoint-url https://s3.eu-central-1.rebase.pro
+aws s3 ls s3://my-bucket --profile corabase --endpoint-url https://s3.eu-central-1.corabase.dev
+aws s3 cp ./report.pdf s3://my-bucket/reports/ --profile corabase --endpoint-url https://s3.eu-central-1.corabase.dev
 ```
 
 ### rclone
 
 ```ini title="rclone.conf"
-[rebase]
+[corabase]
 type = s3
 provider = Other
 access_key_id = <your access key>
 secret_access_key = <your secret>
-endpoint = https://s3.eu-central-1.rebase.pro
+endpoint = https://s3.eu-central-1.corabase.dev
 region = eu-central-1
 ```
 
 Both URL styles work, so `force_path_style` can be left at its default.
 
 ```bash
-rclone ls rebase:my-bucket
+rclone ls corabase:my-bucket
 ```
 
 ### Python (boto3)
@@ -236,7 +236,7 @@ import boto3
 
 s3 = boto3.client(
     "s3",
-    endpoint_url="https://s3.eu-central-1.rebase.pro",
+    endpoint_url="https://s3.eu-central-1.corabase.dev",
     region_name="eu-central-1",
     aws_access_key_id="<your access key>",
     aws_secret_access_key="<your secret>",
@@ -258,7 +258,7 @@ url = s3.generate_presigned_url(
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
 const s3 = new S3Client({
-    endpoint: "https://s3.eu-central-1.rebase.pro",
+    endpoint: "https://s3.eu-central-1.corabase.dev",
     region: "eu-central-1",
     credentials: {
         accessKeyId: "<your access key>",

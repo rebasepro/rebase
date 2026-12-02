@@ -1,5 +1,5 @@
 ---
-sourceHash: b01f59bbc8c498c9
+sourceHash: 4a8766fa9b21cfb7
 title: Hooks Backend Globaux
 sidebar_label: Hooks globaux
 description: "Appliquez des hooks de cycle de vie transversaux à chaque table au niveau du serveur : exportez les hooks depuis backend/hooks.ts, selon la même structure TableHooks que celle utilisée par les hooks propres à une table."
@@ -11,7 +11,7 @@ Corabase exécute les hooks de table à deux niveaux, tous deux du type `TableHo
 `@corabase/server/schema` :
 
 - **[Hooks de table](/docs/collections/callbacks)** : la clé `hooks` d'un `defineTable`. Ils s'exécutent uniquement pour cette table.
-- **Hooks globaux** : exportés sous le nom `hooks` depuis `backend/hooks.ts`. Ils se déclenchent sur **chaque** table, sur chaque chemin de données (API REST, WebSocket / temps réel, MCP, `rebase.dataAsAdmin` côté serveur). Le seul système d'écriture qu'ils ne voient pas est le système d'authentification : l'inscription, la connexion OAuth et la gestion des utilisateurs par l'administrateur écrivent directement les lignes de l'utilisateur et exécutent à la place les [hooks d'authentification](/docs/backend/authentication/) (`afterUserCreate`, …).
+- **Hooks globaux** : exportés sous le nom `hooks` depuis `backend/hooks.ts`. Ils se déclenchent sur **chaque** table, sur chaque chemin de données (API REST, WebSocket / temps réel, MCP, `corabase.dataAsAdmin` côté serveur). Le seul système d'écriture qu'ils ne voient pas est le système d'authentification : l'inscription, la connexion OAuth et la gestion des utilisateurs par l'administrateur écrivent directement les lignes de l'utilisateur et exécutent à la place les [hooks d'authentification](/docs/backend/authentication/) (`afterUserCreate`, …).
 
 Utilisez les hooks globaux pour :
 - **Le scoping de lignes** — `beforeQuery` sur chaque table, afin que les lectures d'un locataire (tenant) soient restreintes à un seul endroit plutôt que par table. Voir [`beforeQuery`](/docs/collections/callbacks#beforequery).
@@ -97,7 +97,7 @@ Chaque hook reçoit un objet de propriétés unique. Champs communs :
 
 `context.user` contient l'utilisateur authentifié (`uid`, `roles`, etc.). Une requête sans jeton, lorsque l'API en autorise l'accès, transmet l'identité anonyme `{ uid: "anonymous", roles: ["anon"] }` au lieu de `undefined`.
 
-`context.credential` désigne la clé d'API avec laquelle une écriture a été effectuée : `{ kind, id, name }`, où `kind` est `"personal"` ou `"service"`. Une clé personnelle agit en tant que son propriétaire, donc `context.user` correspond au propriétaire, qu'il ait sauvegardé manuellement ou qu'une tâche de CI ait écrit avec sa clé ; `context.credential` permet de distinguer les deux. Elle est définie sur l'API de données, le socket temps réel et `/mcp`, et absente pour une session, la clé de service, les opérations en contexte serveur (`rebase.dataAsAdmin`, tâches cron) et dans le navigateur. Elle ne contient jamais le secret.
+`context.credential` désigne la clé d'API avec laquelle une écriture a été effectuée : `{ kind, id, name }`, où `kind` est `"personal"` ou `"service"`. Une clé personnelle agit en tant que son propriétaire, donc `context.user` correspond au propriétaire, qu'il ait sauvegardé manuellement ou qu'une tâche de CI ait écrit avec sa clé ; `context.credential` permet de distinguer les deux. Elle est définie sur l'API de données, le socket temps réel et `/mcp`, et absente pour une session, la clé de service, les opérations en contexte serveur (`corabase.dataAsAdmin`, tâches cron) et dans le navigateur. Elle ne contient jamais le secret.
 
 `table` est toujours présente. Un hook global se déclenchant pour chaque table, il s'agit du seul niveau enregistré indépendamment de chacune d'elles — mais il ne reçoit jamais une table manquante. Une requête mentionnant un chemin que le serveur ne peut pas résoudre est rejetée avec un code `404 NOT_FOUND` avant qu'aucun niveau ne s'exécute, ce qui correspond à la même réponse que les chemins de lecture et d'écriture renvoient de toute façon. L'alternative — ignorer ce niveau pour ces chemins — transformerait `afterRead` en une étape de caviardage avec une exception silencieuse, ce qui n'est donc pas proposé.
 
@@ -202,10 +202,10 @@ export const hooks: TableHooks = {
 // ✓ The read and the audit row are two operations, and only the second writes.
 import { defineFunction, getUserId, requireAuth, requireDriver } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.get("/:id", requireAuth, async (c) => {
         const article = await requireDriver(c).fetchOne({ path: "articles", id: c.req.param("id") });
-        await rebase.dataAsAdmin.read_log.create({ path: "articles", uid: getUserId(c) });
+        await corabase.dataAsAdmin.read_log.create({ path: "articles", uid: getUserId(c) });
         return c.json(article);
     });
 });

@@ -1,5 +1,5 @@
 ---
-sourceHash: 40624a66a6aed398
+sourceHash: 936c4264b9b065b6
 title: Aggregati e ricerca
 sidebar_label: Aggregati e ricerca
 description: "Conta, somma e raggruppa con l'SDK, filtra all'interno delle colonne JSON ed esegui ricerche full-text e vettoriali dal client."
@@ -170,7 +170,7 @@ massimo o un raggruppamento leggerebbero i valori nascosti dall'hook.
 Dall'SDK, `aggregate()` accetta lo stesso `orderBy` di un `find()` — una
 tupla `[key, "asc" | "desc"]` o un elenco di tuple — dove la chiave è una colonna
 di `groupBy` o una chiave di risultato. Entrambe sono tipizzate: su un modello generato, una chiave che
-non sia nessuna delle due non compilerà. In-process (`rebase.data`), i gruppi vengono restituiti
+non sia nessuna delle due non compilerà. In-process (`corabase.data`), i gruppi vengono restituiti
 nello stesso ordine di HTTP.
 
 ```ts

@@ -1,5 +1,5 @@
 ---
-sourceHash: f5274198b7a3cbfb
+sourceHash: a7bc2900c3e30231
 title: Le point de terminaison MCP distant
 sidebar_label: Point de terminaison MCP distant
 description: Servez MCP depuis un backend déployé sur /mcp, afin que les personnes utilisant votre application puissent connecter Claude ou Cursor en leur propre nom — OAuth avec écran de consentement, dix-sept outils sous trois scopes, chaque appel sous leur propre sécurité au niveau des lignes (RLS).
@@ -44,6 +44,7 @@ dans le shell ou dans `.env` reste prioritaire, y compris avec la valeur `false`
 affiche le point de terminaison sur une ligne `MCP:` une fois qu'il est monté.
 
 ## Connecter un client
+<span class="since-badge" data-since="0.42">Depuis 0.42</span>
 
 ```bash
 cora mcp connect            # pick the clients to connect, from a list
@@ -78,7 +79,7 @@ lié, et `--url <server>` n'importe quel backend. Un serveur dont le `/mcp` est 
 
 Le serveur est enregistré sous le nom du projet, avec `-local` pour une instance sur cette
 machine, afin qu'un projet local et un projet déployé puissent tous deux être connectés ; `--name`
-permet de le modifier. Il ne s'appelle jamais `rebase`, qui est le nom du [serveur MCP
+permet de le modifier. Il ne s'appelle jamais `corabase`, qui est le nom du [serveur MCP
 pour développeurs](/docs/ai/mcp/) dans le fichier `.mcp.json` d'un projet, qu'un second serveur du
 même nom masquerait.
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 5c9e1fce146b9f33
+sourceHash: 8c7cf274a65ba6d7
 title: Portabilidade de runtime
 sidebar_label: Portabilidade de runtime
 description: O que uma custom function importa decide se ela pode ser executada fora de um processo Node — o que é portátil, o que é exclusivo do Node e como o cora build e o cora doctor relatam isso.
@@ -12,14 +12,14 @@ Nada aqui é uma restrição ao que você pode escrever hoje. Toda implantação
 **Portátil — funciona em qualquer runtime:**
 
 - Tudo o que é exportado de `@corabase/server/functions`
-- `getDriver(c)` e `rebase.dataAsAdmin` — ambos trafegam pela mesma conexão onde quer que sejam executados
-- `rebase.auth`, `rebase.storage`, `rebase.email`
+- `getDriver(c)` e `corabase.dataAsAdmin` — ambos trafegam pela mesma conexão onde quer que sejam executados
+- `corabase.auth`, `corabase.storage`, `corabase.email`
 - `fetch`, `Request`/`Response`, `URL`, `crypto.subtle`, `TextEncoder` — a plataforma web
 - Qualquer dependência que não precise do Node
 
 **Exclusivo do Node:**
 
-- `rebase.sql()` — a conexão de proprietário do banco de dados (database owner) é um socket TCP
+- `corabase.sql()` — a conexão de proprietário do banco de dados (database owner) é um socket TCP
 - Um cliente Drizzle ou `pg` importado diretamente, pelo mesmo motivo
 - Módulos nativos do Node (built-ins): `fs`, `path`, `crypto` (o módulo do Node — `globalThis.crypto` é portátil), `child_process`, …
 - Pacotes construídos sobre eles: `jsonwebtoken`, `nodemailer`, `sharp`, `bcrypt`, …
@@ -53,10 +53,10 @@ O `runtimeKey()` retorna `"node"`, `"workerd"`, `"deno"`, `"bun"`, `"edge-light"
 ```typescript
 import { defineFunction, isNodeRuntime } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.get("/stats", async (c) => {
         if (!isNodeRuntime()) return c.json({ error: "Not available here" }, 501);
-        const rows = await rebase.sql("SELECT count(*) AS total FROM jobs");
+        const rows = await corabase.sql("SELECT count(*) AS total FROM jobs");
         return c.json({ totalJobs: Number(rows[0]?.total ?? 0) });
     });
 });

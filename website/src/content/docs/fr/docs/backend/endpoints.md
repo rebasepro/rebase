@@ -1,5 +1,5 @@
 ---
-sourceHash: 2712627a25602ecb
+sourceHash: 0566eb7e2481737d
 title: Index des points de terminaison
 sidebar_label: Index des points de terminaison
 description: Toutes les routes HTTP montées par un backend Corabase — données, authentification, stockage, administration, méta — avec les conditions d'accès (gates) de chacune et la page associée.
@@ -256,7 +256,7 @@ L'identité de l'appelant est déterminée par l'adaptateur d'authentification d
 
 Un identifiant ne détenant ni `schema:read` ni un scope `data:*` reçoit une erreur `403 SCOPE_MISSING`. Un backend sans authentification configurée répond à chaque requête par `404 SCHEMA_UNAVAILABLE` : il n'y a aucun appelant pour lequel expurger les informations, et `auth.requireAuth: false` ne change rien à cela.
 
-Les réponses comportent `ETag: W/"<schema version>-<view>"`, `Cache-Control: private, no-cache` et l'en-tête `x-rebase-schema` ; une requête dont le `If-None-Match` correspond au tag actuel reçoit une réponse `304`. Le tag change lorsque le schéma est modifié, y compris après une édition de schéma en direct.
+Les réponses comportent `ETag: W/"<schema version>-<view>"`, `Cache-Control: private, no-cache` et l'en-tête `x-corabase-schema` ; une requête dont le `If-None-Match` correspond au tag actuel reçoit une réponse `304`. Le tag change lorsque le schéma est modifié, y compris après une édition de schéma en direct.
 
 `schemaTables` est une option de `initializeCorabaseBackend` sans variable d'environnement : un projet généré y accède par éjection (`eject`).
 

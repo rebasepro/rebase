@@ -1,5 +1,5 @@
 ---
-sourceHash: 1e3de7da980f8a31
+sourceHash: 09ec9acaee45686e
 title: Soft delete
 sidebar_label: Soft delete
 description: "softDelete en una tabla convierte la eliminación en una marca de tiempo, oculta las filas marcadas de cada lectura y las restaura con una actualización ordinaria."
@@ -118,7 +118,7 @@ el servidor ignora `?deleted=`, por lo que `trash.find` devuelve las filas activ
 `trash.purge` es una eliminación ordinaria.
 
 El código del servidor tiene el mismo `trash`: `context.data.invoices.trash` en un hook,
-y `rebase.data.invoices.trash` en una función o un cron. Lee y purga
+y `corabase.data.invoices.trash` en una función o un cron. Lee y purga
 a través del driver, con los privilegios del llamador, al igual que el resto de
 [`context.data`](/docs/collections/context-data-api).
 

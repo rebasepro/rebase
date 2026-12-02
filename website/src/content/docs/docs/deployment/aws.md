@@ -38,11 +38,11 @@ FROM rebasepro/server:0.41.0
 COPY dist-bundle /bundle
 ```
 
-1. Navigate to **Elastic Container Registry** and create a private repository called `rebase-backend`.
+1. Navigate to **Elastic Container Registry** and create a private repository called `corabase-backend`.
 2. Grab the push commands AWS shows in the console — they handle Docker authentication.
 3. Build and push, from the project root:
    ```bash
-   docker build -t rebase-backend .
+   docker build -t corabase-backend .
    ```
 4. Tag and push it to your ECR repository.
 
@@ -54,7 +54,7 @@ App Runner is the simplest way to run containers on AWS without managing orchest
 
 1. Navigate to **AWS App Runner** and click **Create service**.
 2. Select **Container registry** and choose **Amazon ECR**.
-3. Browse and select your `rebase-backend` image.
+3. Browse and select your `corabase-backend` image.
 4. Under **Service settings**, set the Port to **8080** — the port the runtime image listens on unless `PORT` says otherwise.
 5. Set the **health check** path to `/livez`. Not `/health`: that one performs a database round-trip, so a liveness probe on it restarts a perfectly healthy service during a brief database hiccup.
 6. Add the environment variables:
