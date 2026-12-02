@@ -46,7 +46,7 @@ describe("the read schema", () => {
     it("carries a role-restricted field, annotated", () => {
         expect(readSchema.salary).toMatchObject({
             type: "number",
-            "x-rebase-access": { read: ["hr"], write: ["hr"] }
+            "x-corabase-access": { read: ["hr"], write: ["hr"] }
         });
     });
 
@@ -68,11 +68,11 @@ describe("the read schema", () => {
     });
 
     it("carries a write-only-restricted field, since reading it is unrestricted", () => {
-        expect(readSchema.rating).toMatchObject({ "x-rebase-access": { write: [] } });
+        expect(readSchema.rating).toMatchObject({ "x-corabase-access": { write: [] } });
     });
 
     it("leaves a field with no rule unannotated", () => {
-        expect(readSchema.name).not.toHaveProperty("x-rebase-access");
+        expect(readSchema.name).not.toHaveProperty("x-corabase-access");
     });
 });
 

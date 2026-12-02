@@ -116,6 +116,8 @@ app.use("/*", cors({
         // A resumable upload: where it lives, how far it got, what was stored.
         "Location",
         "Upload-Offset",
+        "Corabase-Upload-Result",
+        // Its name before the rename to Corabase, which an older client reads.
         "Rebase-Upload-Result"
     ]
 }));

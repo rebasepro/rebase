@@ -3,6 +3,7 @@ import { AUTH_FLOW_HEADER, type AuthResponsePayload } from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import type { CookieAuthConfig } from "./routes";
 import { jwtOf, MAX_COOKIE_AGE_MS } from "./jwt";
+import { identityHeader } from "./identity-headers";
 
 /**
  * Cookie auth helpers for httpOnly refresh tokens.
@@ -25,11 +26,11 @@ export function getCookieSettings(config: CookieAuthConfig | undefined) {
 
 /**
  * Whether the request asks for the refresh token in the body
- * (`x-rebase-auth-flow: json`): a client with no cookie jar, or one keeping a
+ * (`x-corabase-auth-flow: json`, or the old `x-rebase-auth-flow`): a client with no cookie jar, or one keeping a
  * sign-in apart from the page's cookie session.
  */
 export function requestsJsonFlow(c: Context<HonoEnv>): boolean {
-    return c.req.header(AUTH_FLOW_HEADER)?.trim().toLowerCase() === "json";
+    return identityHeader(name => c.req.header(name), AUTH_FLOW_HEADER)?.trim().toLowerCase() === "json";
 }
 
 /**

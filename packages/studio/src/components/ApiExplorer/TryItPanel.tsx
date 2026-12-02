@@ -17,7 +17,7 @@ import type { SelectableUser } from "@corabase/app";
 import { AuthSimulationSelector } from "../AuthSimulationSelector";
 import { useRunAsUsers } from "../useRunAsUsers";
 import type { ParsedEndpoint } from "./types";
-import { IMPERSONATE_HEADER, type User } from "@corabase/types";
+import { impersonationHeaders, type User } from "@corabase/types";
 
 interface TryItPanelProps {
     endpoint: ParsedEndpoint;
@@ -32,7 +32,7 @@ interface TryItPanelProps {
  * using their current JWT token directly from the Studio.
  *
  * An administrator can run a request as another user: it is sent with their
- * own token and the {@link IMPERSONATE_HEADER} header, and the server runs it
+ * own token and the `x-corabase-impersonate` header, and the server runs it
  * as that user — their uid and roles, under row-level security — or refuses
  * it. It never runs as the administrator instead.
  *
@@ -138,7 +138,7 @@ export function TryItPanel({ endpoint, apiUrl, getAuthToken, user, basePath = ""
                 const token = await getAuthToken();
                 if (token) headers["Authorization"] = `Bearer ${token}`;
                 if (selectedUser && selectedUser.uid !== currentUser?.uid) {
-                    headers[IMPERSONATE_HEADER] = selectedUser.uid;
+                    Object.assign(headers, impersonationHeaders(selectedUser.uid));
                 }
             }
 

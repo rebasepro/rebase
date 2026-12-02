@@ -173,21 +173,21 @@ describe("useHistory — while access is simulated", () => {
         await waitFor(() => expect(result.current.entries).toHaveLength(1));
 
         expect(headersOf(fetchMock.mock.calls[0])).toEqual(expect.objectContaining({
-            "x-rebase-simulate-role": "customer",
-            "x-rebase-simulate-user-id": "u42"
+            "x-corabase-simulate-role": "customer",
+            "x-corabase-simulate-user-id": "u42"
         }));
 
         // A revert carries it too, so the server refuses it as the simulated
         // write it would be.
         await act(async () => { await result.current.revert("h1").catch(() => undefined); });
         const revertCall = fetchMock.mock.calls.find(call => String(call[0]).endsWith("/revert"));
-        expect(revertCall && headersOf(revertCall)["x-rebase-simulate-role"]).toBe("customer");
+        expect(revertCall && headersOf(revertCall)["x-corabase-simulate-role"]).toBe("customer");
     });
 
     it("sends none when nothing is simulated", async () => {
         const { result } = renderHook(() => useHistory({ slug: "posts", entityId: "p1" }));
         await waitFor(() => expect(result.current.entries).toHaveLength(1));
 
-        expect(Object.keys(headersOf(fetchMock.mock.calls[0])).filter(h => h.startsWith("x-rebase-simulate"))).toEqual([]);
+        expect(Object.keys(headersOf(fetchMock.mock.calls[0])).filter(h => h.includes("-simulate-"))).toEqual([]);
     });
 });

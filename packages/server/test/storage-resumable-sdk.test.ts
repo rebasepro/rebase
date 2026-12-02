@@ -60,8 +60,11 @@ describe("a large upload from the SDK", () => {
         return app;
     }
 
-    /** The SDK over `apps` in turn (one per request, round-robin: a load balancer), and what each request was. */
-    function sdk(apps: Hono<HonoEnv>[]) {
+    /**
+     * The SDK over `apps` in turn (one per request, round-robin: a load balancer), and what each request was.
+     * `answerOnly` keeps one name of the stored-object header and drops the other, as a server on one side of the rename would.
+     */
+    function sdk(apps: Hono<HonoEnv>[], answerOnly?: "Corabase-Upload-Result" | "Rebase-Upload-Result") {
         const seen: string[] = [];
         let next = 0;
         const storage = createStorage(createTransport({
@@ -71,7 +74,12 @@ describe("a large upload from the SDK", () => {
                 const url = input instanceof Request ? input.url : String(input);
                 seen.push(`${init?.method ?? "GET"} ${new URL(url).pathname.replace(/[0-9a-f-]{36}$/, ":id")}`);
                 const app = apps[next++ % apps.length];
-                return Promise.resolve(app.request(url, init));
+                return Promise.resolve(app.request(url, init)).then(response => {
+                    if (!answerOnly) return response;
+                    const headers = new Headers(response.headers);
+                    headers.delete(answerOnly === "Corabase-Upload-Result" ? "Rebase-Upload-Result" : "Corabase-Upload-Result");
+                    return new Response(response.body, { status: response.status, headers });
+                });
             }
         }));
         return { storage, seen };
@@ -137,6 +145,16 @@ describe("a large upload from the SDK", () => {
         expect(fired("videos/a.mp4")).toEqual([expect.objectContaining({ size: 20 * MiB, contentType: "video/mp4" })]);
     });
 
+    it.each(["Corabase-Upload-Result", "Rebase-Upload-Result"] as const)(
+        "gets the stored object from a server that answers it only as %s",
+        async (name) => {
+            const { storage, seen } = sdk([server()], name);
+            const stored = await storage.putObject({ file: new File([bytesOf(10 * MiB)], "one.bin"), key: "one.bin" });
+            expect(stored.key).toBe("one.bin");
+            expect(seen).toEqual(["POST /api/storage/tus", "PATCH /api/storage/tus/:id", "PATCH /api/storage/tus/:id"]);
+        }
+    );
+
     it("keeps a small file on the multipart route", async () => {
         const { storage, seen } = sdk([server()]);
         await storage.putObject({ file: new File([bytesOf(MiB)], "small.bin"), key: "small.bin" });
@@ -173,7 +191,7 @@ describe("a large upload from the SDK", () => {
         app.post("/api/storage/tus", (c) => c.body(null, 201));
         const res = await app.request("/api/storage/tus", { method: "POST", headers: { Origin: "http://localhost:5173" } });
         const exposed = (res.headers.get("access-control-expose-headers") ?? "").split(",").map(name => name.trim().toLowerCase());
-        expect(exposed).toEqual(expect.arrayContaining(["location", "upload-offset", "rebase-upload-result"]));
+        expect(exposed).toEqual(expect.arrayContaining(["location", "upload-offset", "corabase-upload-result", "rebase-upload-result"]));
     });
 });
 

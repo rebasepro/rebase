@@ -20,7 +20,7 @@ export interface SchemaDrift {
  * Notice that a caller was generated against an older schema than this one.
  *
  * The header has been documented for a while — "echoed by a generated SDK in
- * the `x-rebase-schema` header … so the platform can say 'this app was built
+ * the `x-corabase-schema` header … so the platform can say 'this app was built
  * against an older schema' instead of failing mysteriously at the first
  * request" — and the sender became real when `generate-sdk` started emitting
  * `schema.meta.ts`. Nothing read it. A renamed column therefore answered a

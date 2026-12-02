@@ -1,7 +1,7 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
 import { createAuth, createMemoryStorage, createCookieStorage, CorabaseSession, AuthChangeEvent } from "../src/auth";
 import type { CorabaseSession as TypesCorabaseSession, User } from "@corabase/types";
-import { AUTH_FLOW_HEADER } from "@corabase/types";
+import { AUTH_FLOW_HEADER, LEGACY_AUTH_FLOW_HEADER } from "@corabase/types";
 import { Transport, CorabaseApiError } from "../src/transport";
 import { createMockTransport as createSharedMockTransport, type RequestAnswer } from "./support/fake-transport";
 import { jsonResponse } from "./support/responses";
@@ -414,7 +414,7 @@ refreshToken: "" }));
             expect(sessionInfo.accessToken).toEqual(session.accessToken);
             expect(mockFetch).toHaveBeenCalledWith("http://localhost/api/v1/auth/login", {
                 method: "POST",
-                headers: { "Content-Type": "application/json", [AUTH_FLOW_HEADER]: "json" },
+                headers: { "Content-Type": "application/json", [AUTH_FLOW_HEADER]: "json", [LEGACY_AUTH_FLOW_HEADER]: "json" },
                 body: JSON.stringify({ email: "test@example.com",
 password: "password123" })
             });
@@ -470,7 +470,7 @@ user: mockUser }));
             expect(sessionInfo.accessToken).toEqual("fake-jwt");
             expect(mockFetch).toHaveBeenCalledWith("http://localhost/api/v1/auth/register", {
                 method: "POST",
-                headers: { "Content-Type": "application/json", [AUTH_FLOW_HEADER]: "json" },
+                headers: { "Content-Type": "application/json", [AUTH_FLOW_HEADER]: "json", [LEGACY_AUTH_FLOW_HEADER]: "json" },
                 body: JSON.stringify({ email: "test@example.com",
 password: "password123",
 displayName: "Test User" })
@@ -510,7 +510,7 @@ user: mockUser }));
             expect(sessionInfo.accessToken).toBe("fake-jwt");
             expect(mockFetch).toHaveBeenCalledWith("http://localhost/api/v1/auth/google", {
                 method: "POST",
-                headers: { "Content-Type": "application/json", [AUTH_FLOW_HEADER]: "json" },
+                headers: { "Content-Type": "application/json", [AUTH_FLOW_HEADER]: "json", [LEGACY_AUTH_FLOW_HEADER]: "json" },
                 body: JSON.stringify({ idToken: "google-id-token" })
             });
         });
@@ -546,7 +546,7 @@ user: mockUser }));
             expect(listener).toHaveBeenCalledWith("SIGNED_OUT", null);
             expect(mockFetch).toHaveBeenCalledWith("http://localhost/api/v1/auth/logout", {
                 method: "POST",
-                headers: { "Content-Type": "application/json", [AUTH_FLOW_HEADER]: "json" },
+                headers: { "Content-Type": "application/json", [AUTH_FLOW_HEADER]: "json", [LEGACY_AUTH_FLOW_HEADER]: "json" },
                 body: JSON.stringify({ refreshToken: "fake-refresh" })
             });
         });
@@ -819,7 +819,7 @@ message: "Reset email sent" }));
             expect(result.success).toBe(true);
             expect(mockFetch).toHaveBeenCalledWith("http://localhost/api/v1/auth/forgot-password", {
                 method: "POST",
-                headers: { "Content-Type": "application/json", [AUTH_FLOW_HEADER]: "json" },
+                headers: { "Content-Type": "application/json", [AUTH_FLOW_HEADER]: "json", [LEGACY_AUTH_FLOW_HEADER]: "json" },
                 body: JSON.stringify({ email: "user@test.com" })
             });
         });
@@ -833,7 +833,7 @@ message: "Password reset" }));
             expect(result.success).toBe(true);
             expect(mockFetch).toHaveBeenCalledWith("http://localhost/api/v1/auth/reset-password", {
                 method: "POST",
-                headers: { "Content-Type": "application/json", [AUTH_FLOW_HEADER]: "json" },
+                headers: { "Content-Type": "application/json", [AUTH_FLOW_HEADER]: "json", [LEGACY_AUTH_FLOW_HEADER]: "json" },
                 body: JSON.stringify({ token: "reset-token-123",
 password: "newPass" })
             });
@@ -1158,7 +1158,7 @@ message: "Sent" });
             expect(config.enabledProviders).toContain("google");
             expect(mockFetch).toHaveBeenCalledWith("http://localhost/api/v1/auth/config", {
                 method: "GET",
-                headers: { "Content-Type": "application/json", [AUTH_FLOW_HEADER]: "json" }
+                headers: { "Content-Type": "application/json", [AUTH_FLOW_HEADER]: "json", [LEGACY_AUTH_FLOW_HEADER]: "json" }
             });
         });
     });

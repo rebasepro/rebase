@@ -658,8 +658,11 @@ export const CORS_EXPOSED_HEADERS: readonly string[] = [
     // A resumable upload: where it lives, how far it got, and what was stored.
     "Location",
     "Upload-Offset",
-    "Rebase-Upload-Result",
+    "Corabase-Upload-Result",
     // What an administrator's simulated request ran as (the RLS simulator).
+    "X-Corabase-Simulated-Context",
+    // Their names before the rename to Corabase, which a client from before it reads.
+    "Rebase-Upload-Result",
     "X-Rebase-Simulated-Context"
 ];
 

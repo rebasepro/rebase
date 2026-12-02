@@ -10,7 +10,7 @@ import { noteDbConnectionError } from "../metrics/db-connection-errors";
  * A stale caller's schema stamp, as the cause of the error it explains.
  *
  * `createSchemaDriftDetector` puts the two stamps on the context when a request
- * carries an `x-rebase-schema` older than this backend's. It lives next door;
+ * carries an `x-corabase-schema` older than this backend's. It lives next door;
  * this half is here because `errors.ts` is in the graph of
  * `@corabase/server/functions` and may not reach `@corabase/types` at runtime.
  */
@@ -552,7 +552,7 @@ export interface ErrorResponse {
         /**
          * Why this request was going to fail whatever it asked for.
          *
-         * Only `SCHEMA_DRIFT` today: the caller's `x-rebase-schema` stamp is
+         * Only `SCHEMA_DRIFT` today: the caller's `x-corabase-schema` stamp is
          * older than this backend's, so a 400 naming an unknown field is very
          * likely a rename the client has not regenerated for. The error itself
          * is unchanged — this explains it, it does not cause it.

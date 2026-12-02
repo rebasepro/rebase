@@ -126,7 +126,7 @@ describe("a run's own client", () => {
         expect((await screen.findByText(/ran-as /)).textContent).toContain("no session / user:user-b");
         await waitFor(() => expect(requests).toHaveLength(1));
         expect(requests[0].headers.get("Authorization")).toBe("Bearer admin-token");
-        expect(requests[0].headers.get("x-rebase-impersonate")).toBe("user-b");
+        expect(requests[0].headers.get("x-corabase-impersonate")).toBe("user-b");
         expect(localStorage.getItem("rebase_auth")).toBe(STORED_SESSION);
     });
 });

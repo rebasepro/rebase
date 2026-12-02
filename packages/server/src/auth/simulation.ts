@@ -1,7 +1,7 @@
 /**
  * The RLS simulator: an administrator's data-plane request run as a role, a
- * user or a service key — `x-rebase-simulate-role`, `x-rebase-simulate-user-id`
- * and `x-rebase-simulate-api-key-id`.
+ * user or a service key — `x-corabase-simulate-role`, `x-corabase-simulate-user-id`
+ * and `x-corabase-simulate-api-key-id` (or their `x-rebase-simulate-*` spellings).
  *
  * Impersonation ({@link ./impersonation}) answers "what does this person see";
  * this answers the question an author asks while writing policies, before any
@@ -51,6 +51,7 @@ import {
     SIMULATE_ROLE_HEADER,
     SIMULATE_USER_ID_HEADER,
     SIMULATED_CONTEXT_HEADER,
+    LEGACY_SIMULATED_CONTEXT_HEADER,
     type AccessSimulation,
     type ApiKeyMasked,
     type DataDriver,
@@ -65,6 +66,7 @@ import type { ApiKeyStore } from "./api-keys/api-key-store";
 import { identityOfKey } from "./api-keys/api-key-middleware";
 import { accessOf, type AccessControl } from "./access";
 import { logger } from "../utils/logger";
+import { identityHeader } from "./identity-headers";
 
 /**
  * The uid a role simulated on its own runs as: a valid UUID that no row
@@ -110,11 +112,11 @@ export type SimulationDecision =
 
 const ADMIN_ONLY = "Only a signed-in administrator can simulate another role, user or API key.";
 
-/** Read the three simulation headers, or `undefined` when none was sent. */
+/** Read the three simulation headers (either spelling), or `undefined` when none was sent. */
 export function simulationOf(header: (name: string) => string | undefined): AccessSimulation | undefined {
-    const role = header(SIMULATE_ROLE_HEADER);
-    const userId = header(SIMULATE_USER_ID_HEADER);
-    const apiKeyId = header(SIMULATE_API_KEY_ID_HEADER);
+    const role = identityHeader(header, SIMULATE_ROLE_HEADER);
+    const userId = identityHeader(header, SIMULATE_USER_ID_HEADER);
+    const apiKeyId = identityHeader(header, SIMULATE_API_KEY_ID_HEADER);
     if (role === undefined && userId === undefined && apiKeyId === undefined) return undefined;
     return {
         ...(role !== undefined ? { role } : {}),
@@ -280,7 +282,7 @@ export async function applySimulation(
     const simulation = simulationOf(name => c.req.header(name));
     if (simulation === undefined) return undefined;
 
-    if (c.req.header(IMPERSONATE_HEADER) !== undefined) {
+    if (identityHeader(name => c.req.header(name), IMPERSONATE_HEADER) !== undefined) {
         return errorHandler(ApiError.badRequest(
             `A request either impersonates a user (${IMPERSONATE_HEADER}) or simulates access, not both.`,
             "SIMULATION_INVALID"
@@ -370,6 +372,8 @@ export function reportSimulatedContext(): MiddlewareHandler<HonoEnv> {
         });
         try {
             c.res.headers.set(SIMULATED_CONTEXT_HEADER, value);
+            // A client from before the rename reads the old name.
+            c.res.headers.set(LEGACY_SIMULATED_CONTEXT_HEADER, value);
         } catch {
             // An immutable response (a proxied fetch) keeps its headers.
         }

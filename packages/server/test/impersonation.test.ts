@@ -3,6 +3,9 @@ import { Hono } from "hono";
 import {
     EMPTY_ACCESS_MODEL,
     IMPERSONATE_HEADER,
+    LEGACY_IMPERSONATE_HEADER,
+    LEGACY_SIMULATE_ROLE_HEADER,
+    SIMULATE_ROLE_HEADER,
     type AuthAdapter,
     type AuthenticatedUser,
     type DataDriver
@@ -22,10 +25,14 @@ import { sha256Hex } from "../src/utils/portable-crypto";
 import type { HonoEnv } from "../src/api/types";
 
 /**
- * The branches of `x-rebase-impersonate` the Postgres e2e
+ * The branches of `x-corabase-impersonate` the Postgres e2e
  * (`server-postgres/test/e2e/impersonation-e2e.test.ts`) cannot reach: a key
  * that acts as an administrator *person*, a backend that has no way to read
  * another user, and the claims an impersonated request carries.
+ *
+ * Each runs under both spellings of the header — `x-corabase-impersonate` and
+ * the `x-rebase-impersonate` a client from before the rename sends — since a
+ * guard that knew only one would be passed by sending the other.
  */
 
 function recordingDriver() {
@@ -76,7 +83,7 @@ async function errorCode(res: Response): Promise<unknown> {
     return body.error?.code;
 }
 
-describe("x-rebase-impersonate", () => {
+describe.each([IMPERSONATE_HEADER, LEGACY_IMPERSONATE_HEADER])("%s", (impersonateHeader) => {
     let adminToken: string;
 
     beforeAll(async () => {
@@ -102,7 +109,7 @@ describe("x-rebase-impersonate", () => {
         const { app } = appWith(createAdapterAuthMiddleware({ adapter, driver }));
 
         const res = await app.request("/data", {
-            headers: { Authorization: `Bearer ${adminToken}`, [IMPERSONATE_HEADER]: MEMBER }
+            headers: { Authorization: `Bearer ${adminToken}`, [impersonateHeader]: MEMBER }
         });
 
         expect(res.status).toBe(200);
@@ -152,7 +159,7 @@ describe("x-rebase-impersonate", () => {
         expect(plain.status).toBe(200);
 
         const res = await app.request("/data", {
-            headers: { Authorization: `Bearer ${plaintext}`, [IMPERSONATE_HEADER]: MEMBER }
+            headers: { Authorization: `Bearer ${plaintext}`, [impersonateHeader]: MEMBER }
         });
         expect(res.status).toBe(403);
         expect(await errorCode(res)).toBe("IMPERSONATION_FORBIDDEN");
@@ -174,7 +181,7 @@ describe("x-rebase-impersonate", () => {
 
         for (const { app, handled } of [viaAdapter, viaJwt]) {
             const res = await app.request("/data", {
-                headers: { Authorization: `Bearer ${adminToken}`, [IMPERSONATE_HEADER]: MEMBER }
+                headers: { Authorization: `Bearer ${adminToken}`, [impersonateHeader]: MEMBER }
             });
             expect(res.status).toBe(501);
             expect(await errorCode(res)).toBe("IMPERSONATION_UNAVAILABLE");
@@ -197,7 +204,7 @@ describe("x-rebase-impersonate", () => {
         const memberToken = await generateAccessToken(MEMBER, ["admin"]);
 
         const res = await app.request("/data", {
-            headers: { Authorization: `Bearer ${memberToken}`, [IMPERSONATE_HEADER]: "whoever" }
+            headers: { Authorization: `Bearer ${memberToken}`, [impersonateHeader]: "whoever" }
         });
         expect(res.status).toBe(403);
         expect(await errorCode(res)).toBe("IMPERSONATION_FORBIDDEN");
@@ -209,7 +216,7 @@ describe("x-rebase-impersonate", () => {
         app.use("/api/*", refuseUnhonouredImpersonation(["/api/data", "/api/functions"]));
         app.all("/api/*", (c) => c.json({ reached: true }));
         const ask = async (path: string, impersonating = true) => {
-            const res = await app.request(path, impersonating ? { headers: { [IMPERSONATE_HEADER]: MEMBER } } : undefined);
+            const res = await app.request(path, impersonating ? { headers: { [impersonateHeader]: MEMBER } } : undefined);
             return { status: res.status, code: res.status === 200 ? undefined : await errorCode(res) };
         };
 
@@ -240,5 +247,19 @@ describe("x-rebase-impersonate", () => {
 
         expect(await createBuiltinAuthAdapter({ authRepository: uuidKeyed }).resolveUser!("abc")).toBeNull();
         await expect(createBuiltinAuthAdapter({ authRepository: unreachable }).resolveUser!("abc")).rejects.toThrow("connection refused");
+    });
+});
+
+describe("the RLS simulator's headers on a route that does not honour them", () => {
+    it.each([SIMULATE_ROLE_HEADER, LEGACY_SIMULATE_ROLE_HEADER])("refuses %s outside the data and functions mounts", async (header) => {
+        const app = new Hono<HonoEnv>();
+        app.use("/api/*", refuseUnhonouredImpersonation(["/api/data", "/api/functions"]));
+        app.all("/api/*", (c) => c.json({ reached: true }));
+
+        const honoured = await app.request("/api/data/posts", { headers: { [header]: "customer" } });
+        expect(honoured.status).toBe(200);
+        const refused = await app.request("/api/admin/users", { headers: { [header]: "customer" } });
+        expect(refused.status).toBe(400);
+        expect(await errorCode(refused)).toBe("SIMULATION_UNSUPPORTED");
     });
 });

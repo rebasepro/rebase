@@ -161,7 +161,7 @@ async function setup(options: { cookieAuth?: boolean } = {}) {
         }));
 
     const signIn = async (): Promise<string> => {
-        const res = await request("POST", "/login", { email: "dev@example.com", password: PASSWORD }, undefined, { "x-rebase-auth-flow": "json" });
+        const res = await request("POST", "/login", { email: "dev@example.com", password: PASSWORD }, undefined, { "x-corabase-auth-flow": "json" });
         expect(res.status).toBe(200);
         return (await res.json() as { tokens: { accessToken: string } }).tokens.accessToken;
     };
@@ -221,7 +221,7 @@ describe("device sign-in", () => {
         expect((await verifyAccessToken(approved.body.tokens!.accessToken))?.uid).toBe(user.id);
 
         // The refresh token is a real session's.
-        const refreshed = await request("POST", "/refresh", { refreshToken: approved.body.tokens!.refreshToken }, undefined, { "x-rebase-auth-flow": "json" });
+        const refreshed = await request("POST", "/refresh", { refreshToken: approved.body.tokens!.refreshToken }, undefined, { "x-corabase-auth-flow": "json" });
         expect(refreshed.status).toBe(200);
 
         advance(5);

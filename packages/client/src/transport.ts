@@ -1,4 +1,4 @@
-import { AggregateParams, type FilterCondition, FindParams as TypesFindParams, IMPERSONATE_HEADER, LEGACY_SCHEMA_VERSION_HEADER, type IncludeSpec, type LogicalCondition, CorabaseApiError, SCHEMA_VERSION_HEADER } from "@corabase/types";
+import { AggregateParams, type FilterCondition, FindParams as TypesFindParams, impersonationHeaders, LEGACY_SCHEMA_VERSION_HEADER, type IncludeSpec, type LogicalCondition, CorabaseApiError, SCHEMA_VERSION_HEADER } from "@corabase/types";
 import { type IncludeNode, IncludeSpecError, normalizeInclude, RESERVED_QUERY_KEYS, resolveFindWindow, serializeFilter, serializeInclude, serializeLogicalCondition, serializeOrderBy } from "@corabase/common";
 
 // The canonical client error now lives in `@corabase/types` so every package
@@ -102,7 +102,8 @@ export interface CorabaseClientConfig {
      */
     anonymous?: boolean;
     /**
-     * The schema this client was generated against, sent as `x-rebase-schema`.
+     * The schema this client was generated against, sent as `x-corabase-schema`
+     * (and as `x-rebase-schema`, which a server from before the rename reads).
      *
      * `cora generate-sdk` writes the value into `schema.meta.ts` as
      * `SCHEMA_VERSION`; pass it here and every request carries it. Advisory —
@@ -127,7 +128,7 @@ export interface CorabaseClientConfig {
     headers?: Record<string, string>;
     /**
      * Run every request as this user, named by uid: sent as
-     * `x-rebase-impersonate` on each HTTP request, and with the realtime
+     * `x-corabase-impersonate` (and the old `x-rebase-impersonate`) on each HTTP request, and with the realtime
      * socket's sign-in.
      *
      * For checking what one user can see and do against the real row-level
@@ -792,7 +793,7 @@ export function createTransport(config: CorabaseClientConfig, environment?: Tran
     const defaultHeaders: Record<string, string> = {
         ...(config.headers ?? {}),
         ...(config.schemaVersion ? { [SCHEMA_VERSION_HEADER]: config.schemaVersion, [LEGACY_SCHEMA_VERSION_HEADER]: config.schemaVersion } : {}),
-        ...(config.impersonate !== undefined ? { [IMPERSONATE_HEADER]: config.impersonate } : {})
+        ...(config.impersonate !== undefined ? impersonationHeaders(config.impersonate) : {})
     };
 
     function getHeaders(activeToken: string | undefined, init?: RequestInit): Record<string, string> {

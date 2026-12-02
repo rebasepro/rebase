@@ -40,7 +40,14 @@ export const ADMIN_APPS_MCP_PATH = "/admin/apps/mcp";
 const ADMIN_PANEL_SCOPES = ["data:read", "data:write", "data:delete"];
 
 /** The header naming the saved app a request is relayed for: its session reaches that app's tables alone. */
-export const SAVED_APP_HEADER = "x-rebase-saved-app";
+export const SAVED_APP_HEADER = "x-corabase-saved-app";
+
+/**
+ * {@link SAVED_APP_HEADER} before the rename to Corabase. Read the same way:
+ * an admin panel from before the rename names its app with it, and ignoring
+ * it would open that app's session on every table the viewer reaches.
+ */
+export const LEGACY_SAVED_APP_HEADER = "x-rebase-saved-app";
 
 /** What a saved app's session may do: the panel's scopes, on each table the app declared and no other. */
 export function savedAppScopes(tables: readonly string[]): string[] {
@@ -59,7 +66,7 @@ export function createAdminAppsMcpRoutes(config: AdminAppsMcpConfig): Hono<HonoE
             if (!user) return { refusal: "Sign in to the admin panel to open saved apps." };
             if (user.isAnonymous) return { refusal: "An anonymous session cannot open saved apps." };
             const roles = [...(user.roles ?? [])];
-            const appId = request.header(SAVED_APP_HEADER);
+            const appId = request.header(SAVED_APP_HEADER) ?? request.header(LEGACY_SAVED_APP_HEADER);
             if (appId === undefined) {
                 return { uid: user.uid, roles, scopes: ADMIN_PANEL_SCOPES, clientId: "admin-panel" };
             }

@@ -74,9 +74,9 @@ const asAdmin = (header: Record<string, string>) => ({ headers: { Authorization:
 
 describe("the data limiter under simulation and impersonation", () => {
     it.each([
-        ["simulating a key", { "x-rebase-simulate-api-key-id": "key-1" }, { Authorization: `Bearer ${PLAINTEXT}` }],
-        ["simulating a user", { "x-rebase-simulate-user-id": "u_1" }, { Authorization: "Bearer u1-token" }],
-        ["impersonating a user", { "x-rebase-impersonate": "u_1" }, { Authorization: "Bearer u1-token" }]
+        ["simulating a key", { "x-corabase-simulate-api-key-id": "key-1" }, { Authorization: `Bearer ${PLAINTEXT}` }],
+        ["simulating a user", { "x-corabase-simulate-user-id": "u_1" }, { Authorization: "Bearer u1-token" }],
+        ["impersonating a user", { "x-corabase-impersonate": "u_1" }, { Authorization: "Bearer u1-token" }]
     ])("charges %s to the administrator, not the target", async (_label, header, target) => {
         const app = await build();
         for (let i = 0; i < 3; i++) {

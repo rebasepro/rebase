@@ -5,14 +5,14 @@
  *   token, an unverified one, an anonymous session, no adapter.
  * - The person's live roles are the caller's, with the `data:*` scopes, so
  *   the data tools and the saved-app tools are offered.
- * - A saved app's own calls (the frame names it in `x-rebase-saved-app`)
+ * - A saved app's own calls (the frame names it in `x-corabase-saved-app`)
  *   reach the tables the app declared and no other, and none of the tools
  *   that manage saved apps; an app the viewer may not open opens no session.
  */
 import { describe, expect, it } from "@jest/globals";
 import { Hono } from "hono";
 import type { AuthAdapter, AuthenticatedUser } from "@corabase/types";
-import { createAdminAppsMcpRoutes, SAVED_APP_HEADER, savedAppScopes } from "../src/mcp/admin-apps-mcp";
+import { createAdminAppsMcpRoutes, LEGACY_SAVED_APP_HEADER, SAVED_APP_HEADER, savedAppScopes } from "../src/mcp/admin-apps-mcp";
 import { COLLECTIONS, stubDriver, tablesOf } from "./helpers/mcp-harness";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
@@ -48,13 +48,13 @@ function app(auth?: AuthAdapter, driver = stubDriver().driver) {
 
 const SECRETS: LegacyCollectionConfig = { slug: "secrets", name: "Secrets", properties: { value: { type: "string", name: "Value" } } };
 
-async function call(router: Hono, token: string | undefined, method: string, params: Record<string, unknown> = {}, savedApp?: string) {
+async function call(router: Hono, token: string | undefined, method: string, params: Record<string, unknown> = {}, savedApp?: string, header: string = SAVED_APP_HEADER) {
     const res = await router.request("/api/admin/apps/mcp", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
             ...(token && { Authorization: `Bearer ${token}` }),
-            ...(savedApp !== undefined && { [SAVED_APP_HEADER]: savedApp })
+            ...(savedApp !== undefined && { [header]: savedApp })
         },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
     });
@@ -134,6 +134,19 @@ describe("the admin panel's MCP endpoint", () => {
         expect(names).toEqual(expect.arrayContaining(["query_table", "create_row", "delete_row"]));
         expect(names).not.toContain("save_app");
         expect(names).not.toContain("delete_app");
+    });
+
+    it("confines the app just the same when an admin panel from before the rename names it with x-rebase-saved-app", async () => {
+        const { driver } = withSavedApp();
+        const router = app(users, driver);
+        const legacy = (method: string, params: Record<string, unknown> = {}) =>
+            call(router, "good", method, params, APP_ID, LEGACY_SAVED_APP_HEADER);
+
+        const other = await legacy("tools/call", { name: "query_table", arguments: { table: "secrets" } });
+        expect(other.body?.result?.isError).toBe(true);
+        const names = (await legacy("tools/list")).body?.result?.tools?.map(entry => entry.name) ?? [];
+        expect(names).not.toContain("save_app");
+        expect((await call(router, "good", "tools/list", {}, "not-an-app", LEGACY_SAVED_APP_HEADER)).status).toBe(401);
     });
 
     it("opens no session for an app the viewer may not open, or that does not exist", async () => {

@@ -41,8 +41,13 @@ export type ResumableUploadOutcome =
     | { stored: UploadFileResult }
     | { unavailable: string };
 
-/** What `create` answers in `Rebase-Upload-Result` when the last `PATCH` will carry the stored object there. */
+/** What `create` answers in `Corabase-Upload-Result` when the last `PATCH` will carry the stored object there. */
 const RESULT_ON_COMPLETE = "on-complete";
+
+/** The stored-object header; a server from before the rename to Corabase names it `Rebase-Upload-Result`. */
+function uploadResultOf(response: ResumableUploadResponse): string | null {
+    return response.header("Corabase-Upload-Result") ?? response.header("Rebase-Upload-Result");
+}
 const DEFAULT_RETRY_DELAYS_MS = [250, 1_000, 3_000];
 
 /** `value` as UTF-8, base64-encoded — what `Upload-Metadata` carries. */
@@ -113,7 +118,7 @@ export async function uploadResumable(options: ResumableUploadOptions): Promise<
     const id = created.header("Location")?.split("?")[0].split("/").filter(Boolean).pop();
     if (!id) return { unavailable: "the server did not say where the upload lives" };
     const path = `/${encodeURIComponent(id)}`;
-    if (created.header("Rebase-Upload-Result") !== RESULT_ON_COMPLETE) {
+    if (uploadResultOf(created) !== RESULT_ON_COMPLETE) {
         await send("DELETE", path, tus).catch(() => undefined);
         return { unavailable: "the server does not report the object a resumable upload stores" };
     }
@@ -139,7 +144,7 @@ export async function uploadResumable(options: ResumableUploadOptions): Promise<
             const reported = Number(response.header("Upload-Offset"));
             offset = Number.isFinite(reported) && reported > offset ? reported : end;
             if (offset < file.size) continue;
-            const stored = storedObjectOf(response.header("Rebase-Upload-Result"));
+            const stored = storedObjectOf(uploadResultOf(response));
             if (!stored) throw new Error("The upload finished, but the server did not say where it stored it.");
             return { stored };
         }

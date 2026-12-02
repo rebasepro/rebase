@@ -47,7 +47,7 @@ function build(enforceAuth: boolean) {
     return { app, scopedFor };
 }
 
-const SIMULATE_ANON = { Authorization: "Bearer admin-token", "x-rebase-simulate-role": "anon" };
+const SIMULATE_ANON = { Authorization: "Bearer admin-token", "x-corabase-simulate-role": "anon" };
 
 describe("a simulated anonymous caller", () => {
     it("is refused by a function's requireAuth, as a real anonymous caller is", async () => {

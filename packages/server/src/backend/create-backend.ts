@@ -3106,7 +3106,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
             return answer ? c.json({ error: answer }, 404) : next();
         });
 
-        // Read `x-rebase-schema`, which a generated SDK has been sending for a
+        // Read `x-corabase-schema` (or `x-rebase-schema`), which a generated SDK has been sending for a
         // while and nothing has ever read. It refuses nothing — see
         // `createSchemaDriftDetector` — it only lets the error handler say
         // "this client was generated against an older schema" on a 400 or 404
@@ -4673,7 +4673,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
      * not run requests as someone else refuses them; the data and functions
      * groups (`"honoured"`), whose auth middleware applies them, report what a
      * simulated request ran as. Without this a custom server's storage or
-     * admin group answered `x-rebase-impersonate: <B>` as the administrator
+     * admin group answered `x-corabase-impersonate: <B>` as the administrator
      * who sent it, under B's label.
      */
     const group = (router?: Hono<HonoEnv>, identitySwap: "refused" | "honoured" = "refused"): Hono<HonoEnv> => {

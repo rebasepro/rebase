@@ -29,7 +29,7 @@ import type { DataOperation } from "./api-keys/http-operation";
 export function refuseSimulatedWrite(c: { get: (key: string) => unknown }, operation: DataOperation): void {
     if (operation === "read" || !c.get("simulation")) return;
     throw new ApiError(403, "SIMULATION_READ_ONLY",
-        "This request simulates access (x-rebase-simulate-*), and simulated access is read-only: it would " +
+        "This request simulates access (x-corabase-simulate-*), and simulated access is read-only: it would " +
         `${operation === "delete" ? "delete" : "write"} as the simulated identity, not as you. ` +
         "Stop simulating to make changes.");
 }

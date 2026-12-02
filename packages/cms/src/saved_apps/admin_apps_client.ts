@@ -25,7 +25,14 @@ export interface AdminAppsClient {
 }
 
 /** The header naming the saved app a request is relayed for (`SAVED_APP_HEADER` in `@corabase/server`). */
-export const SAVED_APP_HEADER = "x-rebase-saved-app";
+export const SAVED_APP_HEADER = "x-corabase-saved-app";
+
+/**
+ * Its name before the rename to Corabase, sent alongside: a backend from
+ * before the rename reads only this one, and without it would open the app's
+ * session on every table the viewer reaches.
+ */
+export const LEGACY_SAVED_APP_HEADER = "x-rebase-saved-app";
 
 export function createAdminAppsClient(
     apiBase: string,
@@ -40,7 +47,7 @@ export function createAdminAppsClient(
             headers: {
                 "Content-Type": "application/json",
                 ...(token && { Authorization: `Bearer ${token}` }),
-                ...(savedApp !== undefined && { [SAVED_APP_HEADER]: savedApp })
+                ...(savedApp !== undefined && { [SAVED_APP_HEADER]: savedApp, [LEGACY_SAVED_APP_HEADER]: savedApp })
             },
             body: JSON.stringify({ jsonrpc: "2.0", id: nextId++, method, params })
         });

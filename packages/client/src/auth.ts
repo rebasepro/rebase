@@ -1,5 +1,5 @@
 import { CorabaseApiError, Transport } from "./transport";
-import { AUTH_FLOW_HEADER, CorabaseClientError } from "@corabase/types";
+import { AUTH_FLOW_HEADER, CorabaseClientError, JSON_AUTH_FLOW_HEADERS } from "@corabase/types";
 import { requestAppleAuthorization } from "./apple-sign-in";
 import type { AuthConfigDocument, AuthChangeEvent, CorabaseSession, AuthTokens, DeviceSession, User } from "@corabase/types";
 
@@ -248,7 +248,8 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
     /**
      * What a json-mode client says on every auth request — through
      * {@link getFetch}, and on the session upgrades sent through the
-     * transport: {@link AUTH_FLOW_HEADER}. A server with `cookieAuth` then
+     * transport: {@link AUTH_FLOW_HEADER}, under its old name as well for a
+     * server from before the rename to Corabase. A server with `cookieAuth` then
      * hands it the refresh token in the body and reads the one it presents
      * from there, as a server without `cookieAuth` does, so it can renew. Told
      * nothing, that server answers `refreshToken: ""` and keeps the token in a
@@ -257,15 +258,15 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
      * page's cookie session — and the session ends with its first access
      * token.
      */
-    const flowHeaders: Record<string, string> = authFlowMode === "json" ? { [AUTH_FLOW_HEADER]: "json" } : {};
+    const flowHeaders: Record<string, string> = authFlowMode === "json" ? { ...JSON_AUTH_FLOW_HEADERS } : {};
 
     function withFlowHeaders(headers: HeadersInit | undefined): HeadersInit {
         if (typeof Headers !== "undefined" && headers instanceof Headers) {
             const merged = new Headers(headers);
-            merged.set(AUTH_FLOW_HEADER, "json");
+            for (const [name, value] of Object.entries(JSON_AUTH_FLOW_HEADERS)) merged.set(name, value);
             return merged;
         }
-        if (Array.isArray(headers)) return [...headers, [AUTH_FLOW_HEADER, "json"]];
+        if (Array.isArray(headers)) return [...headers, ...Object.entries(JSON_AUTH_FLOW_HEADERS)];
         return { ...flowHeaders, ...headers };
     }
 

@@ -1,6 +1,6 @@
 /**
  * E2E: the RLS simulator — an administrator's data request carrying
- * `x-rebase-simulate-role` / `-user-id` / `-api-key-id` runs as that role, uid
+ * `x-corabase-simulate-role` / `-user-id` / `-api-key-id` runs as that role, uid
  * or key against the real policies, or is refused. Never as the administrator.
  *
  * The policies are an owner check, a role grant and a field rule, so "u_1's

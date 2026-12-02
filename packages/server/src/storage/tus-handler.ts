@@ -111,7 +111,18 @@ const MAX_UPLOAD_SIZE = 5 * 1024 * 1024 * 1024;
  * from the multipart one. `create` answers it with `on-complete`, which tells
  * a client this server will, before it sends a byte.
  */
-export const UPLOAD_RESULT_HEADER = "Rebase-Upload-Result";
+export const UPLOAD_RESULT_HEADER = "Corabase-Upload-Result";
+
+/**
+ * {@link UPLOAD_RESULT_HEADER} before the rename to Corabase, sent alongside it
+ * so a client from before the rename still gets the stored object.
+ */
+export const LEGACY_UPLOAD_RESULT_HEADER = "Rebase-Upload-Result";
+
+/** The stored-object header under both of its names. */
+function uploadResultHeaders(value: string): Record<string, string> {
+    return { [UPLOAD_RESULT_HEADER]: value, [LEGACY_UPLOAD_RESULT_HEADER]: value };
+}
 
 /** `Upload-Metadata` entries carrying the object's custom metadata, as `metadata_<name>` form fields do on `POST /upload`. */
 const CUSTOM_METADATA_PREFIX = "metadata_";
@@ -576,7 +587,8 @@ export class TusHandler {
                 Location: location,
                 "Tus-Resumable": "1.0.0",
                 "Upload-Offset": "0",
-                [UPLOAD_RESULT_HEADER]: "on-complete"
+                [UPLOAD_RESULT_HEADER]: "on-complete",
+                [LEGACY_UPLOAD_RESULT_HEADER]: "on-complete"
             }
         });
     }
@@ -757,7 +769,7 @@ export class TusHandler {
                 headers: {
                     "Tus-Resumable": "1.0.0",
                     "Upload-Offset": String(nextOffset),
-                    ...(stored ? { [UPLOAD_RESULT_HEADER]: encodeURIComponent(JSON.stringify(stored)) } : {})
+                    ...(stored ? uploadResultHeaders(encodeURIComponent(JSON.stringify(stored))) : {})
                 }
             });
         } finally {

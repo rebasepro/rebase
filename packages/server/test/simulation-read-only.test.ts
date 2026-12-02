@@ -88,11 +88,17 @@ function build() {
     return { app, writes };
 }
 
-const SIMULATING = { Authorization: "Bearer admin-token", "x-rebase-simulate-role": "customer", "x-rebase-simulate-user-id": "u_1", "Content-Type": "application/json" };
-const send = (app: Hono<HonoEnv>, method: string, path: string, body?: unknown, headers: Record<string, string> = SIMULATING) =>
-    app.request(path, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+// Both spellings of the headers, the old one sent by a client from before the rename.
+const SPELLINGS = [
+    ["x-corabase-simulate-*", { "x-corabase-simulate-role": "customer", "x-corabase-simulate-user-id": "u_1" }],
+    ["x-rebase-simulate-*", { "x-rebase-simulate-role": "customer", "x-rebase-simulate-user-id": "u_1" }]
+] as const;
 
-describe("a request that simulates access", () => {
+describe.each(SPELLINGS)("a request that simulates access (%s)", (_spelling, simulation) => {
+    const SIMULATING = { Authorization: "Bearer admin-token", ...simulation, "Content-Type": "application/json" };
+    const send = (app: Hono<HonoEnv>, method: string, path: string, body?: unknown, headers: Record<string, string> = SIMULATING) =>
+        app.request(path, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+
     it.each([
         ["POST", "/data/posts", { title: "x" }],
         ["PATCH", "/data/posts/p1", { title: "x" }],

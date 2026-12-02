@@ -230,7 +230,7 @@ export type {
 // and person scopes with the same functions the HTTP middlewares use.
 export { resolveApiKey, getAccessModel } from "./auth";
 // The realtime socket runs a session as another user by the same decision the
-// data API takes for `x-rebase-impersonate`.
+// data API takes for `x-corabase-impersonate`.
 export { decideImpersonation, refuseUnhonouredImpersonation } from "./auth/impersonation";
 // For a server that composes its own routes: the guard every group carries.
 export { reportSimulatedContext } from "./auth/simulation";

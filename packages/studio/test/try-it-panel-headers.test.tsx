@@ -93,7 +93,7 @@ describe("a fresh Try-it request", () => {
 });
 
 describe("running a request as another user", () => {
-    it("offers an administrator the project's users and sends the chosen one's uid in x-rebase-impersonate", async () => {
+    it("offers an administrator the project's users and sends the chosen one's uid in x-corabase-impersonate", async () => {
         session.user = { uid: "admin-1", email: "admin@example.test", roles: ["admin"] };
         const listUsersPaginated = jest.fn(async (_options?: { search?: string; limit?: number }) => ({
             users: [
@@ -126,6 +126,8 @@ describe("running a request as another user", () => {
         expect(init?.headers).toEqual({
             "Content-Type": "application/json",
             Authorization: "Bearer admin-token",
+            "x-corabase-impersonate": "user-b",
+            // Its old name, which a server from before the rename reads.
             "x-rebase-impersonate": "user-b"
         });
     });
@@ -153,7 +155,7 @@ describe("under a host whose requests all run as a service key", () => {
     /*
      * The hosted console: a proxy swaps the console's session for the
      * project's service key. A request with no credential is refused there,
-     * and the server refuses x-rebase-impersonate from a service key, so
+     * and the server refuses x-corabase-impersonate from a service key, so
      * neither "No Auth" nor "Run as" may be offered.
      */
     beforeEach(() => {

@@ -37,7 +37,7 @@ import {
     type VirtualTableSortKey
 } from "@corabase/ui";
 import { ConfirmationDialog, UserSelectPopover, useSnackbarController, useTranslation, type SelectableUser } from "@corabase/app";
-import { IMPERSONATE_HEADER } from "@corabase/types";
+import { impersonationHeaders } from "@corabase/types";
 import { isRecord, useAdminFetch } from "../../../utils/adminFetch";
 import { parseCsvWithHeader } from "../../../utils/csv_parse";
 import { FixedEditorOverlay } from "../../SQLEditor/FixedEditorOverlay";
@@ -188,8 +188,9 @@ export function DataTab({ table }: DataTabProps) {
         try {
             let next: RowsPage;
             if (throughApi) {
-                const headers: Record<string, string> = {};
-                if (viewAsUser && viewAsUser.uid !== runAs.currentUser?.uid) headers[IMPERSONATE_HEADER] = viewAsUser.uid;
+                const headers: Record<string, string> = viewAsUser && viewAsUser.uid !== runAs.currentUser?.uid
+                    ? impersonationHeaders(viewAsUser.uid)
+                    : {};
                 const raw = await requestJson(
                     `/data/${encodeURIComponent(table.slug)}?limit=${pageSize}&offset=${offset}`,
                     { headers }

@@ -1,5 +1,5 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
-import { IMPERSONATE_HEADER } from "@corabase/types";
+import { IMPERSONATE_HEADER, LEGACY_IMPERSONATE_HEADER } from "@corabase/types";
 import { createTransport } from "./transport";
 import { CorabaseWebSocketClient } from "./websocket";
 import { createCorabaseClient } from "./index";
@@ -52,6 +52,8 @@ describe("impersonate", () => {
     it("puts the uid on every HTTP request, beside the token", () => {
         const headers = createTransport({ token: "admin-token", impersonate: "user-b" }).getHeaders();
         expect(headers[IMPERSONATE_HEADER]).toBe("user-b");
+        // And under its old name, which a server from before the rename reads.
+        expect(headers[LEGACY_IMPERSONATE_HEADER]).toBe("user-b");
         expect(headers.Authorization).toBe("Bearer admin-token");
     });
 

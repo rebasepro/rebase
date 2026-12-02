@@ -11,8 +11,8 @@
  * 3. Scopes the DataDriver via `withAuth()` for RLS
  * 4. Rejects a presented-but-unverifiable token with 401, whatever
  *    `requireAuth` says
- * 5. Honours or refuses the RLS simulator's `x-rebase-simulate-*` headers
- *    (`applySimulation`) and `x-rebase-impersonate` (`applyImpersonation`)
+ * 5. Honours or refuses the RLS simulator's `x-corabase-simulate-*` headers
+ *    (`applySimulation`) and `x-corabase-impersonate` (`applyImpersonation`)
  * 6. Enforces auth (401) when `requireAuth` is true and no user is found
  *
  * The behavior is identical to `createAuthMiddleware()` — only the

@@ -612,7 +612,7 @@ export interface CorabaseClient<DB = unknown> {
      * what row-level security lets that identity read (the admin panel's
      * "Simulate access" bar).
      *
-     * Every request carries the `x-rebase-simulate-*` headers and this
+     * Every request carries the `x-corabase-simulate-*` headers and this
      * client's token; the server honours them on the data API and custom
      * functions for an administrator's own session and refuses them anywhere
      * else. The derived client opens no realtime socket (live queries fetch

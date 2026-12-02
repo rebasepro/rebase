@@ -9,7 +9,7 @@
  * an hour in. The Corabase runtime always sets `cookieAuth`, so on a managed
  * backend no such client could stay signed in.
  *
- * Such a client now says so with `x-rebase-auth-flow: json`, and the server
+ * Such a client now says so with `x-corabase-auth-flow: json`, and the server
  * answers that request as one without `cookieAuth` would: the token in the
  * body, read back from the body, and the cookie neither read, set nor cleared.
  * The cookie path is unchanged, and a json request can never turn the cookie
@@ -22,7 +22,7 @@
 import { afterEach, beforeAll, describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
 import { createCorabaseClient, createMemoryStorage } from "@corabase/client";
-import { AUTH_FLOW_HEADER } from "@corabase/types";
+import { AUTH_FLOW_HEADER, LEGACY_AUTH_FLOW_HEADER } from "@corabase/types";
 import type { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
 import { createAuthRoutes } from "../src/auth/routes";
@@ -170,6 +170,21 @@ describe("a json client against a cookieAuth server", () => {
             body: JSON.stringify({ refreshToken })
         });
         expect(replay.status).toBe(401);
+    });
+});
+
+describe("a json client from before the rename to Corabase", () => {
+    it("is answered in the body when it says so with x-rebase-auth-flow", async () => {
+        const { app } = await createSite();
+        const res = await app.request("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", [LEGACY_AUTH_FLOW_HEADER]: "json" },
+            body: JSON.stringify({ email: EMAIL, password: PASSWORD })
+        });
+        expect(res.status).toBe(200);
+        const body = await res.json() as { tokens?: { refreshToken?: string } };
+        expect(body.tokens?.refreshToken).toMatch(/.+/);
+        expect(res.headers.get("set-cookie") ?? "").not.toContain(COOKIE);
     });
 });
 

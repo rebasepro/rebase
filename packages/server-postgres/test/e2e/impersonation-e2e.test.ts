@@ -1,5 +1,5 @@
 /**
- * E2E: an administrator's request carrying `x-rebase-impersonate` runs as the
+ * E2E: an administrator's request carrying `x-corabase-impersonate` runs as the
  * user it names, or is refused — never as the administrator.
  *
  * ## Why this is pinned
@@ -76,7 +76,7 @@ type Frame = {
     rows?: Array<{ id: string }>;
 };
 
-describe("x-rebase-impersonate on the data API (E2E)", () => {
+describe("x-corabase-impersonate on the data API (E2E)", () => {
     let container: PgContainer;
     let admin: pg.Client;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;

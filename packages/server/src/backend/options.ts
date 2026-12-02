@@ -278,7 +278,7 @@ export interface CorabaseAuthConfig {
      * cookie instead of in the JSON response body, out of reach of XSS. The
      * access token remains in the body for `Authorization: Bearer` headers. A
      * browser `@corabase/client` defaults to this flow; a client without a
-     * cookie jar sends `x-rebase-auth-flow: json` and is answered in the body.
+     * cookie jar sends `x-corabase-auth-flow: json` and is answered in the body.
      *
      * Pass an object to change the cookie's name, path, domain, `SameSite` or
      * `Secure`. Pass `false` to answer every client in the body, as a server

@@ -61,14 +61,14 @@ export type HonoEnv = {
         scopes?: string[];
         /**
          * Who asked, when an administrator's request runs as another user
-         * (`x-rebase-impersonate`). `user` and `driver` are then the
+         * (`x-corabase-impersonate`). `user` and `driver` are then the
          * impersonated user's; this is the only place the administrator
          * remains. See `auth/impersonation.ts`.
          */
         impersonator?: { uid: string };
         /**
          * What an administrator's simulated request runs as (the RLS
-         * simulator's `x-rebase-simulate-*` headers): the role label, the uid,
+         * simulator's `x-corabase-simulate-*` headers): the role label, the uid,
          * the roles, and the key when one was named. Read after the request by
          * `reportSimulatedContext`. See `auth/simulation.ts`.
          */
@@ -126,7 +126,7 @@ export type HonoEnv = {
          */
         requestLogged?: boolean;
         /**
-         * The caller's `x-rebase-schema` stamp and this server's, when they
+         * The caller's `x-corabase-schema` stamp and this server's, when they
          * disagree.
          *
          * Set by `createSchemaDriftDetector` and read only by the error handler,

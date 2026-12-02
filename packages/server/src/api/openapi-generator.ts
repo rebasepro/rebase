@@ -1348,7 +1348,7 @@ function documentedAccess(column: Pick<ColumnDescriptor, "private" | "access" | 
 }
 
 /**
- * The `x-rebase-access` annotation, or nothing for a column with no rule.
+ * The `x-corabase-access` annotation, or nothing for a column with no rule.
  *
  * A vendor extension rather than a schema keyword because OpenAPI has no way to
  * say "this property is present for some callers" — `readOnly` is about the
@@ -1366,7 +1366,7 @@ function accessAnnotation(access: ColumnAccess | undefined): Record<string, unkn
     return Object.keys(annotation).length > 0 ? annotation : undefined;
 }
 
-/** The sentence `x-rebase-access` deserves in prose, for a reader of `/docs`. */
+/** The sentence `x-corabase-access` deserves in prose, for a reader of `/docs`. */
 function accessDescription(access: ColumnAccess | undefined): string | undefined {
     if (!access) return undefined;
     const parts: string[] = [];
@@ -1575,7 +1575,7 @@ export function buildTableSchema(
 /**
  * Mark the tenant column, on whichever schema is being built.
  *
- * A vendor extension for the same reason `x-rebase-access` is one: OpenAPI has
+ * A vendor extension for the same reason `x-corabase-access` is one: OpenAPI has
  * no keyword for "the server fills this in from who you are, and refuses a
  * value that is not yours". `readOnly` is the closest and it is wrong — the
  * column *is* writable, by a caller sending their own tenant, and a bypass role
@@ -1601,7 +1601,7 @@ function annotateTenantField(
     properties[tenant.field] = {
         ...schema,
         description: typeof existing === "string" && existing ? `${existing} — ${sentence}` : sentence,
-        "x-rebase-tenant": true
+        "x-corabase-tenant": true
     };
 }
 
@@ -1862,7 +1862,7 @@ function columnSchema(column: ColumnDescriptor): Record<string, unknown> {
         ...(sentence
             ? { description: schema.description ? `${schema.description} — ${sentence}` : sentence }
             : {}),
-        "x-rebase-access": annotation
+        "x-corabase-access": annotation
     };
 }
 

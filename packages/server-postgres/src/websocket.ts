@@ -846,7 +846,7 @@ export function createPostgresWebSocket(
     /**
      * Who this socket runs as: its caller, or — when it asked to `impersonate`
      * — the user it named, by the same decision the data API takes for
-     * `x-rebase-impersonate`. A refusal carries the code to answer with.
+     * `x-corabase-impersonate`. A refusal carries the code to answer with.
      *
      * `audit` is passed by `AUTHENTICATE` only: the re-check before every frame
      * decides again without writing a security event each time.

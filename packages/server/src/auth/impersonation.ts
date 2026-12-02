@@ -1,5 +1,6 @@
 /**
- * Running a request as another user: the `x-rebase-impersonate` header, and
+ * Running a request as another user: the `x-corabase-impersonate` header (or
+ * its old spelling, `x-rebase-impersonate`), and
  * the `impersonate` field of the realtime socket's `AUTHENTICATE`.
  *
  * It exists for an administrator checking what one user can see and do — "can
@@ -33,6 +34,7 @@ import { ApiError, errorHandler } from "../api/errors";
 import { scopeDataDriver } from "./rls-scope";
 import { logger } from "../utils/logger";
 import { carriesSimulation } from "./simulation";
+import { identityHeader } from "./identity-headers";
 
 /** How the caller authenticated, as far as impersonation is concerned. */
 export type ImpersonationCredential = "session" | "api-key" | "service-key" | "none";
@@ -194,7 +196,7 @@ export async function applyImpersonation(
     c: Context<HonoEnv>,
     { credential, driver, resolveUser }: ImpersonationOptions
 ): Promise<Response | undefined> {
-    const requested = c.req.header(IMPERSONATE_HEADER);
+    const requested = identityHeader(name => c.req.header(name), IMPERSONATE_HEADER);
     if (requested === undefined) return undefined;
 
     const caller = callerOf(c);
@@ -233,7 +235,7 @@ export async function applyImpersonation(
 
 /**
  * Refuse {@link IMPERSONATE_HEADER} — and the RLS simulator's
- * `x-rebase-simulate-*` headers (`auth/simulation.ts`) — on every route that
+ * `x-corabase-simulate-*` headers (`auth/simulation.ts`), under either spelling — on every route that
  * does not honour it.
  *
  * Only the data API and custom functions run a request as another user; the
@@ -249,7 +251,7 @@ export async function applyImpersonation(
  */
 export function refuseUnhonouredImpersonation(honouredMounts: readonly string[]): MiddlewareHandler<HonoEnv> {
     return async (c, next) => {
-        const impersonating = c.req.header(IMPERSONATE_HEADER) !== undefined;
+        const impersonating = identityHeader(name => c.req.header(name), IMPERSONATE_HEADER) !== undefined;
         const simulating = carriesSimulation(name => c.req.header(name));
         if (!impersonating && !simulating) return next();
         const path = c.req.path;
@@ -270,7 +272,7 @@ export function refuseUnhonouredImpersonation(honouredMounts: readonly string[])
                 "IMPERSONATION_UNSUPPORTED"
             )
             : ApiError.badRequest(
-                "This route cannot run with simulated access, so it refuses the x-rebase-simulate-* headers. " +
+                "This route cannot run with simulated access, so it refuses the x-corabase-simulate-* headers. " +
                 "Only the data API and custom functions honour them.",
                 "SIMULATION_UNSUPPORTED"
             ), c) as Response;

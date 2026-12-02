@@ -2,6 +2,8 @@ import { describe, it, expect } from "@jest/globals";
 import {
     formatSimulatedContext,
     parseSimulatedContext,
+    LEGACY_SIMULATE_ROLE_HEADER,
+    LEGACY_SIMULATE_USER_ID_HEADER,
     SIMULATE_API_KEY_ID_HEADER,
     SIMULATE_ROLE_HEADER,
     SIMULATE_USER_ID_HEADER
@@ -51,6 +53,9 @@ describe("simulate", () => {
         expect(calls[0].url).toContain("/api/data/tickets");
         expect(calls[0].headers[SIMULATE_ROLE_HEADER]).toBe("customer");
         expect(calls[0].headers[SIMULATE_USER_ID_HEADER]).toBe("u_1");
+        // And under the old names, which a server from before the rename reads.
+        expect(calls[0].headers[LEGACY_SIMULATE_ROLE_HEADER]).toBe("customer");
+        expect(calls[0].headers[LEGACY_SIMULATE_USER_ID_HEADER]).toBe("u_1");
         expect(calls[0].headers[SIMULATE_API_KEY_ID_HEADER]).toBeUndefined();
         expect(calls[0].headers.authorization).toBe("Bearer admin-token");
     });

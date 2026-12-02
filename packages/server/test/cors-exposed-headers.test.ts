@@ -76,7 +76,7 @@ describe("CORS exposes every response header the SDK reads", () => {
         // A pattern that silently matched nothing would make every assertion
         // below vacuous. These three are read today, and losing any of them is
         // the bug this file exists for.
-        expect(read).toEqual(expect.arrayContaining(["etag", "retry-after", "x-request-id", "location", "upload-offset", "rebase-upload-result"]));
+        expect(read).toEqual(expect.arrayContaining(["etag", "retry-after", "x-request-id", "location", "upload-offset", "corabase-upload-result", "rebase-upload-result"]));
     });
 
     it("the runtime's CORS config names each one", async () => {
