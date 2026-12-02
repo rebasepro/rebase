@@ -46,7 +46,7 @@ import { splitStatements } from "../../../server/src/boot/schema-change-recorder
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURE = path.join(HERE, "fixtures", "split-project");
 const DRIVER_ROOT = path.resolve(HERE, "..", "..");
-const SERVER_BIN = path.resolve(DRIVER_ROOT, "..", "server", "bin", "rebase-server.js");
+const SERVER_BIN = path.resolve(DRIVER_ROOT, "..", "server", "bin", "corabase-server.js");
 
 const JWT_SECRET = "provision-off-e2e-secret-at-least-32-chars-long";
 const SERVICE_KEY = "provision-off-e2e-service-key-at-least-32-chars";

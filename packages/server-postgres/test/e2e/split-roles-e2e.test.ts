@@ -37,7 +37,7 @@ import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.join(HERE, "fixtures", "split-project");
 const DRIVER_ROOT = path.resolve(HERE, "..", "..");
-const SERVER_BIN = path.resolve(DRIVER_ROOT, "..", "server", "bin", "rebase-server.js");
+const SERVER_BIN = path.resolve(DRIVER_ROOT, "..", "server", "bin", "corabase-server.js");
 
 const JWT_SECRET = "split-roles-e2e-secret-at-least-32-chars-long";
 const SERVICE_KEY = "split-roles-e2e-service-key-at-least-32-chars";

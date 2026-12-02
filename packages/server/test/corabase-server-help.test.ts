@@ -17,7 +17,7 @@ import { loadBootEnv } from "../src/boot/env";
  * `dist/index.es.js` at module load, so running it would make this test depend
  * on a build.
  */
-const BIN = path.join(__dirname, "..", "bin", "rebase-server.js");
+const BIN = path.join(__dirname, "..", "bin", "corabase-server.js");
 const REPO_ROOT = path.join(__dirname, "..", "..", "..");
 const SELF_HOSTING_DOC = path.join(
     REPO_ROOT, "website/src/content/docs/docs/deployment/self-hosting.md"

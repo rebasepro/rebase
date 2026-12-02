@@ -4,7 +4,7 @@
   "description": "Backend core of Corabase, the open-source Postgres BaaS — REST, auth, RLS, realtime, storage, functions and cron over your Postgres",
   "keywords": [
     "corabase",
-    "rebase",
+    "corabase",
     "cms",
     "admin",
     "admin panel",
@@ -25,7 +25,7 @@
     "directory": "packages/server"
   },
   "funding": {
-    "url": "https://github.com/sponsors/rebasepro"
+    "url": "https://github.com/sponsors/corabase"
   },
   "license": "MIT",
   "author": "Corabase",
@@ -146,8 +146,8 @@
     "schema"
   ],
   "bin": {
-    "corabase-server": "bin/rebase-server.js",
-    "rebase-server": "bin/rebase-server.js",
-    "server": "bin/rebase-server.js"
+    "server": "bin/corabase-server.js",
+    "corabase-server": "bin/corabase-server.js",
+    "rebase-server": "bin/corabase-server.js"
   }
 }

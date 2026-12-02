@@ -234,7 +234,7 @@ describe("the runtime's entrypoints", () => {
      * each entrypoint installs it and only then imports the server, dynamically.
      */
     it.each([
-        ["the rebase-server bin", path.join(PACKAGE_ROOT, "bin/rebase-server.js"), "../dist/index.es.js"],
+        ["the corabase-server bin", path.join(PACKAGE_ROOT, "bin/corabase-server.js"), "../dist/index.es.js"],
         ["the container entrypoint", path.join(REPO_ROOT, "infra/docker/entrypoint.mjs"), "\"@corabase/server\""]
     ])("%s installs the cache before importing the server", (_name, file, serverImport) => {
         const source = fs.readFileSync(file, "utf8");

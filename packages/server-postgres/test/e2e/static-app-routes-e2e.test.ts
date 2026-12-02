@@ -28,7 +28,7 @@ import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BUNDLE = path.join(HERE, "fixtures", "routed-site");
 const DRIVER_ROOT = path.resolve(HERE, "..", "..");
-const SERVER_BIN = path.resolve(DRIVER_ROOT, "..", "server", "bin", "rebase-server.js");
+const SERVER_BIN = path.resolve(DRIVER_ROOT, "..", "server", "bin", "corabase-server.js");
 
 const SITE = "www.example.com";
 const ADMIN = "admin.example.com";
