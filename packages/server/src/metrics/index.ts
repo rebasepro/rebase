@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { parseEnvBoolean } from "@corabase/types";
 import type { MiddlewareHandler } from "hono";
 import {
     HISTORY_BUCKETS,
@@ -149,7 +150,7 @@ const LEGACY_COPY = /^((?:# (?:HELP|TYPE) )?)corabase_/;
 
 /** Whether to also expose every series under its pre-rename `rebase_*` name (CORABASE_METRICS_LEGACY_NAMES). */
 function legacyMetricNames(): boolean {
-    return process.env.CORABASE_METRICS_LEGACY_NAMES === "true";
+    return parseEnvBoolean(process.env.CORABASE_METRICS_LEGACY_NAMES) === true;
 }
 
 export class MetricsRegistry {
