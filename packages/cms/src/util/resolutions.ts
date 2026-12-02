@@ -2,19 +2,24 @@ import { HistoryIcon } from "@corabase/ui";
 import React from "react";
 import type { CollectionCustomView, CustomizationController, EntityAction, EntityCustomView } from "@corabase/cms-types";
 import { VIEW_MODES } from "./view_mode";
+import { HISTORY_TAB_VALUE, LEGACY_HISTORY_TAB_VALUE } from "./view_constants";
 
 /**
  * Built-in entity views that are resolved by token name.
  * These are always available without needing to be registered
  * in the customization controller's entityViews array.
  */
+const HISTORY_VIEW: EntityCustomView = {
+    key: HISTORY_TAB_VALUE,
+    name: "History",
+    tabComponent: React.createElement(HistoryIcon, { size: 20 }),
+    position: "end"
+};
+
 const BUILTIN_ENTITY_VIEWS: Record<string, EntityCustomView> = {
-    "__rebase_history": {
-        key: "__rebase_history",
-        name: "History",
-        tabComponent: React.createElement(HistoryIcon, { size: 20 }),
-        position: "end"
-    }
+    [HISTORY_TAB_VALUE]: HISTORY_VIEW,
+    // The token's name before the rename to Corabase.
+    [LEGACY_HISTORY_TAB_VALUE]: HISTORY_VIEW
 };
 
 export function resolveEntityView(
@@ -79,7 +84,7 @@ export function resolvedSelectedEntityView<M extends Record<string, unknown>>(
         ? customViews
               .map((e) => resolveEntityView(e, (customizationController as { entityViews?: EntityCustomView[] }).entityViews))
               .filter(Boolean)
-              .filter((e) => (e as EntityCustomView).key !== "__rebase_history") as EntityCustomView[]
+              .filter((e) => (e as EntityCustomView).key !== HISTORY_TAB_VALUE) as EntityCustomView[]
         : [];
 
     const selectedEntityView = resolvedEntityViews.find((e) => e.key === selectedTab);

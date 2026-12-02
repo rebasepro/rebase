@@ -578,7 +578,7 @@ export function Corabase<USER extends User, DB = unknown>(props: CorabaseProps<U
     useEffect(() => {
         if (!themeCss || typeof document === "undefined") return;
         const styleEl = document.createElement("style");
-        styleEl.setAttribute("data-rebase-theme", "true");
+        styleEl.setAttribute("data-corabase-theme", "true");
         styleEl.textContent = themeCss;
         document.head.appendChild(styleEl);
         return () => {

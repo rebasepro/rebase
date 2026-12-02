@@ -105,7 +105,7 @@ export function corabaseManualChunks(id: string): string | undefined {
  * view: a customization the page has, the view has. Not `main.tsx` itself: a browser router cannot address a frame
  * whose document is `about:srcdoc`, and in the view `<CorabaseShell>` brings a
  * router of its own. The output is one self-contained document,
- * `rebase-view.html` beside the build: a view's frame fetches nothing, so
+ * `corabase-view.html` beside the build: a view's frame fetches nothing, so
  * every script, style and font is inside it. The backend serves it in place
  * of the generic one (`serveSPA` finds it in the frontend it serves).
  *
@@ -123,7 +123,7 @@ export interface CorabaseMcpViewPluginOptions {
 export function corabaseMcpViewPlugin(options: CorabaseMcpViewPluginOptions = {}): Plugin {
     let config: ResolvedConfig;
     return {
-        name: "rebase-mcp-view",
+        name: "corabase-mcp-view",
         apply: "build",
         configResolved(resolved) {
             config = resolved;
@@ -136,7 +136,7 @@ export function corabaseMcpViewPlugin(options: CorabaseMcpViewPluginOptions = {}
                 return;
             }
             const styles = path.resolve(config.root, options.styles ?? "src/index.css");
-            const work = fs.mkdtempSync(path.join(config.root, ".rebase-mcp-view-"));
+            const work = fs.mkdtempSync(path.join(config.root, ".corabase-mcp-view-"));
             try {
                 fs.writeFileSync(path.join(work, "index.html"), mcpViewDocument());
                 fs.writeFileSync(path.join(work, "view.css"), MCP_VIEW_UTILITIES);
@@ -171,7 +171,7 @@ export function corabaseMcpViewPlugin(options: CorabaseMcpViewPluginOptions = {}
                     delete process.env[MCP_VIEW_BUILD];
                 }
                 const built = path.join(work, "out", path.relative(config.root, path.join(work, "index.html")));
-                const target = path.join(config.build.outDir, "rebase-view.html");
+                const target = path.join(config.build.outDir, "corabase-view.html");
                 fs.copyFileSync(fs.existsSync(built) ? built : path.join(work, "out", "index.html"), target);
                 config.logger.info(`[corabase] MCP view: ${path.relative(config.root, target)} (${Math.round(fs.statSync(target).size / 1024)} kB)`);
             } finally {

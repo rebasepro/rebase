@@ -639,7 +639,7 @@ const REVALIDATE_CACHE = "no-cache";
  */
 /**
  * The frontends this process serves, by build directory. The MCP endpoint
- * looks in them for the project's own MCP App view (`rebase-view.html`, built
+ * looks in them for the project's own MCP App view (`corabase-view.html`, or `rebase-view.html` from an older build, built
  * by `corabaseMcpViewPlugin`), which it serves in place of the generic one.
  */
 const servedFrontends: string[] = [];

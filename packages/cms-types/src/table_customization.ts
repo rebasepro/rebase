@@ -1095,7 +1095,14 @@ export interface TableCustomizationOptions<T extends CustomizableTable | undefin
 }
 
 /** The brand of a `customizeTable` result. */
-export const TABLE_CUSTOMIZATION_BRAND = "rebase.table-customization";
+export const TABLE_CUSTOMIZATION_BRAND = "corabase.table-customization";
+
+/**
+ * The brand a `customizeTable` from before the rename to Corabase stamps. A
+ * copy of the package that old may still be installed beside this one, so
+ * {@link isTableCustomization} takes either.
+ */
+export const LEGACY_TABLE_CUSTOMIZATION_BRAND = "rebase.table-customization";
 
 /**
  * A table's customization: what `customizeTable` returns, and what
@@ -1107,7 +1114,7 @@ export const TABLE_CUSTOMIZATION_BRAND = "rebase.table-customization";
  */
 export type TableCustomization<T extends CustomizableTable | undefined = undefined, USER extends User = User> =
     Readonly<TableCustomizationOptions<T, USER>> & {
-        readonly brand: typeof TABLE_CUSTOMIZATION_BRAND;
+        readonly brand: typeof TABLE_CUSTOMIZATION_BRAND | typeof LEGACY_TABLE_CUSTOMIZATION_BRAND;
         /** The slug of the table it applies to. */
         readonly table: TableSlug<T>;
     };
@@ -1119,7 +1126,8 @@ export type TableCustomization<T extends CustomizableTable | undefined = undefin
  * @group Table customization
  */
 export function isTableCustomization(value: unknown): value is TableCustomization {
-    return typeof value === "object" && value !== null && "brand" in value && value.brand === TABLE_CUSTOMIZATION_BRAND;
+    return typeof value === "object" && value !== null && "brand" in value
+        && (value.brand === TABLE_CUSTOMIZATION_BRAND || value.brand === LEGACY_TABLE_CUSTOMIZATION_BRAND);
 }
 
 // ── The keys, as data ────────────────────────────────────────────────────────

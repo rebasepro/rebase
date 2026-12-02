@@ -174,8 +174,8 @@ describe("a plugin that replaces the guard's inline limit (security look 5, I-1)
     it("fails the build, naming the guard, when another plugin overwrote it", () => {
         const own = neverInlineUnder(undefined, () => false);
         const overwritten = () => true;
-        expect(() => assertInlineLimitKept({ build: { assetsInlineLimit: overwritten } }, own)).toThrow(/rebase-backend-guard.*assetsInlineLimit/s);
-        expect(() => assertInlineLimitKept({ build: { assetsInlineLimit: 100_000_000 } }, own)).toThrow(/rebase-backend-guard/);
+        expect(() => assertInlineLimitKept({ build: { assetsInlineLimit: overwritten } }, own)).toThrow(/corabase-backend-guard.*assetsInlineLimit/s);
+        expect(() => assertInlineLimitKept({ build: { assetsInlineLimit: 100_000_000 } }, own)).toThrow(/corabase-backend-guard/);
     });
 
     it("passes when the limit is still the guard's own", () => {

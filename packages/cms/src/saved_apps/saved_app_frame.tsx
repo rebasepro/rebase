@@ -20,7 +20,10 @@ import { Alert, CircularProgress, Typography } from "@corabase/ui";
 import { isRecord, toolText, type AdminAppsClient, type AdminToolResult } from "./admin_apps_client";
 
 /** The view document's address (`MCP_APP_URI` in `@corabase/server`). */
-const VIEW_URI = "ui://rebase/app.html";
+const VIEW_URI = "ui://corabase/app.html";
+
+/** Its address before the rename to Corabase: asked for when a backend from before it knows only that one. */
+const LEGACY_VIEW_URI = "ui://rebase/app.html";
 
 /** No network, no frames, no forms posted anywhere: only the document's own inline code and data. */
 const FRAME_POLICY = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; "
@@ -56,7 +59,8 @@ export function SavedAppFrame({ client: panelClient, appId }: { client: AdminApp
         let cancelled = false;
         setError(undefined);
         Promise.all([
-            client.request("resources/read", { uri: VIEW_URI }),
+            client.request("resources/read", { uri: VIEW_URI })
+                .catch(() => client.request("resources/read", { uri: LEGACY_VIEW_URI })),
             client.callTool("open_app", { id: appId })
         ]).then(([read, result]) => {
             if (cancelled) return;

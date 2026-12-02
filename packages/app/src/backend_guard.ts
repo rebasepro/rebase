@@ -59,8 +59,8 @@ import fs from "fs";
 import path from "path";
 import type { Plugin, ResolvedConfig } from "vite";
 
-/** The name the guard registers under; `cora build` and `cora verify` look for it. */
-export const BACKEND_GUARD_PLUGIN_NAME = "rebase-backend-guard";
+/** The name the guard registers under, and the prefix of what it reports. */
+export const BACKEND_GUARD_PLUGIN_NAME = "corabase-backend-guard";
 
 /** Options of {@link corabaseBackendGuard}. */
 export interface CorabaseBackendGuardOptions {

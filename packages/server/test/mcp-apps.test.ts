@@ -105,7 +105,7 @@ describe("with views", () => {
 
     it("answers a resource it does not serve with MCP's not-found", async () => {
         const { app } = buildApp({ apps: withViews });
-        const read = await call(app, await token("data:read"), "resources/read", { uri: "ui://rebase/nope.html" });
+        const read = await call(app, await token("data:read"), "resources/read", { uri: "ui://corabase/nope.html" });
         expect(read.error?.code).toBe(-32002);
     });
 
@@ -171,13 +171,26 @@ describe("the view's address carries its document's version", () => {
         for (const uri of [
             await versionedMcpAppUri(MCP_APP_URI, APP.html),
             MCP_APP_URI,
-            `${MCP_APP_URI}?v=0123456789ab`
+            `${MCP_APP_URI}?v=0123456789ab`,
+            // A host whose tool listing is from before the rename to Corabase.
+            "ui://rebase/app.html",
+            "ui://rebase/app.html?v=0123456789ab"
         ]) {
             const read = await call(app, bearer, "resources/read", { uri });
             expect(read.result?.contents).toEqual([expect.objectContaining({ uri, mimeType: MCP_APP_MIME_TYPE, text: APP.html })]);
         }
-        const unknown = await call(app, bearer, "resources/read", { uri: "ui://rebase/nope.html?v=0123456789ab" });
+        const unknown = await call(app, bearer, "resources/read", { uri: "ui://corabase/nope.html?v=0123456789ab" });
         expect(unknown.error?.code).toBe(-32002);
+    });
+
+    it("serves a views package from before the rename, whose view is ui://rebase/app.html, at the current address", async () => {
+        const { app } = buildApp({ apps: async () => [{ ...APP, uri: "ui://rebase/app.html" }] });
+        const bearer = await token("data:read");
+        expect(await toolNamed(app, bearer, "show_table")).toBeDefined();
+        const listed = await call(app, bearer, "resources/list");
+        expect(listed.result?.resources).toEqual([
+            expect.objectContaining({ uri: await versionedMcpAppUri(MCP_APP_URI, APP.html) })
+        ]);
     });
 
     it("hashes each loaded document once, however often the view is listed or read", async () => {
@@ -592,12 +605,12 @@ describe("@corabase/mcp-apps", () => {
 
 describe("the project's own view", () => {
     it("is served in place of the generic one where the project built it", () => {
-        const files: Record<string, string> = { "/app/frontend/dist/rebase-view.html": "<html>the project's admin</html>" };
-        const served = withProjectView([APP], ["/nope/rebase-view.html", "/app/frontend/dist/rebase-view.html"], file => files[file]);
+        const files: Record<string, string> = { "/app/frontend/dist/corabase-view.html": "<html>the project's admin</html>" };
+        const served = withProjectView([APP], ["/nope/corabase-view.html", "/app/frontend/dist/corabase-view.html"], file => files[file]);
         expect(served.map(view => [view.uri, view.html])).toEqual([[MCP_APP_URI, "<html>the project's admin</html>"]]);
     });
 
     it("leaves the generic view where the project built none", () => {
-        expect(withProjectView([APP], ["/nope/rebase-view.html"], () => undefined)).toEqual([APP]);
+        expect(withProjectView([APP], ["/nope/corabase-view.html"], () => undefined)).toEqual([APP]);
     });
 });

@@ -674,9 +674,10 @@ async function readPage(
  *
  * The base address. `/mcp` lists and advertises the view at this address
  * plus its document's version (`versionedMcpAppUri`), and reads it at any
- * version or none.
+ * version or none — and under its address from before the rename to Corabase,
+ * `ui://rebase/app.html`, which a host's older tool listing still names.
  */
-export const MCP_APP_URI = "ui://rebase/app.html";
+export const MCP_APP_URI = "ui://corabase/app.html";
 
 /**
  * A JSON Schema of an object, keeping only the properties `keep` allows (and

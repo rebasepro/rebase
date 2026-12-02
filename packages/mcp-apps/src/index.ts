@@ -20,7 +20,7 @@ export interface McpAppView {
 export const MCP_APPS: readonly McpAppView[] = [
     {
         // The URI show_table, show_record and show_app name (`MCP_APP_URI` in the server).
-        uri: "ui://rebase/app.html",
+        uri: "ui://corabase/app.html",
         name: "Corabase",
         description: "A project's tables, rows and counts, in the Corabase admin panel's own views, where the connection may read and change them.",
         html: appHtml

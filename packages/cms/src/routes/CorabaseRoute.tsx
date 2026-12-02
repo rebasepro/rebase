@@ -14,6 +14,7 @@ import {
 import { ErrorView, NotFoundPage, useCustomizationController, useTranslation, useUserConfigurationPersistence, useComponentOverride, useNavigationBlocker } from "@corabase/app";
 import { resolveCollectionOpenMode } from "../util/collection_open_mode";
 import { isPathWithinRecord } from "../util/navigation_utils";
+import { tabOfUrlSegment } from "../util/view_constants";
 import { UnsavedChangesDialog } from "@corabase/app";
 import { CenteredView, CircularProgressCenter } from "@corabase/ui";
 import { NavigationViewCollectionInternal, NavigationViewEntityCustomInternal, NavigationViewInternal } from "@corabase/app";
@@ -192,12 +193,12 @@ function CorabaseRouteContent() {
                     selectedTab = thirdEntry.view.key;
                 }
             }
-            // Fallback: check for unregistered tabs (e.g. __json, __rebase_history)
+            // Fallback: check for unregistered tabs (e.g. __json, __corabase_history)
             // that aren't parsed as navigation entries
             if (!selectedTab && (navigationEntries.length === 2) && lastEntityEntry) {
                 const trailingSegment = getPathAfterRecord(pathname, urlController.buildUrlCollectionPath(lastEntityEntry.path));
                 if (trailingSegment) {
-                    selectedTab = trailingSegment;
+                    selectedTab = tabOfUrlSegment(trailingSegment);
                 }
             }
             return <ResolvedCollectionView
@@ -288,13 +289,13 @@ function EntityFullScreenRoute({
     // Derive tab from navigation entries (works for registered custom views)
     let urlTab = getSelectedTabFromUrl(isNew, lastCustomView);
 
-    // Fallback: internal tabs like __json or __rebase_history aren't registered as
+    // Fallback: internal tabs like __json or __corabase_history aren't registered as
     // entity views, so the navigation parser ignores them. Check the raw pathname
     // for a trailing segment after the entity ID to catch those cases.
     if (!urlTab && recordUrl !== undefined) {
         const trailingSegment = getPathAfterRecord(pathname, recordUrl);
         if (trailingSegment && trailingSegment !== "edit") {
-            urlTab = trailingSegment;
+            urlTab = tabOfUrlSegment(trailingSegment);
         }
     }
 

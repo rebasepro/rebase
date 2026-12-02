@@ -220,7 +220,7 @@ function caseInsensitive(dir) {
 async function main() {
     // The real path: on macOS the temporary directory is behind a symlink
     // (/var → /private/var), and Vite works in real paths.
-    const base = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), "rebase-backend-guard-"));
+    const base = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), "corabase-backend-guard-"));
     const results = { forms: {}, clean: undefined, inlineOverwrite: undefined, dev: {}, mcpView: {}, caseInsensitive: caseInsensitive(base) };
     try {
         const forms = { ...FORMS };
@@ -275,7 +275,7 @@ async function main() {
                     logLevel: "silent",
                     build: { outDir: path.join(viewRoot, "frontend/dist"), emptyOutDir: true, minify: false }
                 });
-                results.mcpView[name] = { ok: true, view: fs.existsSync(path.join(viewRoot, "frontend/dist/rebase-view.html")) };
+                results.mcpView[name] = { ok: true, view: fs.existsSync(path.join(viewRoot, "frontend/dist/corabase-view.html")) };
             } catch (error) {
                 results.mcpView[name] = { ok: false, error: String(error instanceof Error ? error.message : error) };
             }

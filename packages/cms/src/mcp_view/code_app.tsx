@@ -52,12 +52,12 @@ type AppFactory = (require: (name: string) => object, module: { exports: Record<
 declare global {
     interface Window {
         /** Where an app's module lands when it is evaluated as a script. */
-        __rebaseApps?: Record<string, AppFactory>;
+        __corabaseApps?: Record<string, AppFactory>;
     }
 }
 
 /** The name a stack trace gives the app's code. */
-const APP_SOURCE_URL = "rebase-app.js";
+const APP_SOURCE_URL = "corabase-app.js";
 
 let loads = 0;
 
@@ -72,9 +72,9 @@ let loads = 0;
  */
 function evaluate(code: string): { factory: AppFactory; lineOffset: number } {
     const id = `app${++loads}`;
-    const registry = window.__rebaseApps ??= {};
+    const registry = window.__corabaseApps ??= {};
     const script = document.createElement("script");
-    script.textContent = `(window.__rebaseApps = window.__rebaseApps || {})[${JSON.stringify(id)}] = function (require, module, exports) {${code}\n};\n//# sourceURL=${APP_SOURCE_URL}`;
+    script.textContent = `(window.__corabaseApps = window.__corabaseApps || {})[${JSON.stringify(id)}] = function (require, module, exports) {${code}\n};\n//# sourceURL=${APP_SOURCE_URL}`;
     document.head.appendChild(script);
     script.remove();
     const loaded = registry[id];

@@ -144,7 +144,7 @@ import { corabaseManualChunks, corabaseMcpViewPlugin } from "@corabase/app/viteP
 ```
 
 `corabaseManualChunks` is the admin's `manualChunks` split; `corabaseMcpViewPlugin`
-builds the project's own MCP App view (`rebase-view.html`) beside the admin.
+builds the project's own MCP App view (`corabase-view.html`) beside the admin.
 
 ## Quick Start
 

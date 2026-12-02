@@ -34,7 +34,7 @@ const gzip = promisify(zlib.gzip);
  */
 export function corabasePrecompress(): Plugin {
     return {
-        name: "rebase:precompress",
+        name: "corabase:precompress",
         apply: "build",
         enforce: "post",
         async writeBundle(options, bundle) {

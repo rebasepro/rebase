@@ -95,12 +95,24 @@ export function withMcpAppVersion(baseUri: string, version: string): string {
  * A view address without its version: the base address that a hashed one, and
  * the bare one hosts held before versions, both name. `resources/read` serves
  * the current document for any version of a base it serves, so a host holding
- * an older tool listing gets the current view rather than a not-found.
+ * an older tool listing gets the current view rather than a not-found. An
+ * address under `ui://rebase/` names the same base under `ui://corabase/`.
  */
 export function mcpAppBaseUri(uri: string): string {
     const query = uri.indexOf("?");
-    return query === -1 ? uri : uri.slice(0, query);
+    const base = query === -1 ? uri : uri.slice(0, query);
+    return base.startsWith(LEGACY_MCP_APP_URI_PREFIX) ? MCP_APP_URI_PREFIX + base.slice(LEGACY_MCP_APP_URI_PREFIX.length) : base;
 }
+
+/** Where the framework's views live. */
+const MCP_APP_URI_PREFIX = "ui://corabase/";
+
+/**
+ * Where they lived before the rename to Corabase. A host holding an older tool
+ * listing, or a views package from before the rename, names this one; it reads
+ * as the same base ({@link mcpAppBaseUri}).
+ */
+const LEGACY_MCP_APP_URI_PREFIX = "ui://rebase/";
 
 /**
  * The `_meta` a tool that opens a view is listed with.
@@ -113,7 +125,10 @@ export function mcpAppToolMeta(resourceUri: string): Record<string, unknown> {
 }
 
 /** The file a project's admin build writes its own view to (`corabaseMcpViewPlugin`). */
-export const PROJECT_VIEW_FILE = "rebase-view.html";
+export const PROJECT_VIEW_FILE = "corabase-view.html";
+
+/** {@link PROJECT_VIEW_FILE} as a build from before the rename to Corabase wrote it; looked for after it. */
+export const LEGACY_PROJECT_VIEW_FILE = "rebase-view.html";
 
 /**
  * The views to serve, with the project's own document in place of the

@@ -433,6 +433,8 @@ describe("customizeTable's keys, as data", () => {
 
     it("recognises a customization by its brand", () => {
         expect(isTableCustomization({ brand: TABLE_CUSTOMIZATION_BRAND, table: "posts" })).toBe(true);
+        // Stamped by a copy of the package from before the rename to Corabase.
+        expect(isTableCustomization({ brand: "rebase.table-customization", table: "posts" })).toBe(true);
         expect(isTableCustomization({ table: "posts" })).toBe(false);
         expect(isTableCustomization(null)).toBe(false);
     });

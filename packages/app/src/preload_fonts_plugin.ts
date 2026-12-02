@@ -25,7 +25,7 @@ const DEFAULT_FONTS = [/^inter-latin-wght-normal-[\w-]+\.woff2$/];
 export function corabasePreloadFonts(fonts: RegExp[] = DEFAULT_FONTS): Plugin {
     let base = "/";
     return {
-        name: "rebase:preload-fonts",
+        name: "corabase:preload-fonts",
         apply: "build",
         configResolved(config) {
             base = config.base.endsWith("/") ? config.base : `${config.base}/`;

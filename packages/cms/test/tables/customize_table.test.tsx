@@ -51,7 +51,7 @@ describe("customizeTable", () => {
             name: "Blog Posts",
             fields: { content: { Field: CustomMarkdownEditor }, status: { enumLabels: { draft: "Draft" } } }
         });
-        expect(postsCms.brand).toBe("rebase.table-customization");
+        expect(postsCms.brand).toBe("corabase.table-customization");
         expect(postsCms.table).toBe("posts");
         expect(postsCms.name).toBe("Blog Posts");
         expect(postsCms.fields?.content?.Field).toBe(CustomMarkdownEditor);

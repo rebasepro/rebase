@@ -124,14 +124,14 @@ describe("corabaseBackendGuard in a real build", () => {
         const { guarded, control } = report.forms["outside-project"];
         expect(control).toEqual({ ok: true, leaked: true });
         expect(guarded.ok).toBe(false);
-        expect(guarded.error).toMatch(/\[rebase-backend-guard\] backend\/schema\/posts\.ts (is imported by|was requested)/);
+        expect(guarded.error).toMatch(/\[corabase-backend-guard\] backend\/schema\/posts\.ts (is imported by|was requested)/);
     });
 
     it.each(Object.entries(SHIPPING_FORMS))("%s: the control ships the hook file, the guarded build is refused", (form, importer) => {
         const { guarded, control } = report.forms[form];
         expect(control).toEqual({ ok: true, leaked: true });
         expect(guarded.ok).toBe(false);
-        expect(guarded.error).toContain("[rebase-backend-guard]");
+        expect(guarded.error).toContain("[corabase-backend-guard]");
         expect(guarded.error).toContain(`${importer} imports "`);
         expect(guarded.error).toContain("which resolves to backend/schema/posts.ts");
         expect(guarded.error).toContain("import type");
@@ -141,7 +141,7 @@ describe("corabaseBackendGuard in a real build", () => {
         const { guarded, control } = report.forms[form];
         expect(control).toEqual({ ok: true, leaked: true });
         expect(guarded.ok).toBe(false);
-        expect(guarded.error).toContain("[rebase-backend-guard]");
+        expect(guarded.error).toContain("[corabase-backend-guard]");
         expect(guarded.error).toContain(`${importer} ${how} "`);
         expect(guarded.error).toContain(`which resolves to ${file}`);
     });
@@ -150,21 +150,21 @@ describe("corabaseBackendGuard in a real build", () => {
         const { guarded, control } = report.forms[form];
         expect(control).toEqual({ ok: true, leaked: true });
         expect(guarded.ok).toBe(false);
-        expect(guarded.error).toContain("[rebase-backend-guard]");
+        expect(guarded.error).toContain("[corabase-backend-guard]");
         expect(guarded.error).toContain("backend/data/large.json");
     });
 
     it("a plugin that replaces the guard's assetsInlineLimit fails the build, naming the guard (security look 5, I-1)", () => {
         expect(report.inlineOverwrite.control.ok).toBe(true);
         expect(report.inlineOverwrite.guarded.ok).toBe(false);
-        expect(report.inlineOverwrite.guarded.error).toContain("[rebase-backend-guard] Another Vite plugin replaced build.assetsInlineLimit");
+        expect(report.inlineOverwrite.guarded.error).toContain("[corabase-backend-guard] Another Vite plugin replaced build.assetsInlineLimit");
     });
 
     it.each(SMALL_INLINED_FORMS)("%s: the control inlines the small backend file, the guarded build is refused", (form) => {
         const { guarded, control } = report.forms[form];
         expect(control).toEqual({ ok: true, leaked: true });
         expect(guarded.ok).toBe(false);
-        expect(guarded.error).toContain("[rebase-backend-guard]");
+        expect(guarded.error).toContain("[corabase-backend-guard]");
         expect(guarded.error).toContain("backend/data/small.png");
     });
 

@@ -30,7 +30,7 @@ function fakeClient() {
     });
     const app: AdminAppsClient = {
         request: async (method: string) => method === "resources/read"
-            ? { contents: [{ uri: "ui://rebase/app.html", text: "<html><head><title>v</title></head><body></body></html>" }] }
+            ? { contents: [{ uri: "ui://corabase/app.html", text: "<html><head><title>v</title></head><body></body></html>" }] }
             : {},
         callTool,
         forApp

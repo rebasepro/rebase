@@ -23,7 +23,10 @@ import {
     Typography
 } from "@corabase/ui";
 
-export const OPEN_COMMAND_PALETTE_EVENT = "rebase:open-command-palette";
+export const OPEN_COMMAND_PALETTE_EVENT = "corabase:open-command-palette";
+
+/** The event's name before the rename to Corabase, still listened for. */
+const LEGACY_OPEN_COMMAND_PALETTE_EVENT = "rebase:open-command-palette";
 
 export function openCommandPalette(): void {
     if (typeof window !== "undefined") {
@@ -99,9 +102,11 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
         const handleOpenEvent = () => setOpen(true);
         window.addEventListener("keydown", handleKeyDown);
         window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, handleOpenEvent);
+        window.addEventListener(LEGACY_OPEN_COMMAND_PALETTE_EVENT, handleOpenEvent);
         return () => {
             window.removeEventListener("keydown", handleKeyDown);
             window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, handleOpenEvent);
+            window.removeEventListener(LEGACY_OPEN_COMMAND_PALETTE_EVENT, handleOpenEvent);
         };
     }, []);
 

@@ -3,7 +3,19 @@
  */
 export const MAIN_TAB_VALUE = "__main_##Q$SC^#S6";
 export const JSON_TAB_VALUE = "__json";
-export const HISTORY_TAB_VALUE = "__rebase_history";
+export const HISTORY_TAB_VALUE = "__corabase_history";
+
+/**
+ * The history tab's value before the rename to Corabase. An address bookmarked
+ * then still opens the history tab ({@link tabOfUrlSegment}), and a table
+ * whose `entityViews` names it still gets the built-in view.
+ */
+export const LEGACY_HISTORY_TAB_VALUE = "__rebase_history";
+
+/** The tab a trailing address segment opens: the old history tab's value reads as the current one. */
+export function tabOfUrlSegment(segment: string): string {
+    return segment === LEGACY_HISTORY_TAB_VALUE ? HISTORY_TAB_VALUE : segment;
+}
 
 /**
  * The tab row belongs to the header band above the record, not to the record

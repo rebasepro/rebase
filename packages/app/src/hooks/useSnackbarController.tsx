@@ -77,4 +77,4 @@ export const useSnackbarController = () => {
 };
 
 let actionKeySeq = 0;
-const nextActionKey = () => `rebase-snackbar-action-${actionKeySeq++}`;
+const nextActionKey = () => `corabase-snackbar-action-${actionKeySeq++}`;

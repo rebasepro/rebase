@@ -7,7 +7,7 @@
  * handed this one view, a document with nothing in it.
  */
 export const MCP_APPS = [{
-    uri: "ui://rebase/collection-table.html",
+    uri: "ui://corabase/collection-table.html",
     name: "Collection table",
     description: "A stand-in for the built view.",
     html: "<!doctype html><html><body></body></html>"

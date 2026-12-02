@@ -105,7 +105,7 @@ export const MCP_VIEW_UTILITIES = `@import "tailwindcss/utilities" source(none);
  */
 export function mcpViewInlineIntoHtml(): Plugin {
     return {
-        name: "rebase-mcp-view-inline",
+        name: "corabase-mcp-view-inline",
         enforce: "post",
         generateBundle(_options, bundle) {
             for (const page of Object.values(bundle)) {
@@ -143,7 +143,7 @@ export function mcpViewInlineIntoHtml(): Plugin {
  */
 export function mcpViewWithoutLazyExtras(): Plugin {
     return {
-        name: "rebase-mcp-view-without-lazy-extras",
+        name: "corabase-mcp-view-without-lazy-extras",
         enforce: "pre",
         load(id) {
             if (/\/icons\/lucide_icon_map\.[jt]s$/.test(id)) return "export const icons = {};";
@@ -170,7 +170,7 @@ export function mcpViewWithoutLazyExtras(): Plugin {
  */
 export function mcpViewOneChunk(): Plugin {
     return {
-        name: "rebase-mcp-view-one-chunk",
+        name: "corabase-mcp-view-one-chunk",
         config(config) {
             withoutManualChunks(config.build?.rollupOptions?.output);
             withoutManualChunks(config.build?.rolldownOptions?.output);
