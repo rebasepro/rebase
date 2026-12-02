@@ -84,7 +84,7 @@ describe.skipIf(!dockerAvailable)("rls-check against a freshly provisioned scaff
     });
 
     it("recognises the deployment as Corabase, and cora_user as exposed", () => {
-        expect(result.platform).toBe("rebase");
+        expect(result.platform).toBe("corabase");
         expect(result.exposedRoles).toEqual(["PUBLIC", "cora_user"]);
         expect(result.diagnostics.degraded).toEqual([]);
         expect(result.diagnostics.unrecognizedGrantees).toEqual([]);

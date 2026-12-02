@@ -62,7 +62,7 @@ describe.skipIf(!dockerAvailable)("anonymous-write-allowed on a Corabase databas
     });
 
     it("is recognised as Corabase", () => {
-        expect(result.platform).toBe("rebase");
+        expect(result.platform).toBe("corabase");
     });
 
     it("reports the open insert, as heuristic, naming the API gate", () => {
