@@ -55,7 +55,7 @@
  *
  * ## The other half: the compose contract
  *
- * A scaffold's `docker-compose.yml` pins `rebasepro/server:${CORABASE_VERSION}`,
+ * A scaffold's `docker-compose.yml` pins `corabase/server:${CORABASE_VERSION}`,
  * and `init` writes its own version there too. Every `${VAR:?…}` in that file is
  * a variable compose *refuses to start without* — so if the image at that
  * version never reads it, the operator is made to set a value that does nothing.
@@ -482,7 +482,7 @@ export function checkTemplatePins({
             for (const name of requiredComposeVars(composeText)) {
                 if (readsEnvAt(tag, name)) continue;
                 problems.push(
-                    `${COMPOSE} refuses to start without ${name}, and rebasepro/server:${version} never reads it.\n`
+                    `${COMPOSE} refuses to start without ${name}, and corabase/server:${version} never reads it.\n`
                     + `      \`cora init\` writes CORABASE_VERSION=${version}, so that is the image a scaffold runs.\n`
                     + `      ${name} appears nowhere under ${SERVER_SRC} at ${where(tag)}: the operator is made to set\n`
                     + "      a value the container ignores. Drop the requirement, or bump the version so the image has it."

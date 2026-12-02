@@ -3,25 +3,22 @@
  * Can these Docker Hub credentials push to these repositories?
  *
  *     DOCKERHUB_USERNAME=… DOCKERHUB_TOKEN=… \
- *       node tooling/scripts/dockerhub-push-access.mjs corabase/server corabase/corabase
+ *       node tooling/scripts/dockerhub-push-access.mjs --require corabase/server corabase/corabase
  *
- * The runtime image and the Helm chart move from the `rebasepro` Docker Hub
- * namespace to `corabase`, and that namespace is an organization somebody has
- * to create by hand before anything can be pushed to it. Until then a release
- * keeps pushing `rebasepro/*` and skips `corabase/*`, and this is how it tells
- * which state it is in: it never fails a release, it reports.
- *
- * It asks the question the push itself would ask. Docker Hub's token service
- * hands out a registry token scoped to `repository:<repo>:pull,push`, and grants
- * `push` only when these credentials may write there, which covers every way of
- * not being ready: no such organization, an organization somebody else owns,
- * a token without write access, a token that expired. A repository that does
- * not exist yet still grants `push` to a member allowed to create it, because
- * the first push creates it.
+ * A release pushes the runtime image to `corabase/server` and the Helm chart to
+ * `corabase/corabase` on Docker Hub, and does so after npm publish and the tag,
+ * which cannot be taken back. So it asks first, the way the push itself would
+ * ask: Docker Hub's token service hands out a registry token scoped to
+ * `repository:<repo>:pull,push`, and grants `push` only when these credentials
+ * may write there. That covers every way of not being ready: a token for some
+ * other account, a namespace nobody created, a token without write access, a
+ * token that expired. A repository that does not exist yet still grants `push`
+ * to the account that owns the namespace, because the first push creates it.
  *
  * Prints one line per repository, and writes `ready=true|false` (true only when
  * every repository grants push) and `reason=…` to `$GITHUB_OUTPUT` when that is
- * set. Exits 0 whatever the answer; 2 only for a usage error.
+ * set. With `--require` it exits 1 unless every repository grants push;
+ * without it, 0 whatever the answer. 2 is a usage error.
  */
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -101,6 +98,17 @@ async function main() {
             process.env.GITHUB_OUTPUT,
             `ready=${ready}\nreason=${ready ? "push granted" : reasons.join("; ").replace(/\n/g, " ")}\n`
         );
+    }
+    if (!ready && process.argv.includes("--require")) {
+        console.error(
+            "\nThese Docker Hub credentials cannot push every repository above, so this release would\n" +
+            "publish to npm and push its tag, then fail at the image or chart push. Stopping first.\n" +
+            "DOCKERHUB_USERNAME must be the account that owns the namespace (corabase) and\n" +
+            "DOCKERHUB_TOKEN one of its personal access tokens with Read & Write access:\n" +
+            "  gh secret set DOCKERHUB_USERNAME -R corabase/corabase\n" +
+            "  gh secret set DOCKERHUB_TOKEN    -R corabase/corabase"
+        );
+        process.exit(1);
     }
 }
 

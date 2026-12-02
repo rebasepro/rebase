@@ -1,6 +1,6 @@
 # Fleet image only — deliberately NOT the repo's cloudbuild-runtime.yaml.
 #
-# That config also pushes `rebasepro/server:$_VERSION` and `:latest` to Docker
+# That config also pushes `corabase/server:$_VERSION` and `:latest` to Docker
 # Hub, and `latest` is what every self-hoster's scaffolded compose file pulls
 # when they have not pinned. This build exists to unbreak managed deploys on the
 # private fleet registry; moving a public tag to an unreleased canary is a

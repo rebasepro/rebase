@@ -70,7 +70,7 @@ const RULES = [
         // the page they were made from — and the replay landed with W5-07.
         re: /backend\/Dockerfile/,
         hint: "the scaffold ships no backend/Dockerfile — use `cora build` plus " +
-            "`FROM rebasepro/server:<version>` / `COPY dist-bundle /bundle`, the shape " +
+            "`FROM corabase/server:<version>` / `COPY dist-bundle /bundle`, the shape " +
             "self-hosting.md and hetzner.md use"
     }
 ];

@@ -98,7 +98,7 @@ Each workspace typechecks on its own, with its own `tsconfig.json`:
 
 There is no Dockerfile, and that is deliberate: `cora build` produces a
 **bundle** — your compiled tables, functions, crons and admin assets — and
-the published `rebasepro/server` image boots it. The artifact you self-host is
+the published `corabase/server` image boots it. The artifact you self-host is
 the artifact Corabase Cloud runs, so moving between them changes nothing in this
 repository.
 

@@ -41,6 +41,12 @@ moved {
 `corabase`; if you never set `name`, the plan renames the server, firewall,
 volume, primary IPs and SSH keys in place. Set `name = "rebase"` to keep them.
 
+The runtime image is now `corabase/server` (the `rebasepro` Docker Hub
+namespace is gone). The image is part of the server's cloud-init, so the first
+apply after moving to this module version replaces the server. The database
+lives on the data volume and the address is a primary IP, so both survive it;
+expect the downtime of one boot.
+
 Some names on the host itself still say `rebase`: the Postgres role and
 database, `/mnt/rebase-data`, and the `/opt/rebase-*` files. They are written
 into the server's cloud-init, and a change to cloud-init makes Hetzner replace
@@ -75,7 +81,7 @@ volume, so a restart costs a manifest check rather than a re-download and an
 **`image`** — an image with the bundle already inside:
 
 ```dockerfile
-FROM rebasepro/server:0.41.0
+FROM corabase/server:0.41.0
 COPY dist-bundle /bundle
 ```
 
@@ -229,7 +235,7 @@ Validated against hcloud provider 1.68.0 — `hcloud_primary_ip` only accepts
 | `name` | `string` | `corabase` | Name prefix for every created resource. |
 | `postgres_image` | `string` | `pgvector/pgvector:pg18` | Postgres image. pgvector's build of Postgres 18 — a `{ type: "vector" }` property compiles to VECTOR(n), which stock Postgres answers with `type "vector" does not exist`. Pinned to a major on purpose: a floating major turns a reboot into an incompatible data directory. |
 | `postgres_password` | `string` | `null` | Password for the `rebase` Postgres role. Generated if unset. Changing it after first boot does NOT change the existing role's password. |
-| `runtime_version` | `string` | `latest` | Tag of `rebasepro/server` to run. Ignored when `image` is set. Pin it; `latest` makes a reboot a version bump. |
+| `runtime_version` | `string` | `latest` | Tag of `corabase/server` to run. Ignored when `image` is set. Pin it; `latest` makes a reboot a version bump. |
 | `s3_access_key_id` | `string` | `null` | S3 access key ID. |
 | `s3_bucket` | `string` | `null` | S3-compatible bucket for uploads. Hetzner Object Storage lives in the same datacenters as the server — endpoint `https://<location>.your-objectstorage.com`. |
 | `s3_endpoint` | `string` | `null` | S3 endpoint URL. Defaults to Hetzner Object Storage in `location` when `s3_bucket` is set. |

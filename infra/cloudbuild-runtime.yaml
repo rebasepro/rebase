@@ -1,4 +1,4 @@
-# Build and push the platform runtime image — `rebasepro/server`.
+# Build and push the platform runtime image — `corabase/server`.
 #
 # ─── This is now the fallback, not the path ──────────────────────────────────
 #
@@ -34,7 +34,7 @@
 # stable release, `publish-runtime-image.yml` to repair a version that already
 # shipped. Both authenticate with repository secrets that work. This file does
 # not, and should not: what it is for is an image from a commit that is not a
-# release, and `rebasepro/server:latest` must never point at one of those.
+# release, and `corabase/server:latest` must never point at one of those.
 #
 # It DID have a Docker Hub step, reading `dockerhub-token` from Secret Manager —
 # a secret the Cloud Build service account cannot access, and has never been able

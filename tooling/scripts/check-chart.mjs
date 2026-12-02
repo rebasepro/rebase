@@ -844,7 +844,7 @@ const REFUSAL_CASES = [
     // `mode=image` refusal all pointed operators at it.
     ["url mode on a runtime that cannot fetch", [
         "--set", "bundle.mode=url", "--set", "bundle.url=https://example.com/b.tgz",
-        "--set", "image.repository=rebasepro/server", "--set", "image.tag=0.16.0"
+        "--set", "image.repository=corabase/server", "--set", "image.tag=0.16.0"
     ]],
     // An address the login route will not parse. `admin@localhost` was
     // quickstart.sh's default: it seeds without complaint and then 400s on every
@@ -855,9 +855,9 @@ const REFUSAL_CASES = [
         "--set", "config.adminEmail=admin@localhost",
         "--set", "config.adminPassword=a-perfectly-long-password"
     ]],
-    ["stock image with mode=image", ["--set", "image.repository=rebasepro/server"]],
-    // The same image under its post-rename Docker Hub name.
-    ["stock image (corabase/server) with mode=image", ["--set", "image.repository=corabase/server"]],
+    ["stock image (pre-rename name) with mode=image", ["--set", "image.repository=rebasepro/server"]],
+    // The same image under its post-rename Docker Hub name, which values.yaml defaults to.
+    ["stock image with mode=image", ["--set", "image.repository=corabase/server"]],
     ["units enabled without a split", ["--set", "functions.enabled=true"]],
     ["only and exclude together", [
         "--set", "split=true", "--set", "functions.enabled=true",

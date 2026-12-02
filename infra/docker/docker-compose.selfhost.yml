@@ -184,7 +184,7 @@ services:
       retries: 6
 
   api:
-    image: rebasepro/server:${CORABASE_VERSION:-latest}
+    image: corabase/server:${CORABASE_VERSION:-latest}
     restart: unless-stopped
     depends_on:
       db:
@@ -265,7 +265,7 @@ services:
       # and that variant needs to write into this mount.
       #
       # For a real deployment, prefer baking both into an image:
-      #     FROM rebasepro/server:${CORABASE_VERSION}
+      #     FROM corabase/server:${CORABASE_VERSION}
       #     COPY dist-bundle /bundle
       # Relative paths resolve against this file's directory, so the default is
       # the project root's `dist-bundle`, two levels up from infra/docker/. CORABASE_BUNDLE_DIR
@@ -296,7 +296,7 @@ services:
   # generated SDKs see exactly the URL surface they saw before the split.
   #
   # functions:
-  #   image: rebasepro/server:${CORABASE_VERSION:-latest}
+  #   image: corabase/server:${CORABASE_VERSION:-latest}
   #   restart: unless-stopped
   #   depends_on:
   #     db:
@@ -330,7 +330,7 @@ services:
   # this one to be the only place scheduled work runs.
   #
   # worker:
-  #   image: rebasepro/server:${CORABASE_VERSION:-latest}
+  #   image: corabase/server:${CORABASE_VERSION:-latest}
   #   restart: unless-stopped
   #   depends_on:
   #     db:

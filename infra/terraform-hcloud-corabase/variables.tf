@@ -33,7 +33,7 @@ variable "image" {
   description = <<-EOT
     A container image with the bundle already baked in:
 
-        FROM rebasepro/server:0.41.0
+        FROM corabase/server:0.41.0
         COPY dist-bundle /bundle
 
     Preferred for production — the deployment then has no runtime dependency on
@@ -44,7 +44,7 @@ variable "image" {
 }
 
 variable "runtime_version" {
-  description = "Tag of `rebasepro/server` to run. Ignored when `image` is set. Pin it; `latest` makes a reboot a version bump."
+  description = "Tag of `corabase/server` to run. Ignored when `image` is set. Pin it; `latest` makes a reboot a version bump."
   type        = string
   default     = "latest"
 }

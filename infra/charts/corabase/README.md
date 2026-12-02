@@ -5,7 +5,7 @@ Same idea, same image, same bundle: the runtime is the image, your project is th
 bundle, and upgrading Corabase is a tag change.
 
 ```bash
-helm install corabase oci://registry-1.docker.io/rebasepro/rebase \
+helm install corabase oci://registry-1.docker.io/corabase/corabase \
   --set config.databaseUrl='postgres://user:pass@host:5432/db' \
   --set config.jwtSecret="$(openssl rand -hex 32)" \
   --set config.serviceKey="$(openssl rand -hex 32)" \
@@ -60,7 +60,7 @@ render time as before.
 
 | `bundle.mode` | How | When |
 |---|---|---|
-| `image` (default) | You build `FROM rebasepro/server` with `COPY dist-bundle /bundle` and set `image.repository` | Almost always. One artifact, immutable, no runtime dependency on a URL staying up |
+| `image` (default) | You build `FROM corabase/server` with `COPY dist-bundle /bundle` and set `image.repository` | Almost always. One artifact, immutable, no runtime dependency on a URL staying up |
 | `url` | Stock image; the runtime downloads a tarball at every pod start. **Needs a runtime above 0.16.0** — the chart refuses older ones, which cannot fetch. | A control plane that ships bundles out of band |
 
 ## One process, or several
@@ -239,21 +239,16 @@ Set `sharedState.channelBusConfigured: true` to assert you have — the chart us
 it only to decide whether to warn. Ordinary collection subscriptions are
 unaffected; those go through Postgres CDC.
 
-## Where the chart is published, and its two names
+## Upgrading a release installed from the `rebase` chart
 
-The chart in this directory is named `corabase`. Every release pushes it to
-`oci://registry-1.docker.io/corabase/corabase` once the `corabase` Docker Hub
-organization exists and the release can push to it, and until then it is not
-pushed there at all. Every release also pushes the same templates under the
-chart's pre-rename name, `rebase`, to `oci://registry-1.docker.io/rebasepro/rebase`,
-which is the address the install above uses, and keeps doing so after the move,
-so a pinned `helm upgrade` against it never breaks.
+Up to 0.41 the chart was named `rebase` and published at
+`oci://registry-1.docker.io/rebasepro/rebase`. That namespace is gone; the chart
+is now `corabase`, at `oci://registry-1.docker.io/corabase/corabase`.
 
 The name is part of every object the chart renders: resources are called
 `<release>-<chart name>-…` and the `app.kubernetes.io/name` selector label is the
-chart name. A release installed from `rebasepro/rebase` therefore keeps its
-names on `rebasepro/rebase`. To move it to `corabase/corabase` without
-replacing anything, keep the old name:
+chart name. To upgrade a release installed from the old chart without replacing
+anything, keep the name it was installed with:
 
 ```bash
 helm upgrade <release> oci://registry-1.docker.io/corabase/corabase \
@@ -262,14 +257,19 @@ helm upgrade <release> oci://registry-1.docker.io/corabase/corabase \
 
 Without `nameOverride`, the upgrade creates every Deployment, Service and
 Secret under the new name and deletes the old ones, and anything outside the
-release that names an old Service has to follow.
+release that names an old Service has to follow. The pods' container is called
+`corabase` either way (it was `rebase`), so `kubectl logs -c` needs the new name.
+
+The runtime image moved the same way, from `rebasepro/server` to
+`corabase/server`. A release that pins `image.repository=rebasepro/server`
+must change it.
 
 ## Status
 
 Rendered and linted against Helm v4, and every refusal above is verified to
 fire.
 
-`rebasepro/server` **is** published now, which makes the older caveat here
+`corabase/server` **is** published now, which makes the older caveat here
 misleading rather than merely stale: it said url mode could not be exercised
 because the image was unavailable, and a reader took that as the only obstacle.
 The real one was that no released runtime could fetch a bundle from a URL, and

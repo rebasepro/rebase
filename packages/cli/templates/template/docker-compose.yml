@@ -107,8 +107,10 @@ services:
       - "log_min_duration_statement=1000"
 
   # ── The Corabase runtime, booting your bundle ──────────────────────────
+  # A project scaffolded before 0.42 names the image rebasepro/server: here.
+  # That Docker Hub namespace is gone; the image is corabase/server.
   api:
-    image: rebasepro/server:${CORABASE_VERSION:-latest}
+    image: corabase/server:${CORABASE_VERSION:-latest}
     restart: unless-stopped
     depends_on:
       db:

@@ -22,7 +22,7 @@
  * breaks the boot fails here rather than after a release. Point it at a
  * published tag instead when that is what you want to test:
  *
- *     CORABASE_IMAGE=rebasepro/server:0.41.0 node --import tsx tooling/scripts/verify-selfhost-docker.mts
+ *     CORABASE_IMAGE=corabase/server:0.41.0 node --import tsx tooling/scripts/verify-selfhost-docker.mts
  *
  * Needs Docker, and takes minutes rather than seconds — it belongs in the `e2e`
  * job, not in the sequential `checks` job where a slow step delays every gate
@@ -140,7 +140,7 @@ let image = process.env.CORABASE_IMAGE;
 if (image) {
     check(`using ${image}`, true, "CORABASE_IMAGE was set, so nothing is built");
 } else {
-    image = `rebasepro/server:verify-${process.pid}`;
+    image = `corabase/server:verify-${process.pid}`;
     console.log("  building from infra/docker/server.Dockerfile (set CORABASE_IMAGE to skip)…");
     const built = run("docker", ["build", "-f", "infra/docker/server.Dockerfile", "-t", image, "."]);
     check("image builds from this commit", built.status === 0);
@@ -250,11 +250,11 @@ fs.writeFileSync(envFile, [
     ""
 ].join("\n"), { mode: 0o600 });
 
-// The compose file names `rebasepro/server:${CORABASE_VERSION}`; a locally built
+// The compose file names `corabase/server:${CORABASE_VERSION}`; a locally built
 // tag with a different repository would not be reachable that way, so the
 // image is retagged rather than the compose file being parameterised further.
-if (!process.env.CORABASE_IMAGE && !image.startsWith("rebasepro/server:")) {
-    run("docker", ["tag", image, `rebasepro/server:${image.split(":").pop()}`], { quiet: true });
+if (!process.env.CORABASE_IMAGE && !image.startsWith("corabase/server:")) {
+    run("docker", ["tag", image, `corabase/server:${image.split(":").pop()}`], { quiet: true });
 }
 
 // ── Up ───────────────────────────────────────────────────────────────────────

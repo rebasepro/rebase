@@ -2,7 +2,7 @@ locals {
   # Exactly one of these decides how the project reaches the runtime. The
   # precondition on hcloud_server enforces it; this just names the outcome.
   uses_bundle_url = var.bundle_url != null
-  runtime_image   = coalesce(var.image, "rebasepro/server:${var.runtime_version}")
+  runtime_image   = coalesce(var.image, "corabase/server:${var.runtime_version}")
 
   # Can the pinned runtime fetch its own bundle?
   #
@@ -468,7 +468,7 @@ resource "hcloud_server" "this" {
       condition     = var.bundle_url == null || var.image != null || local.runtime_can_fetch_bundle
       error_message = <<-EOT
         `bundle_url` needs a runtime that fetches its own bundle, and
-        `rebasepro/server:${var.runtime_version}` cannot.
+        `corabase/server:${var.runtime_version}` cannot.
 
         This module sets CORABASE_BUNDLE_URL and relies on the runtime to download
         the tarball at boot. That landed after 0.16.0. At or below it the

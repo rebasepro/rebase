@@ -5,10 +5,10 @@
 # separable: the image can be rebuilt for a security patch and every project
 # running on it picks that up on restart, without anyone rebuilding an app.
 #
-#   docker run -v ./dist-bundle:/bundle -e DATABASE_URL=... rebasepro/server
+#   docker run -v ./dist-bundle:/bundle -e DATABASE_URL=... corabase/server
 #
 # Build from the repository root:
-#   docker build -f infra/docker/server.Dockerfile -t rebasepro/server:0.17.3 .
+#   docker build -f infra/docker/server.Dockerfile -t corabase/server:0.17.3 .
 
 # ── Stage 1: build the workspace packages ────────────────────────────────────
 #

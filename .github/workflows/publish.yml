@@ -394,15 +394,16 @@ jobs:
             echo ""
             echo "This release would publish to npm and push a tag, then fail at the Docker Hub"
             echo "login — leaving a version whose scaffolded docker-compose.yml pulls"
-            echo "rebasepro/server:<version>, an image that would not exist, and whose Kubernetes"
+            echo "corabase/server:<version>, an image that would not exist, and whose Kubernetes"
             echo "guide names a chart nobody pushed. Stopping first."
             echo ""
             echo "Set them once, then re-run:"
             echo "  gh secret set DOCKERHUB_USERNAME -R ${{ github.repository }}"
             echo "  gh secret set DOCKERHUB_TOKEN    -R ${{ github.repository }}"
             echo ""
-            echo "The token needs Read & Write on rebasepro/server, and on the rebasepro"
-            echo "namespace for the OCI chart."
+            echo "They are the Docker Hub account corabase and a personal access token of"
+            echo "that account with Read & Write access: it pushes corabase/server and the"
+            echo "OCI chart corabase/corabase."
           fi
 
           if [ -n "$fleet_missing" ]; then
@@ -426,35 +427,19 @@ jobs:
             exit 1
           fi
 
-      # ── The corabase Docker Hub namespace, if it is ready ───────
-      #
-      # The image and the chart are moving from `rebasepro/*` to `corabase/*`
-      # (`corabase/server`, `corabase/corabase`). The `corabase` organization has
-      # to be created on Docker Hub by hand, and until it is, and these
-      # credentials can write to it, a release pushes `rebasepro/*` exactly as
-      # before and skips `corabase/*` with a warning. It never fails a release:
-      # every compose file, chart default and guide still pulls `rebasepro/*`,
-      # so a missing `corabase/*` copy breaks nobody. The switch is described in
-      # `.github/internal/PUBLISHING.md`.
-      #
-      # Decided here, before npm, so that the credentials it reads are named
-      # before the first irreversible step like every other registry secret
-      # (`check:runtime-image` holds that), and so the run's log says up front
-      # which namespaces this release will reach.
-      #
-      # `DOCKERHUB_CORABASE_*` exist in case the new organization gets a token of
-      # its own; without them the existing Docker Hub credentials are tried.
-      - name: Can this release push to the corabase Docker Hub namespace?
-        id: corabase-hub
-        continue-on-error: true
+      # A present secret is not a usable one: 0.14.1 had both and its token had
+      # expired. And since the rename the image and chart live under the
+      # `corabase` Docker Hub account (`corabase/server`, `corabase/corabase`),
+      # so a token for any other account authenticates and is then refused at
+      # the push, after npm and the tag. Ask Docker Hub now, while stopping
+      # costs nothing: its token service grants `push` on both repositories only
+      # to credentials that can write there.
+      - name: Check the Docker Hub token can push corabase/server and the chart
+        if: ${{ !inputs.dry_run }}
         env:
-          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_CORABASE_USERNAME || secrets.DOCKERHUB_USERNAME }}
-          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_CORABASE_TOKEN || secrets.DOCKERHUB_TOKEN }}
-        run: |
-          node tooling/scripts/dockerhub-push-access.mjs corabase/server corabase/corabase
-          if ! grep -q '^ready=true$' "$GITHUB_OUTPUT"; then
-            echo "::warning::Not pushing corabase/server or corabase/corabase this release; rebasepro/server and rebasepro/rebase are pushed as usual. See .github/internal/PUBLISHING.md, 'The corabase Docker Hub namespace'."
-          fi
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: node tooling/scripts/dockerhub-push-access.mjs --require corabase/server corabase/corabase
 
       - name: Configure git
         run: |
@@ -734,14 +719,15 @@ jobs:
 
       # ── Self-host runtime image ─────────────────────────────
       #
-      # `rebasepro/server` is the image the scaffolded `docker-compose.yml` tells
-      # every new project to pull (`corabase/server` once the switch described in
-      # `.github/internal/PUBLISHING.md` is made; it is mirrored below meanwhile), with `CORABASE_VERSION` pinned to the version
-      # released just above. Until this step existed nothing published it on a
+      # `corabase/server` is the image the scaffolded `docker-compose.yml` tells
+      # every new project to pull, with `CORABASE_VERSION` pinned to the version
+      # released just above. (Up to 0.41 it was `rebasepro/server`; that Docker
+      # Hub namespace is gone.) Until this step existed nothing published it on a
       # release: `cloudbuild-runtime.yaml` has had a Docker Hub push for months,
       # but it runs only when a human types `gcloud builds submit`, and nobody did.
       # So 0.13.0 shipped a compose file whose first command ends at
-      # `pull access denied for rebasepro/server, repository does not exist`.
+      # `pull access denied for rebasepro/server, repository does not exist` (the
+      # image's name then).
       #
       # It publishes AFTER npm and the tag on purpose. The image installs the
       # framework from a bundle's own `deps.declared` at boot, so a self-hoster's
@@ -819,8 +805,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: |
-            rebasepro/server:${{ steps.version.outputs.version }}
-            rebasepro/server:latest
+            corabase/server:${{ steps.version.outputs.version }}
+            corabase/server:latest
             ${{ env.FLEET_IMAGE }}:${{ steps.version.outputs.version }}-${{ steps.bump.outputs.sha }}
           # The compose file resolves `${CORABASE_VERSION:-latest}`, so `latest`
           # has to keep moving or a project that clears the variable pulls
@@ -835,42 +821,6 @@ jobs:
       - name: Verify the image is pullable
         if: ${{ !inputs.dry_run }}
         run: node tooling/scripts/check-runtime-image.mjs --live --version "${{ steps.version.outputs.version }}"
-
-      # The same bytes under the new name: `imagetools create` writes a manifest
-      # list that points at the digests just pushed, so `corabase/server:<v>` and
-      # `rebasepro/server:<v>` are one image, not two builds. Only when the probe
-      # above found the namespace writable, and never fatal: the release's
-      # promises are all made in `rebasepro/server`, which is already verified.
-      - name: Log in to Docker Hub for the corabase namespace
-        if: ${{ !inputs.dry_run && steps.corabase-hub.outputs.ready == 'true' }}
-        continue-on-error: true
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_CORABASE_USERNAME || secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_CORABASE_TOKEN || secrets.DOCKERHUB_TOKEN }}
-
-      - name: Mirror the runtime image to corabase/server
-        id: corabase-image
-        if: ${{ !inputs.dry_run && steps.corabase-hub.outputs.ready == 'true' }}
-        continue-on-error: true
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          set -euo pipefail
-          docker buildx imagetools create \
-            --tag "corabase/server:${VERSION}" \
-            --tag "corabase/server:latest" \
-            "rebasepro/server:${VERSION}"
-          # Asked anonymously, as a self-hoster's daemon would: a repository the
-          # first push created can be private, and then nobody else can pull it.
-          docker logout >/dev/null 2>&1 || true
-          docker buildx imagetools inspect "corabase/server:${VERSION}" >/dev/null
-          echo "corabase/server:${VERSION} is pullable"
-
-      - name: Report a corabase/server mirror that did not land
-        if: ${{ !inputs.dry_run && steps.corabase-hub.outputs.ready == 'true' && steps.corabase-image.outcome != 'success' }}
-        run: |
-          echo "::warning::corabase/server:${{ steps.version.outputs.version }} was not published or is not publicly pullable (is the repository public?). rebasepro/server is unaffected. Repair: docker buildx imagetools create -t corabase/server:${{ steps.version.outputs.version }} -t corabase/server:latest rebasepro/server:${{ steps.version.outputs.version }}"
 
       # The same claim for the private tag, asked of the registry rather than of
       # the build log — which says "naming to <tag> done" for a purely local
@@ -957,14 +907,6 @@ jobs:
           # use is a guide making a promise nobody checks.
           version: v4.2.4
 
-      #
-      # The chart is named `corabase`, and helm pushes a chart to
-      # `<namespace>/<chart name>`, so the chart is packaged twice: as itself,
-      # for `corabase/corabase`, and under its pre-rename name `rebase`, for
-      # `rebasepro/rebase`, which every guide still installs from and which
-      # keeps receiving releases after the move. The name is also what every
-      # rendered object is called after, so a release installed from
-      # `rebasepro/rebase` keeps its object names on every upgrade from there.
       - name: Package and push the Helm chart
         if: ${{ !inputs.dry_run }}
         env:
@@ -977,13 +919,9 @@ jobs:
           # not reach it.
           echo "$DOCKERHUB_TOKEN" | helm registry login registry-1.docker.io \
             --username "$DOCKERHUB_USERNAME" --password-stdin
+          # helm pushes a chart to `<namespace>/<chart name>`: corabase/corabase.
           helm package infra/charts/corabase --destination /tmp/chart
-          mkdir -p /tmp/chart-legacy
-          cp -R infra/charts/corabase /tmp/chart-legacy/rebase
-          sed -i 's/^name: corabase$/name: rebase/' /tmp/chart-legacy/rebase/Chart.yaml
-          grep -q '^name: rebase$' /tmp/chart-legacy/rebase/Chart.yaml
-          helm package /tmp/chart-legacy/rebase --destination /tmp/chart
-          helm push "/tmp/chart/rebase-${VERSION}.tgz" oci://registry-1.docker.io/rebasepro
+          helm push "/tmp/chart/corabase-${VERSION}.tgz" oci://registry-1.docker.io/corabase
 
       # Same reasoning as the image: a push that reported success and an artifact
       # a stranger can actually pull are different claims.
@@ -997,39 +935,13 @@ jobs:
           # helm writes the tarball through a temp file *inside* --destination
           # and does not create that directory: without this the pull succeeds,
           # prints the digest, and then dies on
-          # "open /tmp/chart-verify/rebase-<v>.tgz<random>: no such file or
+          # "open /tmp/chart-verify/<chart>-<v>.tgz<random>: no such file or
           # directory" — which reads as an unpullable chart and failed the 0.16.0
           # release *after* npm, the tag and both images had already gone out.
           mkdir -p /tmp/chart-verify
-          helm pull oci://registry-1.docker.io/rebasepro/rebase \
-            --version "$VERSION" --destination /tmp/chart-verify
-          test -f "/tmp/chart-verify/rebase-${VERSION}.tgz"
-
-      # The chart under its own name, in the new namespace, on the same terms
-      # as the image mirror: only when the namespace is writable, never fatal.
-      - name: Push the Helm chart to corabase/corabase
-        id: corabase-chart
-        if: ${{ !inputs.dry_run && steps.corabase-hub.outputs.ready == 'true' }}
-        continue-on-error: true
-        env:
-          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_CORABASE_USERNAME || secrets.DOCKERHUB_USERNAME }}
-          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_CORABASE_TOKEN || secrets.DOCKERHUB_TOKEN }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          set -euo pipefail
-          echo "$DOCKERHUB_TOKEN" | helm registry login registry-1.docker.io \
-            --username "$DOCKERHUB_USERNAME" --password-stdin
-          helm push "/tmp/chart/corabase-${VERSION}.tgz" oci://registry-1.docker.io/corabase
-          helm registry logout registry-1.docker.io || true
-          mkdir -p /tmp/chart-verify-corabase
           helm pull oci://registry-1.docker.io/corabase/corabase \
-            --version "$VERSION" --destination /tmp/chart-verify-corabase
-          test -f "/tmp/chart-verify-corabase/corabase-${VERSION}.tgz"
-
-      - name: Report a corabase/corabase chart that did not land
-        if: ${{ !inputs.dry_run && steps.corabase-hub.outputs.ready == 'true' && steps.corabase-chart.outcome != 'success' }}
-        run: |
-          echo "::warning::The chart was not published to oci://registry-1.docker.io/corabase/corabase, or is not publicly pullable (is the repository public?). rebasepro/rebase is unaffected."
+            --version "$VERSION" --destination /tmp/chart-verify
+          test -f "/tmp/chart-verify/corabase-${VERSION}.tgz"
 
       # ── The stranger's first run, against the registry ──────
       #

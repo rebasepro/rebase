@@ -4,7 +4,7 @@
 #
 # ## What this is for
 #
-# `publish.yml` pushes `rebasepro/server` to two registries: Docker Hub, which
+# `publish.yml` pushes `corabase/server` to two registries: Docker Hub, which
 # self-hosters pull, and a private Artifact Registry repository, which is the
 # only place Corabase Cloud looks. The Docker Hub half authenticates with a token
 # in a repository secret. The Artifact Registry half cannot: a service-account

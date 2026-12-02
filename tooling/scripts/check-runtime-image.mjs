@@ -115,7 +115,7 @@ function automatedWorkflows() {
         .filter(w => /^on:/m.test(w.text) && /^\s*(push|release|schedule):/m.test(w.text));
 }
 
-/** `image: rebasepro/server:${CORABASE_VERSION:-latest}` → `rebasepro/server` */
+/** `image: corabase/server:${CORABASE_VERSION:-latest}` → `corabase/server` */
 function imageRefsIn(text) {
     const refs = [];
     for (const line of text.split("\n")) {

@@ -68,14 +68,14 @@ Unless asked for that exact release, never run:
 - `gh workflow run publish.yml` on any channel, **including a dry run**
 - `git tag v*`, or pushing a tag
 - the version-bump scripts
-- anything that pushes an image or chart to a registry under `rebasepro/` or `corabase/`
+- anything that pushes an image or chart to a registry under `corabase/`
 
 Pushing to `main` runs CI only. Canaries are published by
 `gh workflow run publish.yml -f channel=canary`, like any other release.
 
 The reason it is absolute: a published npm version cannot be unpublished, a pushed
 tag is already on the branch, and every scaffolded project pulls
-`rebasepro/server:<version>` (`corabase/server` after the move). None of it can be undone.
+`corabase/server:<version>`. None of it can be undone.
 
 **Even with consent, release only a commit CI passed.** Check
 `gh run list --workflow ci.yml --branch main --limit 3` first: publish.yml

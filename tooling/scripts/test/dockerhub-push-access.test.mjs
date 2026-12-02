@@ -1,7 +1,7 @@
 /**
- * The release pushes `corabase/*` to Docker Hub only when the credentials can
- * write there, and keeps pushing `rebasepro/*` either way. These pin the
- * decision, which is the half of it that never meets the network.
+ * A release asks Docker Hub whether its credentials can push `corabase/server`
+ * and the chart before it publishes anything, and stops when they cannot.
+ * These pin that decision, the half of it that never meets the network.
  */
 import test from "node:test";
 import assert from "node:assert/strict";

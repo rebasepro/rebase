@@ -19,7 +19,7 @@
 # the value to change.
 
 image:
-  repository: rebasepro/server
+  repository: corabase/server
   # Defaults to .Chart.appVersion. Pin it for a real deployment.
   tag: ""
   pullPolicy: IfNotPresent
@@ -30,7 +30,7 @@ image:
 # The runtime is the image; your project is the bundle (`cora build` →
 # ./dist-bundle). Two ways to get it into the pod:
 #
-#   mode: image  — you built an image FROM rebasepro/server with the bundle
+#   mode: image  — you built an image FROM corabase/server with the bundle
 #                  baked in (COPY dist-bundle /bundle). Set image.repository to
 #                  yours. Nothing else to configure; this is the sturdiest.
 #   mode: url    — the stock image, and the runtime fetches the tarball itself

@@ -1162,22 +1162,22 @@ timeout: 10000 });
         // Build the runtime image THIS checkout produces, under the tag the
         // scaffolded compose file names.
         //
-        // The compose file says `image: rebasepro/server:${CORABASE_VERSION}` and
+        // The compose file says `image: corabase/server:${CORABASE_VERSION}` and
         // nothing else, because a self-hoster pulls a published image rather
         // than building one. Letting CI pull it too would invert what this test
         // is for: it would validate the last *release* while the code under test
         // sat unexercised, pass even if this commit broke the runtime, and fail
         // whenever a version simply had not been published yet — which is how it
-        // failed with `pull access denied for rebasepro/server`.
+        // failed with `pull access denied for rebasepro/server` (its name then).
         //
         // Building from infra/docker/server.Dockerfile is what makes Step 9 a test.
         // Compose's default pull policy is `missing`, so a locally tagged image
         // is used as-is and no registry is contacted.
         const runtimeVersion = readEnvVar(projectPath, "CORABASE_VERSION") ?? "latest";
-        console.log(`Building the runtime image from this checkout (rebasepro/server:${runtimeVersion})...`);
+        console.log(`Building the runtime image from this checkout (corabase/server:${runtimeVersion})...`);
         await execa("docker", [
             "build",
-            "-t", `rebasepro/server:${runtimeVersion}`,
+            "-t", `corabase/server:${runtimeVersion}`,
             "-f", "infra/docker/server.Dockerfile",
             "."
         ], {
@@ -1203,7 +1203,7 @@ timeout: 10000 });
         // not there, but not a build that fails inside `pnpm install` and not a
         // container that starts and answers nothing. Booting one belongs here,
         // and would need the ejected image built from this project's own
-        // sources — the step above builds `rebasepro/server`, which an ejected
+        // sources — the step above builds `corabase/server`, which an ejected
         // project does not use.
         console.log("Building any compose-declared services...");
         await execa("docker", ["compose", "build"], {
