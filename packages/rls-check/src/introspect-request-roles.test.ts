@@ -16,7 +16,7 @@ describe("resolveRequestRoles", () => {
         expect(resolveRequestRoles(["acme_prod_user"], "other_role")).toEqual(["acme_prod_user"]);
     });
 
-    it("reads the roles a Corabase boot recorded in cora.schema_meta", () => {
+    it("reads the roles a Corabase boot recorded in corabase.schema_meta", () => {
         expect(resolveRequestRoles(undefined, "authenticated, anon")).toEqual(["authenticated", "anon"]);
         expect(resolveRequestRoles([], "acme_prod_user")).toEqual(["acme_prod_user"]);
     });

@@ -1,7 +1,7 @@
 /**
  * A scheduled SQL job takes `database:write`, not just `cron:write`.
  *
- * `cora.cron_jobs` rows of kind `"sql"` run their statement as the server's
+ * `corabase.cron_jobs` rows of kind `"sql"` run their statement as the server's
  * own database connection, past every policy — the SQL console's power on a
  * schedule. The routes sat behind the cron surface's gate alone, so a key
  * minted to pause and trigger jobs could schedule a `DROP TABLE`. Writing a SQL

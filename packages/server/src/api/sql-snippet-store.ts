@@ -1,5 +1,5 @@
 /**
- * The SQL console's saved snippets, kept in `cora.sql_snippets` so they
+ * The SQL console's saved snippets, kept in `corabase.sql_snippets` so they
  * follow a person from browser to browser and can be shared with the team.
  *
  * Who sees one is its `visibility`: `personal` (its owner) or `team` (everyone
@@ -63,7 +63,7 @@ export interface SqlSnippetStore {
     remove(id: string, viewer: SqlSnippetViewer): Promise<boolean>;
 }
 
-const TABLE = "cora.sql_snippets";
+const TABLE = "corabase.sql_snippets";
 
 /** The most snippets one person keeps: a place for queries, not storage. */
 export const MAX_SQL_SNIPPETS_PER_OWNER = 500;
@@ -106,7 +106,7 @@ export function createSqlSnippetStore(exec: SqlExec): SqlSnippetStore {
 
     /** The table, made on first use, and closed to end users every time it is made ready. */
     const ensure = () => ready ??= (async () => {
-        await ddl.ensureObject("Creating schema cora", "CREATE SCHEMA IF NOT EXISTS cora");
+        await ddl.ensureObject("Creating schema corabase", "CREATE SCHEMA IF NOT EXISTS corabase");
         await ddl.ensureObject(`Creating ${TABLE}`, `
             CREATE TABLE IF NOT EXISTS ${TABLE} (
                 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -120,10 +120,10 @@ export function createSqlSnippetStore(exec: SqlExec): SqlSnippetStore {
             )`);
         if (!await ddl.isReadable(TABLE)) {
             ready = undefined;
-            throw new SqlSnippetError("Saved snippets need the cora.sql_snippets table, and this backend could not create it "
+            throw new SqlSnippetError("Saved snippets need the corabase.sql_snippets table, and this backend could not create it "
                 + "(is provisioning off?). Create it with the server's schema tooling, then try again.");
         }
-        await ddl.step("Revoking end-user access to sql_snippets", () => exec(revokeInternalTableSql("cora", "sql_snippets")));
+        await ddl.step("Revoking end-user access to sql_snippets", () => exec(revokeInternalTableSql("corabase", "sql_snippets")));
     })();
 
     return {

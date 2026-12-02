@@ -287,13 +287,13 @@ describe("cora verify: rules Postgres refuses to expand (42P17)", () => {
             "\"team_members\" rls[1] (delete)"
         ]);
         const [update] = recursions;
-        expect(update.message).toContain("reads its own table, cora.team_members, in a sub-select");
+        expect(update.message).toContain("reads its own table, corabase.team_members, in a sub-select");
         expect(update.message).toContain("for relation \"team_members\"");
-        expect(update.message).toContain("every update of cora.team_members");
+        expect(update.message).toContain("every update of corabase.team_members");
         expect(update.message).toContain("42P17");
         expect(update.message).toContain("(SELECT cora.uid())");
         expect(update.fix).toContain("SECURITY DEFINER");
-        expect(update.fix).toContain("FROM cora.team_members");
+        expect(update.fix).toContain("FROM corabase.team_members");
         expect(report.steps.find(s => s.id === "rls")?.status).toBe("failed");
     });
 
@@ -309,9 +309,9 @@ describe("cora verify: rules Postgres refuses to expand (42P17)", () => {
         schema([teams, members]);
         const recursions = (await verify()).findings.filter(f => f.check === "rls-policy-recursion");
         expect(recursions).toEqual([expect.objectContaining({ severity: "error", table: "team_members", path: "team_members.rls[1]" })]);
-        expect(recursions[0].message).toContain("reads cora.teams in a sub-select, whose read policy");
-        expect(recursions[0].message).toContain("reads cora.team_members back");
-        expect(recursions[0].message).toContain("every insert into cora.team_members");
+        expect(recursions[0].message).toContain("reads corabase.teams in a sub-select, whose read policy");
+        expect(recursions[0].message).toContain("reads corabase.team_members back");
+        expect(recursions[0].message).toContain("every insert into corabase.team_members");
     });
 
     it("passes the same rule once the read is a SECURITY DEFINER function's", async () => {

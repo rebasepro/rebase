@@ -104,7 +104,7 @@ describe("the shipped schemas", () => {
         for (const preset of PRESETS) {
             const shipped = fs.readFileSync(shippedSchemaPath(preset), "utf-8");
             expect(shipped).not.toContain("export const tables = {}");
-            expect(shipped).toMatch(/pgSchema\("cora"\)/);
+            expect(shipped).toMatch(/pgSchema\("corabase"\)/);
         }
     });
 });

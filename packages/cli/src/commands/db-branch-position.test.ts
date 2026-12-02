@@ -9,7 +9,7 @@
  *    so `BranchService` compared it against the connected database, found them
  *    equal, and answered `✗ Cannot delete the main database.` about a database
  *    the developer had never named.
- *  - **list** — `cora.branches` lives in the database branches are made
+ *  - **list** — `corabase.branches` lives in the database branches are made
  *    *from*, and a branch is a `CREATE DATABASE … TEMPLATE` copy. So `list` on
  *    a branch read that copy's snapshot and said `No branches found. Create one
  *    with: cora db branch create <name>`, one command after `switch` had said

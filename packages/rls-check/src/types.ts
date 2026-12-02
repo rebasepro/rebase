@@ -199,7 +199,7 @@ export interface DbSnapshot {
     /**
      * The role(s) a Corabase app runs every request as, signed in or not: those
      * named with `--request-role`, else the ones the database recorded in
-     * `cora.schema_meta` (`request_roles`), else `cora_user`. Absent on a
+     * `corabase.schema_meta` (`request_roles`), else `cora_user`. Absent on a
      * snapshot built by hand, which means `cora_user`.
      */
     requestRoles?: string[];

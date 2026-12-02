@@ -61,7 +61,7 @@ export interface StateFieldReview {
 /**
  * Review through a queue of proposed changes kept beside the table.
  *
- * Proposals are recorded in `cora.staged_changes` through the plugin's
+ * Proposals are recorded in `corabase.staged_changes` through the plugin's
  * function and applied, in one transaction under the reviewer's own row-level
  * security, when a reviewer approves them. Nothing in the collection moves
  * before that. To make proposing the only way an agent can change the
@@ -85,7 +85,7 @@ export interface StateFieldReview {
  * @group Review
  */
 export interface StagedTableReview {
-    /** Discriminant: changes wait in `cora.staged_changes` until approved. */
+    /** Discriminant: changes wait in `corabase.staged_changes` until approved. */
     mode: "staged-table";
     /** Which operations may be proposed. Defaults to all three. */
     operations?: StagedChangeOperation[];

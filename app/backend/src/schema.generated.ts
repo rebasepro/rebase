@@ -3,7 +3,7 @@
 import { type AnyPgColumn, boolean, customType, index, jsonb, numeric, pgEnum, pgPolicy, pgSchema, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { relations as drizzleRelations, sql } from 'drizzle-orm';
 
-export const coraSchema = pgSchema("cora");
+export const corabaseSchema = pgSchema("corabase");
 
 export const exercisesDifficulty = pgEnum("exercises_difficulty", ["beginner", "intermediate", "advanced"]);
 export const exercisesCategory = pgEnum("exercises_category", ["strength", "cardio", "flexibility", "balance", "plyometrics", "calisthenics"]);
@@ -289,7 +289,7 @@ export const tickets = pgTable("tickets", {
     pgPolicy("tickets_default_admin_write_delete", { as: "permissive", for: "delete", to: ["cora_admin"], using: sql`(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))` }),
 ])).enableRLS();
 
-export const users = coraSchema.table("users", {
+export const users = corabaseSchema.table("users", {
     id: uuid("id").primaryKey().defaultRandom(),
     email: text("email").unique().notNull(),
     displayName: text("display_name"),

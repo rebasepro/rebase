@@ -35,8 +35,8 @@ import { revokeInternalTableSql, sqlRows } from "@corabase/common";
 
 export type Exec = (sql: string, params?: unknown[]) => Promise<unknown>;
 
-/** Where the samples live. Framework-owned, like `cora.jobs`. */
-export const METRICS_HISTORY_TABLE = "cora.metric_samples";
+/** Where the samples live. Framework-owned, like `corabase.jobs`. */
+export const METRICS_HISTORY_TABLE = "corabase.metric_samples";
 
 /**
  * How long a sample is kept.
@@ -188,7 +188,7 @@ export async function ensureMetricsHistory(exec: Exec): Promise<void> {
     // reopens it. There is no row here any end user should reach, so "this role
     // has no privilege at all" is the honest encoding. The owner connection the
     // recorder runs on is unaffected.
-    await exec(revokeInternalTableSql("cora", "metric_samples"), []);
+    await exec(revokeInternalTableSql("corabase", "metric_samples"), []);
 
     await sweepMetricsHistory(exec);
 }

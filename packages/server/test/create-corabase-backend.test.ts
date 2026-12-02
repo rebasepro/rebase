@@ -455,16 +455,16 @@ describe("provision", () => {
 
         expect(sent.filter(statement => SCHEMA_CHANGE.test(statement))).toEqual([]);
         // It still reads: what is missing is found out at boot, not at the first request.
-        expect(sent.some(statement => /cora\.api_keys|"cora"\."idempotency_keys"/.test(statement))).toBe(true);
+        expect(sent.some(statement => /corabase\.api_keys|"corabase"\."idempotency_keys"/.test(statement))).toBe(true);
     });
 
     it("`true` makes them — the observation point above is not blind", async () => {
         const sent = await bootAndWrite(true);
 
-        expect(sent.some(statement => /CREATE TABLE IF NOT EXISTS cora\.api_keys/.test(statement))).toBe(true);
-        expect(sent.some(statement => /CREATE TABLE IF NOT EXISTS "cora"\."idempotency_keys"/.test(statement))).toBe(true);
-        expect(sent.some(statement => /CREATE TABLE IF NOT EXISTS cora\.jobs/.test(statement))).toBe(true);
-        expect(sent.some(statement => /CREATE TABLE IF NOT EXISTS cora\.cron_claims/.test(statement))).toBe(true);
+        expect(sent.some(statement => /CREATE TABLE IF NOT EXISTS corabase\.api_keys/.test(statement))).toBe(true);
+        expect(sent.some(statement => /CREATE TABLE IF NOT EXISTS "corabase"\."idempotency_keys"/.test(statement))).toBe(true);
+        expect(sent.some(statement => /CREATE TABLE IF NOT EXISTS corabase\.jobs/.test(statement))).toBe(true);
+        expect(sent.some(statement => /CREATE TABLE IF NOT EXISTS corabase\.cron_claims/.test(statement))).toBe(true);
     });
 
     it("a part can be left to another process", async () => {

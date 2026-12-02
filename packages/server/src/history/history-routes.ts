@@ -341,7 +341,7 @@ export function createHistoryRoutes(params: {
      * Both halves of the authorization the REST generator applies to every
      * other route on this router, for the row whose history is being asked for.
      *
-     * `historyService` reads `cora.entity_history` through the *privileged*
+     * `historyService` reads `corabase.entity_history` through the *privileged*
      * handle the bootstrapper built — not `c.get("driver")` — and it has to:
      * history is one table shadowing every audited collection, so it cannot
      * carry their row policies, and `ensure-history-table` revokes it from

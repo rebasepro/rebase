@@ -273,7 +273,7 @@ describe("metrics history — the end-user role cannot address it", () => {
         await ensureMetricsHistory(exec);
         const revoke = calls.find(c => c.sql.includes("REVOKE ALL"));
         expect(revoke).toBeDefined();
-        expect(revoke!.sql).toContain('"cora"."metric_samples"');
+        expect(revoke!.sql).toContain('"corabase"."metric_samples"');
         expect(revoke!.sql).toContain("cora_user");
     });
 

@@ -37,7 +37,7 @@ const TEMPLATE = path.join(__dirname, "../../cli/templates/template/backend/sche
 // Moved 2026-11-11, re-recorded: `posts` declares its own rules (published
 // rows to everyone, every row to an editor), so its unfiltered-read critical is
 // gone from EXPECTED_BASELINE. The recording also picks up what boot has
-// provisioned since 0.17.3: `cora.api_keys`, `cora.metric_samples`, and the
+// provisioned since 0.17.3: `corabase.api_keys`, `corabase.metric_samples`, and the
 // `cora_admin` roles and companion policies.
 // Moved 2026-11-12, not re-recorded: the template's collections became
 // `backend/schema` tables (defineTable / defineAuthTable, written by
@@ -50,7 +50,7 @@ const TEMPLATE = path.join(__dirname, "../../cli/templates/template/backend/sche
 // 2026-11-12, re-recorded with the hash unchanged: `scaffold.sql` was dumped
 // again from a boot of this template's `backend/schema` tables. Every scaffold
 // table, policy, function and grant is byte-identical to the 11-11 recording;
-// boot now also provisions `rebase.cron_*` and `cora.ui_preferences`, which
+// boot now also provisions `rebase.cron_*` and `corabase.ui_preferences`, which
 // moved the scaffold baseline's table count from 16 to 20 and no finding.
 // Moved 2026-11-13, re-recorded: the template's columns are spelled the
 // Drizzle way (`.generatedByDefaultAsIdentity()`, `col.timestamp({
@@ -58,7 +58,7 @@ const TEMPLATE = path.join(__dirname, "../../cli/templates/template/backend/sche
 // `scaffold.sql` was dumped again from a boot of these tables on PostgreSQL
 // 18.6 and is byte-identical to the 11-12 recording below its header (every
 // table, policy, function, grant and role), so EXPECTED_BASELINE is unchanged.
-// Moved 2026-11-22, re-recorded: users.ts matches `cora.users` as auth
+// Moved 2026-11-22, re-recorded: users.ts matches `corabase.users` as auth
 // creates it (a `text` key, 610bdcfb07), so the uid columns and the self-read
 // policy follow; boot also provisions the zero-code catalog and the DDL event
 // trigger. rls-check on the new recording reports EXPECTED_BASELINE exactly;
@@ -69,13 +69,19 @@ const TEMPLATE = path.join(__dirname, "../../cli/templates/template/backend/sche
 // column, relation or rule changed, so `scaffold.sql` and `EXPECTED_BASELINE`
 // still describe this template.
 // Moved 2026-12-01, re-recorded: the 0.40 cora rename. users.ts declares
-// `schema: "cora"` (was "rebase") and its comment names `cora.users`.
+// `schema: "cora"` (was "rebase") and its comment names `corabase.users`.
 // `scaffold.sql` was dumped again from a boot of these tables: the schema and
 // roles are `cora` / `cora_*`, and boot now also makes the `rebase`
 // compatibility schema. rls-check reports EXPECTED_BASELINE exactly (only its
-// sort order moved, `cora.users` for `rebase.users`); the scan covers three
+// sort order moved, `corabase.users` for `rebase.users`); the scan covers three
 // schemas instead of two, with the table and policy counts unchanged.
-const RECORDED = "d45419f966c3ab87";
+// Moved 2026-12-02, re-recorded: the corabase table schema. users.ts declares
+// `schema: "corabase"` (was "cora"). `scaffold.sql` was dumped again from a
+// boot of these tables on PostgreSQL 18.7: the framework's tables are in
+// `corabase`, the helpers stay in `cora` beside a `cora.schema_meta` view.
+// rls-check reports EXPECTED_BASELINE exactly; the scan covers four schemas,
+// with the table (25) and policy (70) counts unchanged.
+const RECORDED = "98dfc346154ba5ae";
 
 describe("the recorded scaffold fixture", () => {
     it("was recorded from the template the CLI still ships", () => {

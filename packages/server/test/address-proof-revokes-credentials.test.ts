@@ -66,7 +66,7 @@ beforeAll(() => {
     platformPublicPem = pair.publicKey.export({ type: "spki", format: "pem" }).toString();
 });
 
-/** The backend's personal keys, as `cora.api_keys` keeps them. */
+/** The backend's personal keys, as `corabase.api_keys` keeps them. */
 function keyTable() {
     const keys: ApiKeyMasked[] = [];
     const store = fakeApiKeyStore({

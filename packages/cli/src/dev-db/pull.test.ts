@@ -73,7 +73,7 @@ describe("shouldAnonymize", () => {
     it.each(["display_name", "first_name", "last_name", "full_name", "family_name", "middle_name"])(
         "redacts %s, a person's name wherever it is",
         (name) => {
-            // `cora.users.display_name` is the one place every user's name is
+            // `corabase.users.display_name` is the one place every user's name is
             // guaranteed to be, and `--anonymize` kept it: `Alice Real`.
             expect(shouldAnonymize(name, "users")).toBe(true);
             expect(shouldAnonymize(name, "orders")).toBe(true);
@@ -202,13 +202,13 @@ describe("anonymizeStatements", () => {
 
     it("rewrites the users table's names, and leaves a tag's name alone", () => {
         const statements = anonymizeStatements([
-            column({ schema: "cora", table: "users", column: "display_name" }),
-            column({ schema: "cora", table: "users", column: "name" }),
+            column({ schema: "corabase", table: "users", column: "display_name" }),
+            column({ schema: "corabase", table: "users", column: "name" }),
             column({ table: "tags", column: "name" })
         ]);
 
         expect(statements).toEqual([
-            'UPDATE "cora"."users" SET "display_name" = CASE WHEN "display_name" IS NULL THEN NULL ELSE \'Redacted\' END, '
+            'UPDATE "corabase"."users" SET "display_name" = CASE WHEN "display_name" IS NULL THEN NULL ELSE \'Redacted\' END, '
                 + '"name" = CASE WHEN "name" IS NULL THEN NULL ELSE \'Redacted\' END;'
         ]);
     });
@@ -595,7 +595,7 @@ describe("encodingRefusal", () => {
  * A pull replaces the local database's contents, and `pg_restore --clean` alone
  * does not: it drops what the dump holds, one object at a time and without
  * CASCADE, so anything local the source lacks blocks it. `cora db migrate`'s
- * `cora.atlas_schema_revisions` made `DROP SCHEMA IF EXISTS cora` fail on
+ * `corabase.atlas_schema_revisions` made `DROP SCHEMA IF EXISTS cora` fail on
  * every pull from a database that had never run it — a false "incomplete copy",
  * exit 1, and "pull again", which failed the same way.
  */
@@ -663,8 +663,8 @@ describe("provisionableSchemas", () => {
      * leads`. These fix which schemas that repair covers.
      */
     it("keeps the schemas a Corabase project actually uses", () => {
-        expect(provisionableSchemas([{ schema: "public" }, { schema: "cora" }]))
-            .toEqual(["cora", "public"]);
+        expect(provisionableSchemas([{ schema: "public" }, { schema: "cora" }, { schema: "corabase" }]))
+            .toEqual(["cora", "corabase", "public"]);
     });
 
     it("keeps a schema the source has and this project never declared", () => {

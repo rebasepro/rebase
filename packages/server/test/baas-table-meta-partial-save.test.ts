@@ -4,7 +4,7 @@
  *
  * Studio's Settings tab sends the fields it shows (slug, description, exposed,
  * soft delete, history, read-only columns) and "Enable RLS & Expose" sends
- * `{ exposed: true }`. The upsert wrote every `cora.table_meta` column from
+ * `{ exposed: true }`. The upsert wrote every `corabase.table_meta` column from
  * the request, defaults for anything absent, so saving a description cleared
  * `tenantColumn`, `privateColumns` and `columnAccess` set through the API or
  * MCP: the data API then served every tenant's rows, private columns included.
@@ -16,13 +16,13 @@ import { createDbAdminRoutes } from "../src/baas/db-admin-routes";
 type Row = Record<string, unknown>;
 
 /**
- * Keeps `cora.table_meta` in memory and applies its upsert as Postgres
+ * Keeps `corabase.table_meta` in memory and applies its upsert as Postgres
  * would: every column on INSERT, only the `SET` list's columns on conflict.
  */
 function tableMetaAdmin(rows: Map<string, Row>): SQLAdmin {
     return {
         executeSql: async (sql: string, options?: { params?: unknown[] }) => {
-            const insert = /INSERT INTO "cora"\."table_meta" \(([^)]*)\)/.exec(sql);
+            const insert = /INSERT INTO "corabase"\."table_meta" \(([^)]*)\)/.exec(sql);
             if (!insert) return [];
             const columns = insert[1].split(",").map(c => c.trim()).filter(c => c !== "updated_at");
             const params = options?.params ?? [];

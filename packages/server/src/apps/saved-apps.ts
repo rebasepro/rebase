@@ -1,6 +1,6 @@
 /**
  * EXPERIMENTAL. Apps saved to the project: the TSX a show_app call ran, kept
- * in `cora.saved_apps` so it opens again — in the conversation
+ * in `corabase.saved_apps` so it opens again — in the conversation
  * (`open_app`), in the admin panel, or as a Claude artifact — for whoever it
  * was saved for.
  *
@@ -67,7 +67,7 @@ export interface SavedAppStore {
     remove(id: string, viewer: AppViewer): Promise<boolean>;
 }
 
-const TABLE = "cora.saved_apps";
+const TABLE = "corabase.saved_apps";
 
 /** The rows a viewer may see: their own, their roles', and the team's. */
 const VISIBLE = `(owner_id = $1 OR visibility = 'team' OR (visibility = 'roles' AND roles && $2::text[]))`;
@@ -108,7 +108,7 @@ export function createSavedAppStore(exec: SqlExec): SavedAppStore {
 
     /** The table, made on first use, and closed to end users every time it is made ready. */
     const ensure = () => ready ??= (async () => {
-        await ddl.ensureObject("Creating schema cora", "CREATE SCHEMA IF NOT EXISTS cora");
+        await ddl.ensureObject("Creating schema corabase", "CREATE SCHEMA IF NOT EXISTS corabase");
         await ddl.ensureObject(`Creating ${TABLE}`, `
             CREATE TABLE IF NOT EXISTS ${TABLE} (
                 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -123,10 +123,10 @@ export function createSavedAppStore(exec: SqlExec): SavedAppStore {
             )`);
         if (!await ddl.isReadable(TABLE)) {
             ready = undefined;
-            throw new SavedAppError("Saved apps need the cora.saved_apps table, and this backend could not create it "
+            throw new SavedAppError("Saved apps need the corabase.saved_apps table, and this backend could not create it "
                 + "(is provisioning off?). Create it with the server's schema tooling, then try again.");
         }
-        await ddl.step("Revoking end-user access to saved_apps", () => exec(revokeInternalTableSql("cora", "saved_apps")));
+        await ddl.step("Revoking end-user access to saved_apps", () => exec(revokeInternalTableSql("corabase", "saved_apps")));
     })();
 
     const visibleTo = (viewer: AppViewer) => [viewer.uid, [...viewer.roles]];

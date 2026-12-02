@@ -122,7 +122,7 @@ describe("request history — deltas", () => {
         expect(calls).toHaveLength(1);
         expect((calls[0].params[0] as Date).toISOString()).toBe("2026-11-18T10:00:00.000Z");
         expect(calls[0].params.slice(1)).toEqual(["requests_storage", "pod-a", 2]);
-        expect(calls[0].sql).toMatch(/DO UPDATE SET value = cora\.metric_samples\.value \+ EXCLUDED\.value/);
+        expect(calls[0].sql).toMatch(/DO UPDATE SET value = corabase\.metric_samples\.value \+ EXCLUDED\.value/);
     });
 
     it("carries a failed write into the next delta, and only that series", async () => {

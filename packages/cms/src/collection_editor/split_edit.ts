@@ -13,7 +13,7 @@
  * - **Presentation** — labels, icon, group, view modes, column order, hidden
  *   columns, widths, enum labels and colours, kanban — is a
  *   {@link UiTablePreferences} delta, stored as a UI preference (a JSON UI
- *   config in development, `cora.ui_preferences` when deployed).
+ *   config in development, `corabase.ui_preferences` when deployed).
  *
  * Nothing presentational is ever sent to the schema routes and nothing about
  * the schema is ever stored as a preference: the presentation keys are exactly

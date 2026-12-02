@@ -553,7 +553,7 @@ export async function resolveDriverCli(): Promise<{
  *
  *   - `schema stale` reads the tables, could not resolve `./authors` onto
  *     `authors.ts`, and answered "⏭ Not checked" while exiting 0;
- *   - `db push` does the same in `ensureAuthTables`, so `cora.users` was never
+ *   - `db push` does the same in `ensureAuthTables`, so `corabase.users` was never
  *     created and the push died at "Applying RLS policies" with
  *     `relation "cora.users" does not exist` — on a virgin database, which is
  *     the documented bring-your-own-Postgres first run.
@@ -1524,7 +1524,7 @@ const REGISTRY_ACTIONS = new Set(["list", "create", "delete", "info", "diff", "p
 /**
  * Every `branch` action runs against the parent, where the registry lives.
  *
- * `cora.branches` is written in the database branches are made *from*, and a
+ * `corabase.branches` is written in the database branches are made *from*, and a
  * branch is a `CREATE DATABASE … TEMPLATE` copy — so the copy carries a
  * snapshot of that table taken at branch time, and every branch made since is
  * missing from it. After `switch feature_x`, `branch list` connected to
@@ -1650,7 +1650,7 @@ const RUNNING_DEV_KEEPS_ITS_DATABASE =
  * - **The branch has to exist.** Writing a pointer to a database that was never
  *   created turns a typo into a connection error on the *next* command, which
  *   is the one place it cannot be explained. Checked against
- *   `cora.branches` and `pg_database` both, because a branch dropped outside
+ *   `corabase.branches` and `pg_database` both, because a branch dropped outside
  *   Corabase leaves the metadata row behind.
  *
  * - **It says what changed, and how to undo it.** A command that silently
@@ -1765,7 +1765,7 @@ async function switchBranch(projectRoot: string, rawArgs: readonly string[]): Pr
     }
     try {
         const { rows } = await client.query<{ registered: boolean; present: boolean }>(
-            `SELECT EXISTS (SELECT 1 FROM cora.branches WHERE name = $1)      AS registered,
+            `SELECT EXISTS (SELECT 1 FROM corabase.branches WHERE name = $1)      AS registered,
                     EXISTS (SELECT 1 FROM pg_database    WHERE datname = $2)    AS present`,
             [name, database]
         ).catch(() => ({ rows: [{ registered: false, present: false }] }));
@@ -1857,7 +1857,7 @@ const DB_ACTION_HELP: Record<string, { usage: string; summary: string; notes?: s
         summary: "Move this database's signed-in and anonymous requests to another Postgres role.",
         notes: [
             "Creates the new role if it is missing, re-issues in this database only every grant the old role holds, re-points policies that name it, and records the new role.",
-            "The old role is the one recorded in cora.schema_meta, or cora_user. It is left as it is: another database on the cluster may use it.",
+            "The old role is the one recorded in corabase.schema_meta, or cora_user. It is left as it is: another database on the cluster may use it.",
             "--dry-run prints the statements, and the REVOKEs that would take the old role's grants back, and changes nothing.",
             "On a terminal it asks first; with no terminal it refuses without --yes.",
             "Then set CORABASE_RLS_REQUEST_ROLE (or rls.requestRole) to the new role on every server that uses this database.",

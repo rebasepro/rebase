@@ -4,7 +4,7 @@ import { logger } from "../src/utils/logger";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 
 /**
- * `cora.api_keys` on a backend that changes nothing in its database: read,
+ * `corabase.api_keys` on a backend that changes nothing in its database: read,
  * never made or altered, and a table an older release left behind — present,
  * but without the columns this one reads — named at boot rather than met as a
  * failed key lookup.
@@ -40,7 +40,7 @@ describe("the API key table on a backend that provisions nothing", () => {
 
         expect(sent.filter(sql => SCHEMA_CHANGE.test(sql))).toEqual([]);
         const said = errors.mock.calls.map(call => String(call[0]));
-        expect(said.some(line => /cora\.api_keys is out of date/.test(line))).toBe(true);
+        expect(said.some(line => /corabase\.api_keys is out of date/.test(line))).toBe(true);
     });
 
     it("says nothing when the table is current", async () => {

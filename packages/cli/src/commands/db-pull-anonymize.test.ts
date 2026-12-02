@@ -121,7 +121,7 @@ describe("cora db pull --anonymize, when the pass does not succeed", () => {
         state.outcome = {
             ok: false,
             error: "duplicate key value violates unique constraint \"refresh_tokens_token_hash_key\"",
-            emptied: ['"cora"."refresh_tokens"', '"cora"."users"'],
+            emptied: ['"corabase"."refresh_tokens"', '"corabase"."users"'],
             emptyError: null
         };
 
@@ -129,7 +129,7 @@ describe("cora db pull --anonymize, when the pass does not succeed", () => {
 
         const output = printed.join("\n");
         expect(output).toContain("refresh_tokens_token_hash_key");
-        expect(output).toContain('"cora"."users"');
+        expect(output).toContain('"corabase"."users"');
         expect(output).toContain("emptied");
         expect(output).not.toContain("✓ Local database now holds a copy");
         expect(output).not.toContain("✓ Anonymized");
@@ -171,7 +171,7 @@ describe("cora db pull --anonymize, when the pass does not succeed", () => {
     });
 
     it("reports a copy when the pass succeeds", async () => {
-        state.outcome = { ok: true, tables: ['"public"."authors"', '"cora"."users"'] };
+        state.outcome = { ok: true, tables: ['"public"."authors"', '"corabase"."users"'] };
 
         await pull();
 

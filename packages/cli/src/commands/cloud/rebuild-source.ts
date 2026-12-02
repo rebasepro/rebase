@@ -64,7 +64,7 @@ const DEV_FILE_PREFIXES = [".corabase-dev-", ".rebase-dev-"];
  * `.corabase/`), which holds the development database, and the
  * `.corabase-dev-*` (`.rebase-dev-*`) files beside it, one of which
  * is the development signing secrets. And so is a `*.dump`, which is what
- * `cora db backup` writes: every row of the database, `cora.users`
+ * `cora db backup` writes: every row of the database, `corabase.users`
  * password hashes included.
  */
 export function neverUploaded(relativePath: string): boolean {

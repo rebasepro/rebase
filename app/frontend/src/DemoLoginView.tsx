@@ -8,7 +8,7 @@ import type { CorabaseAuthController } from "@corabase/app";
  * console login uses), not on the demo backend. Fire-and-forget: a hiccup here
  * must never surface at login. Only for visitors who ticked the newsletter box —
  * every visitor's address is kept regardless, as their account in the demo's
- * `cora.users` (the hourly reset clears the content tables, never the users).
+ * `corabase.users` (the hourly reset clears the content tables, never the users).
  */
 function subscribeToNewsletter(email: string) {
     fetch("https://app.corabase.dev/api/functions/newsletter", {

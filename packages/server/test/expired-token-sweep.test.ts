@@ -75,7 +75,7 @@ describe("the expired-token sweep", () => {
         const deleteExpiredTokens = jest.fn(async () => undefined);
         const sweep = createExpiredTokenSweep({
             authRepo: { deleteExpiredTokens },
-            claimSlot: async () => { throw new Error("relation \"cora.cron_claims\" does not exist"); }
+            claimSlot: async () => { throw new Error("relation \"corabase.cron_claims\" does not exist"); }
         });
         expect(await sweep.runSlot()).toBe("unclaimed");
         expect(deleteExpiredTokens).not.toHaveBeenCalled();
@@ -101,7 +101,7 @@ describe("where the boot starts it", () => {
         admin: {
             executeSql: async (sql: string) => {
                 statements.push(sql.replace(/\s+/g, " ").trim());
-                return /INSERT INTO cora\.cron_claims/.test(sql) ? [{ job_id: EXPIRED_TOKEN_SWEEP_JOB_ID }] : [];
+                return /INSERT INTO corabase\.cron_claims/.test(sql) ? [{ job_id: EXPIRED_TOKEN_SWEEP_JOB_ID }] : [];
             }
         }
     });
@@ -114,7 +114,7 @@ describe("where the boot starts it", () => {
             expect(sweep).toBeDefined();
             await sweep!.runSlot();
             expect(deleteExpiredTokens).toHaveBeenCalled();
-            expect(statements.some(s => s.startsWith("INSERT INTO cora.cron_claims"))).toBe(true);
+            expect(statements.some(s => s.startsWith("INSERT INTO corabase.cron_claims"))).toBe(true);
         } finally {
             sweep?.stop();
         }

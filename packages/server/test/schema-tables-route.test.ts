@@ -146,7 +146,7 @@ function stubDriver(): DataDriver {
         checkUniqueField: async () => true,
         admin: {
             executeSql: async (sql: string, options?: { params?: unknown[] }) => {
-                if (sql.includes("cora.api_keys") && sql.includes("key_hash = $1")) {
+                if (sql.includes("corabase.api_keys") && sql.includes("key_hash = $1")) {
                     const row = rows.get(String(options?.params?.[0]));
                     return row ? [row] : [];
                 }

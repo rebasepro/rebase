@@ -3,10 +3,10 @@
 import { boolean, jsonb, pgPolicy, pgSchema, text, timestamp } from 'drizzle-orm/pg-core';
 import { relations as drizzleRelations, sql } from 'drizzle-orm';
 
-export const coraSchema = pgSchema("cora");
+export const corabaseSchema = pgSchema("corabase");
 
 
-export const users = coraSchema.table("users", {
+export const users = corabaseSchema.table("users", {
     email: text("email").notNull(),
     displayName: text("display_name"),
     photoURL: text("photo_url"),

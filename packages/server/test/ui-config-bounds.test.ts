@@ -3,7 +3,7 @@
  *
  * `PUT /api/admin/ui-config/user/:slug` is open to any signed-in person,
  * guests included. It took any slug and any body the global limit allowed,
- * so one caller could loop it into unbounded rows of `cora.ui_preferences`;
+ * so one caller could loop it into unbounded rows of `corabase.ui_preferences`;
  * a `__proto__` slug was stored and then set the prototype of the map `GET`
  * built. Through the bounds the backend mounts in front of the routes: a
  * slug must be a served table (for a user write, one the caller is described

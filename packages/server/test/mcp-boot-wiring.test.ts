@@ -28,7 +28,7 @@ const PUBLIC_URL = "https://talent.sustentalent.com";
 /** What `ensureTables` reads back: a database in which the CREATEs succeeded. */
 async function tablesPresent(sql: string): Promise<Record<string, unknown>[]> {
     // `ensureTables` verifies its work with `to_regclass`.
-    if (sql.includes("to_regclass")) return [{ present: "cora.oauth_clients" }];
+    if (sql.includes("to_regclass")) return [{ present: "corabase.oauth_clients" }];
     return [];
 }
 

@@ -149,9 +149,9 @@ describe("createDdlBootstrapper", () => {
             jest.spyOn(logger, "error").mockImplementation((message: string) => { errors.push(message); });
 
             const { exec } = recordingExec(() => { throw new Error("out of disk space"); });
-            await createDdlBootstrapper(exec, "api-key-store").ensureObject("Creating cora.api_keys", "CREATE …");
+            await createDdlBootstrapper(exec, "api-key-store").ensureObject("Creating corabase.api_keys", "CREATE …");
 
-            expect(errors).toEqual(["[api-key-store] Creating cora.api_keys failed"]);
+            expect(errors).toEqual(["[api-key-store] Creating corabase.api_keys failed"]);
         });
     });
 
@@ -172,21 +172,21 @@ describe("createDdlBootstrapper", () => {
     describe("isReadable", () => {
         it("asks in a dialect-neutral way", async () => {
             const { exec, statements } = recordingExec();
-            await createDdlBootstrapper(exec, "test").isReadable("cora.api_keys");
+            await createDdlBootstrapper(exec, "test").isReadable("corabase.api_keys");
             // Not `to_regclass` — a future non-Postgres SQL driver would answer
             // that with a syntax error, which reads as "the table is missing".
-            expect(statements[0]).toBe("SELECT 1 FROM cora.api_keys WHERE false");
+            expect(statements[0]).toBe("SELECT 1 FROM corabase.api_keys WHERE false");
         });
 
         it("is true when the probe succeeds and false when it does not", async () => {
             const ok = createDdlBootstrapper(recordingExec().exec, "test");
-            await expect(ok.isReadable("cora.api_keys")).resolves.toBe(true);
+            await expect(ok.isReadable("corabase.api_keys")).resolves.toBe(true);
 
             const missing = createDdlBootstrapper(
-                recordingExec(() => { throw new Error('relation "cora.api_keys" does not exist'); }).exec,
+                recordingExec(() => { throw new Error('relation "corabase.api_keys" does not exist'); }).exec,
                 "test"
             );
-            await expect(missing.isReadable("cora.api_keys")).resolves.toBe(false);
+            await expect(missing.isReadable("corabase.api_keys")).resolves.toBe(false);
         });
     });
 });
@@ -241,13 +241,13 @@ describe("isDuplicateObjectRace", () => {
 describe("isSchemaChange", () => {
     it("is true for every statement that changes structure or privileges", () => {
         for (const statement of [
-            "CREATE SCHEMA IF NOT EXISTS cora",
-            "\n                CREATE TABLE IF NOT EXISTS cora.api_keys (id TEXT)",
-            "ALTER TABLE cora.api_keys ADD COLUMN IF NOT EXISTS kind TEXT",
-            "DROP INDEX IF EXISTS cora.idx_api_keys_hash",
+            "CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase",
+            "\n                CREATE TABLE IF NOT EXISTS corabase.api_keys (id TEXT)",
+            "ALTER TABLE corabase.api_keys ADD COLUMN IF NOT EXISTS kind TEXT",
+            "DROP INDEX IF EXISTS corabase.idx_api_keys_hash",
             "GRANT USAGE ON SCHEMA cora TO cora_user",
-            "REVOKE ALL ON cora.jobs FROM cora_user",
-            "COMMENT ON TABLE cora.jobs IS 'queue'",
+            "REVOKE ALL ON corabase.jobs FROM cora_user",
+            "COMMENT ON TABLE corabase.jobs IS 'queue'",
             "DO $grant$ BEGIN END $grant$",
             "create index concurrently idx on t (c)",
             "-- a note first\nCREATE TABLE t (id int)",
@@ -259,14 +259,14 @@ describe("isSchemaChange", () => {
 
     it("is false for reads, row writes and session settings", () => {
         for (const statement of [
-            "SELECT 1 FROM cora.api_keys WHERE false",
-            "  select to_regclass('cora.jobs')",
-            "INSERT INTO cora.cron_logs (job) VALUES ($1)",
-            "UPDATE cora.api_keys SET scopes = $1 WHERE id = $2",
-            "DELETE FROM cora.metric_samples WHERE at < now()",
+            "SELECT 1 FROM corabase.api_keys WHERE false",
+            "  select to_regclass('corabase.jobs')",
+            "INSERT INTO corabase.cron_logs (job) VALUES ($1)",
+            "UPDATE corabase.api_keys SET scopes = $1 WHERE id = $2",
+            "DELETE FROM corabase.metric_samples WHERE at < now()",
             "WITH x AS (SELECT 1) SELECT * FROM x",
             "SET LOCAL lock_timeout = '1s'",
-            "TRUNCATE cora.channel_presence",
+            "TRUNCATE corabase.channel_presence",
             "-- CREATE TABLE in a comment\nSELECT 1"
         ]) {
             expect(isSchemaChange(statement)).toBe(false);
@@ -279,11 +279,11 @@ describe("refuseSchemaChanges — a backend that provisions nothing", () => {
         const { exec, statements } = recordingExec();
         const guarded = refuseSchemaChanges(exec);
 
-        await expect(guarded("CREATE TABLE IF NOT EXISTS cora.jobs (id TEXT)")).rejects.toBeInstanceOf(SchemaChangeRefusedError);
-        await guarded("SELECT 1 FROM cora.jobs WHERE false");
-        await guarded("INSERT INTO cora.jobs (id) VALUES ($1)", { params: ["a"] });
+        await expect(guarded("CREATE TABLE IF NOT EXISTS corabase.jobs (id TEXT)")).rejects.toBeInstanceOf(SchemaChangeRefusedError);
+        await guarded("SELECT 1 FROM corabase.jobs WHERE false");
+        await guarded("INSERT INTO corabase.jobs (id) VALUES ($1)", { params: ["a"] });
 
-        expect(statements).toEqual(["SELECT 1 FROM cora.jobs WHERE false", "INSERT INTO cora.jobs (id) VALUES ($1)"]);
+        expect(statements).toEqual(["SELECT 1 FROM corabase.jobs WHERE false", "INSERT INTO corabase.jobs (id) VALUES ($1)"]);
     });
 
     it("is only installed when provisioning is off", async () => {

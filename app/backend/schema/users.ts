@@ -2,7 +2,7 @@ import { defineAuthTable, col, json } from "@corabase/server/schema";
 import { maskValues, maskEmail, maskName } from "../lib/masking";
 
 export const users = defineAuthTable("users", {
-    schema: "cora",
+    schema: "corabase",
     columns: {
         id: col.uuid().primaryKey().defaultRandom(),
         email: col.text().notNull().unique(),

@@ -476,7 +476,7 @@ async function checkPolicyRecursion(verified: VerifiedSchema): Promise<VerifyFin
 
 const POSTGRES_PLUGIN = "@corabase/server-postgres";
 
-/** One row of `cora.atlas_schema_revisions`, as far as "applied" needs it. */
+/** One row of `corabase.atlas_schema_revisions`, as far as "applied" needs it. */
 export interface AppliedRevision {
     version: string;
     /** Atlas's revision type, a bit set: 1 baseline, 2 executed, 4 resolved (`migrate set`). */
@@ -594,19 +594,19 @@ async function checkAppliedMigrations(databaseUrl: string, files: string[]): Pro
     try {
         await client.connect();
         const present = await client.query<{ present: boolean }>(
-            "SELECT to_regclass('cora.atlas_schema_revisions') IS NOT NULL AS present"
+            "SELECT to_regclass('corabase.atlas_schema_revisions') IS NOT NULL AS present"
         );
         if (!present.rows[0]?.present) {
             return [{
                 step: "migrations",
                 check: "migration-unapplied",
                 severity: "warning",
-                message: "The database has no migration history (cora.atlas_schema_revisions) — it was provisioned with `cora db push`, or never migrated.",
+                message: "The database has no migration history (corabase.atlas_schema_revisions) — it was provisioned with `cora db push`, or never migrated.",
                 fix: "`cora db migrate --baseline <version>` adopts an existing database; `cora db migrate` applies the migrations to a new one."
             }];
         }
         const applied = await client.query<{ version: string; type: string | number }>(
-            "SELECT version, type FROM cora.atlas_schema_revisions WHERE error IS NULL OR error = ''"
+            "SELECT version, type FROM corabase.atlas_schema_revisions WHERE error IS NULL OR error = ''"
         );
         const { compareMigrationVersions, migrationVersionOf } = await import("@corabase/server-postgres");
         const pending = pendingMigrations(

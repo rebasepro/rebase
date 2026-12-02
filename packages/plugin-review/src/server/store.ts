@@ -1,5 +1,5 @@
 /**
- * Where proposed changes wait: `cora.staged_changes`.
+ * Where proposed changes wait: `corabase.staged_changes`.
  *
  * Every statement runs on the owner connection (`corabase.sql`), because the
  * table is not a collection: it has no RLS, the end-user role holds nothing on
@@ -16,7 +16,7 @@ import type { StagedChange, StagedChangeOperation, StagedChangeStatus } from "..
 /** Runs one parameterised statement on the owner connection and returns its rows. @group Review */
 export type SqlExecutor = (query: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
 
-const TABLE = "cora.staged_changes";
+const TABLE = "corabase.staged_changes";
 
 /** The columns a staged change is returned with, in `StagedChange` order. */
 const COLUMNS = [
@@ -58,7 +58,7 @@ export interface StagedChangeFilter {
 
 /** @group Review */
 export interface StagedChangeStore {
-    /** Create `cora.staged_changes` if it is missing. Idempotent; called before first use. */
+    /** Create `corabase.staged_changes` if it is missing. Idempotent; called before first use. */
     ensureTable(): Promise<void>;
     insert(change: NewStagedChange): Promise<StagedChange>;
     /** The changes with these ids, in the order asked; an unknown id is left out. */
@@ -123,7 +123,7 @@ export function createStagedChangeStore(sql: SqlExecutor): StagedChangeStore {
     return {
         ensureTable(): Promise<void> {
             ensured ??= (async () => {
-                await sql("CREATE SCHEMA IF NOT EXISTS cora");
+                await sql("CREATE SCHEMA IF NOT EXISTS corabase");
                 await sql(`
                     CREATE TABLE IF NOT EXISTS ${TABLE} (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -149,8 +149,8 @@ export function createStagedChangeStore(sql: SqlExecutor): StagedChangeStore {
                 // Proposals and their snapshots are the server's alone: the
                 // end-user role must not read another caller's proposal, nor
                 // approve its own by updating the status. The Postgres driver's
-                // blanket grant on `cora` reaches tables made after it.
-                await sql(revokeInternalTableSql("cora", "staged_changes"));
+                // blanket grant on `corabase` reaches tables made after it.
+                await sql(revokeInternalTableSql("corabase", "staged_changes"));
             })().catch((error: unknown) => {
                 ensured = undefined;
                 throw error;

@@ -81,8 +81,8 @@ async function imageForLocalClient(): Promise<string> {
  */
 const SOURCE = `
     CREATE EXTENSION IF NOT EXISTS pg_trgm;
-    CREATE SCHEMA cora;
-    CREATE TABLE cora.users (
+    CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;
+    CREATE TABLE corabase.users (
         id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
         email text NOT NULL,
         display_name text,
@@ -91,10 +91,10 @@ const SOURCE = `
         created_at timestamptz NOT NULL DEFAULT now(),
         email_domain text GENERATED ALWAYS AS (split_part(email, '@', 2)) STORED
     );
-    CREATE UNIQUE INDEX users_email_lower_key ON cora.users (lower(email));
-    CREATE TABLE cora.refresh_tokens (
+    CREATE UNIQUE INDEX users_email_lower_key ON corabase.users (lower(email));
+    CREATE TABLE corabase.refresh_tokens (
         id serial PRIMARY KEY,
-        uid uuid NOT NULL REFERENCES cora.users(id) ON DELETE CASCADE,
+        uid uuid NOT NULL REFERENCES corabase.users(id) ON DELETE CASCADE,
         token_hash text NOT NULL UNIQUE
     );
     CREATE FUNCTION cora.uid() RETURNS uuid LANGUAGE sql STABLE
@@ -127,10 +127,10 @@ const SOURCE = `
     SELECT setval('public.invoice_numbers', 1234);
     CREATE TABLE public.events (id bigserial PRIMARY KEY, at timestamptz NOT NULL, payload jsonb);
 
-    INSERT INTO cora.users (email, display_name, roles, metadata) VALUES
+    INSERT INTO corabase.users (email, display_name, roles, metadata) VALUES
         ('ada@corp.example', 'Ada', '{admin}', '{"theme": "dark", "nested": {"a": [1, 2, null]}}'),
         ('grace@corp.example', NULL, '{}', '{}');
-    INSERT INTO cora.refresh_tokens (uid, token_hash) SELECT id, 'hash-' || email FROM cora.users;
+    INSERT INTO corabase.refresh_tokens (uid, token_hash) SELECT id, 'hash-' || email FROM corabase.users;
     INSERT INTO public.authors (name, avatar) VALUES ('O''Brien', '\\x00ff10'), ('Edsger', NULL);
     INSERT INTO public.posts (title, content, status, price, author_id) VALUES
         ('tabs and lines', E'a\\tb\\nc \\\\ d "quoted" ''single''', 'published', 12.50, 1),
@@ -146,9 +146,9 @@ const SOURCE = `
 
 /** What a local database the scaffold booted, and then used, holds that the source lacks. */
 const LOCAL = `
-    CREATE SCHEMA IF NOT EXISTS cora;
-    CREATE TABLE cora.atlas_schema_revisions (version text PRIMARY KEY);
-    INSERT INTO cora.atlas_schema_revisions VALUES ('20261014023350');
+    CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;
+    CREATE TABLE corabase.atlas_schema_revisions (version text PRIMARY KEY);
+    INSERT INTO corabase.atlas_schema_revisions VALUES ('20261014023350');
     CREATE TABLE public.posts (id serial PRIMARY KEY, title text);
     INSERT INTO public.posts (title) VALUES ('stale local row');
     CREATE TABLE public.comments (id serial PRIMARY KEY, post int REFERENCES public.posts(id));

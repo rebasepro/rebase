@@ -43,7 +43,7 @@ import {
 
 /**
  * The project's roles: the ones declared in code, read-only here, and the ones
- * made at runtime (`cora.roles`), which this view creates, edits and deletes
+ * made at runtime (`corabase.roles`), which this view creates, edits and deletes
  * through `/api/admin/roles`. A role is a name a user holds; which user holds
  * which is the users table's `roles` column, edited in its collection.
  */

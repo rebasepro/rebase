@@ -319,7 +319,7 @@ describe("tool inputs", () => {
     }
 
     it("refuses a table the backend does not serve", async () => {
-        const { body } = await call("query_table", { table: "cora.oauth_clients" });
+        const { body } = await call("query_table", { table: "corabase.oauth_clients" });
         expect(body.result?.isError).toBe(true);
         expect(body.result?.content[0].text).toContain("Unknown table");
     });
@@ -528,7 +528,7 @@ describe("tool inputs", () => {
         // caller has no business knowing about.
         const { driver } = stubDriver();
         driver.fetchCollection = async () => {
-            throw new Error("relation cora.oauth_clients does not exist at character 42");
+            throw new Error("relation corabase.oauth_clients does not exist at character 42");
         };
         const { app } = buildApp({ driver });
         const { accessToken } = await connectedClient(app);

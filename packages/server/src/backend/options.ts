@@ -267,7 +267,7 @@ export interface CorabaseAuthConfig {
      * `verificationUrl` is a page of your app that reads `?code=`, shows what
      * `GET /auth/device/:code` says, and calls `POST /auth/device/approve` or
      * `/deny` as the signed-in user. Pending sign-ins live ten minutes in
-     * `cora.auth_device_logins`, so this needs a SQL database.
+     * `corabase.auth_device_logins`, so this needs a SQL database.
      */
     deviceLogin?: { verificationUrl: string };
     /**
@@ -960,7 +960,7 @@ export interface CorabaseBackendOptions {
      * Web Push notifications to browsers. Off by default.
      *
      * `true` mounts `/push/key` and `/push/subscriptions` (signed-in callers
-     * only), creates `cora.push_subscriptions`, and makes `corabase.push` send.
+     * only), creates `corabase.push_subscriptions`, and makes `corabase.push` send.
      * The VAPID keys come from `CORABASE_VAPID_PUBLIC_KEY`,
      * `CORABASE_VAPID_PRIVATE_KEY` and `CORABASE_VAPID_SUBJECT`; outside
      * production a pair is generated and kept when they are unset.

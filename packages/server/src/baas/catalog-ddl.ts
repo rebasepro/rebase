@@ -22,19 +22,19 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
 
 /**
- * Provision the `cora.*` BaaS system catalog tables in PostgreSQL.
+ * Provision the `corabase.*` BaaS system catalog tables in PostgreSQL.
  *
  * Idempotent (`CREATE TABLE IF NOT EXISTS`): safe to run on every boot when
  * `provision` is enabled, and never alters or drops existing data.
  */
-/** The zero-code catalog's tables, all in `cora`. */
+/** The zero-code catalog's tables, all in `corabase`. */
 const BAAS_CATALOG_TABLES = ["table_meta", "storage_policies", "webhooks", "cron_jobs", "roles"] as const;
 
 export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
-    await admin.executeSql(`CREATE SCHEMA IF NOT EXISTS "cora"`);
+    await admin.executeSql(`CREATE SCHEMA IF NOT EXISTS "corabase"`);
 
     await admin.executeSql(`
-        CREATE TABLE IF NOT EXISTS "cora"."table_meta" (
+        CREATE TABLE IF NOT EXISTS "corabase"."table_meta" (
             "schema_name" TEXT NOT NULL DEFAULT 'public',
             "table_name" TEXT NOT NULL,
             "slug" TEXT,
@@ -56,7 +56,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     `);
 
     await admin.executeSql(`
-        CREATE TABLE IF NOT EXISTS "cora"."storage_policies" (
+        CREATE TABLE IF NOT EXISTS "corabase"."storage_policies" (
             "id" TEXT PRIMARY KEY,
             "bucket" TEXT NOT NULL DEFAULT 'default',
             "name" TEXT NOT NULL,
@@ -71,7 +71,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     `);
 
     await admin.executeSql(`
-        CREATE TABLE IF NOT EXISTS "cora"."webhooks" (
+        CREATE TABLE IF NOT EXISTS "corabase"."webhooks" (
             "id" TEXT PRIMARY KEY,
             "name" TEXT NOT NULL,
             "table_slug" TEXT NOT NULL,
@@ -86,7 +86,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     `);
 
     await admin.executeSql(`
-        CREATE TABLE IF NOT EXISTS "cora"."cron_jobs" (
+        CREATE TABLE IF NOT EXISTS "corabase"."cron_jobs" (
             "id" TEXT PRIMARY KEY,
             "name" TEXT NOT NULL UNIQUE,
             "schedule" TEXT NOT NULL,
@@ -100,7 +100,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     `);
 
     await admin.executeSql(`
-        CREATE TABLE IF NOT EXISTS "cora"."roles" (
+        CREATE TABLE IF NOT EXISTS "corabase"."roles" (
             "name" TEXT PRIMARY KEY,
             "description" TEXT,
             "scopes" TEXT[] NOT NULL DEFAULT ARRAY[]::text[],
@@ -112,7 +112,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     `);
 
     // The catalog is the server's, read and written on the owner connection on
-    // an admin's behalf. The driver grants `cora_user` DML across `cora`
+    // an admin's behalf. The driver grants `cora_user` DML across `corabase`
     // (and default privileges hand it tables created later, as these are), so
     // without this any signed-in caller's SQL (`getSql`) could read the
     // webhooks and rewrite the roles and storage policies: `rls:check` called
@@ -121,7 +121,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     // Not added to CORABASE_INTERNAL_TABLES: those names are unqualified, and
     // `roles` or `webhooks` in a project's own schema are its data.
     for (const table of BAAS_CATALOG_TABLES) {
-        await admin.executeSql(revokeInternalTableSql("cora", table));
+        await admin.executeSql(revokeInternalTableSql("corabase", table));
     }
 }
 

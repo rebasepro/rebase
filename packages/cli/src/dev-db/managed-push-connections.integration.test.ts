@@ -133,7 +133,7 @@ describe("db push against the managed database while a dev server holds connecti
     )).rows.map(row => row.table_schema);
 
     const recorded = async (): Promise<string[]> => (await held[0].query<{ version: string }>(
-        "SELECT version FROM cora.atlas_schema_revisions ORDER BY version"
+        "SELECT version FROM corabase.atlas_schema_revisions ORDER BY version"
     )).rows.map(row => row.version);
 
     const newestVersion = (): string => {
@@ -149,7 +149,7 @@ describe("db push against the managed database while a dev server holds connecti
         expect(result.exitCode).toBe(0);
     });
 
-    it("on a database boot provisioned, names --baseline, leaves no revisions table outside `cora`, and the baseline applies", async () => {
+    it("on a database boot provisioned, names --baseline, leaves no revisions table outside `corabase`, and the baseline applies", async () => {
         // What boot does with the collection before any migration exists.
         await held[0].query("CREATE TABLE public.tasks (id uuid PRIMARY KEY, title varchar NOT NULL)");
         const generated = await driver("db", "generate", "--schema-dir", schemaDir(), "init");
@@ -172,7 +172,7 @@ describe("db push against the managed database while a dev server holds connecti
         expect(baselined.all).not.toContain("EOF");
         expect(baselined.exitCode).toBe(0);
         expect(await recorded()).toEqual([version]);
-        expect(await revisionTables()).toEqual(["cora"]);
+        expect(await revisionTables()).toEqual(["corabase"]);
     });
 
     it("applies the next migration beside the dev server's connections, and a second run finds nothing to do", async () => {
@@ -196,7 +196,7 @@ describe("db push against the managed database while a dev server holds connecti
         const again = await driver("db", "migrate");
         expect(again.exitCode).toBe(0);
         expect(await recorded()).toEqual([...before, version]);
-        expect(await revisionTables()).toEqual(["cora"]);
+        expect(await revisionTables()).toEqual(["corabase"]);
     });
 
     // On a database that already records migrations, `--baseline` is `atlas
@@ -224,6 +224,6 @@ describe("db push against the managed database while a dev server holds connecti
         expect(baselined.all).toContain("Marking every migration up to");
         expect(baselined.exitCode, baselined.all).toBe(0);
         expect(await recorded()).toEqual([...before, version]);
-        expect(await revisionTables()).toEqual(["cora"]);
+        expect(await revisionTables()).toEqual(["corabase"]);
     });
 });

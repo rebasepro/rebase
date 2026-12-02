@@ -57,7 +57,7 @@ const targetOf = (value: unknown): UiPreferencesTarget =>
  *
  * Two layers, folded over the code customizations in this order: the
  * workspace's (what the collection editor saved: `frontend/src/cms/ui-config.json`
- * in development, `cora.ui_preferences` deployed), then the signed-in
+ * in development, `corabase.ui_preferences` deployed), then the signed-in
  * user's own (what the views remember: column widths, order, view mode). A
  * user the server keeps no preferences for — signed out, or a server whose
  * driver cannot run SQL — keeps theirs in the browser.

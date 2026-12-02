@@ -466,7 +466,7 @@ describe("resource-server refusals", () => {
 
         const res = await rpc(app, String(body.access_token), {
             jsonrpc: "2.0", id: 1, method: "tools/call",
-            params: { name: "query_table", arguments: { table: "cora.oauth_clients" } }
+            params: { name: "query_table", arguments: { table: "corabase.oauth_clients" } }
         });
         const payload = await res.json() as { result: { isError: boolean; content: { text: string }[] } };
         expect(payload.result.isError).toBe(true);

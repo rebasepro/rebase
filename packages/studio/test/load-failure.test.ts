@@ -36,7 +36,7 @@ describe("classifyLoadFailure", () => {
         // It is the platform's fault, and the pane must not blame the caller's
         // scopes or take Retry away.
         const message = "Permission denied by the database: the role this request runs as has no privilege on table "
-            + "\"cora.api_keys\". That is a missing GRANT to that role, not a row-level security policy.";
+            + "\"corabase.api_keys\". That is a missing GRANT to that role, not a row-level security policy.";
         const f = classifyLoadFailure(Object.assign(new Error(message), { status: 500, code: "DB_PERMISSION_DENIED" }));
         expect(f.kind).toBe("unavailable");
         expect(f.retryable).toBe(true);

@@ -321,7 +321,7 @@ spa: true });
  * `corabase` range, so it is a major of the whole product, not a format tweak.
  * Corabase's line starts at 1 (0.41.0). 0.40.0 called the same contract 3, so
  * 3 is read as 1; contract 2 (0.31 through 0.39) carries a pre-0.40 driver,
- * which cannot move a database and would provision an empty `cora.users`
+ * which cannot move a database and would provision an empty `corabase.users`
  * beside the real `rebase.users`, so it is refused with a rebuild.
  */
 describe("the version constants", () => {

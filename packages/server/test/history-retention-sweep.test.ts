@@ -71,7 +71,7 @@ describe("the history retention sweep", () => {
         const pruneExpired = jest.fn(async () => 0);
         const sweep = createHistoryRetentionSweep({
             pruneExpired,
-            claimSlot: async () => { throw new Error("relation \"cora.cron_claims\" does not exist"); }
+            claimSlot: async () => { throw new Error("relation \"corabase.cron_claims\" does not exist"); }
         });
         expect(await sweep.runSlot()).toBe("unclaimed");
         expect(pruneExpired).not.toHaveBeenCalled();
@@ -119,7 +119,7 @@ describe("where the boot starts it", () => {
         admin: {
             executeSql: async (sql: string) => {
                 statements.push(sql.replace(/\s+/g, " ").trim());
-                return /INSERT INTO cora\.cron_claims/.test(sql) ? [{ job_id: HISTORY_RETENTION_SWEEP_JOB_ID }] : [];
+                return /INSERT INTO corabase\.cron_claims/.test(sql) ? [{ job_id: HISTORY_RETENTION_SWEEP_JOB_ID }] : [];
             }
         }
     });
@@ -132,7 +132,7 @@ describe("where the boot starts it", () => {
             expect(sweep).toBeDefined();
             await sweep!.runSlot();
             expect(pruneExpired).toHaveBeenCalled();
-            expect(statements.some(s => s.startsWith("INSERT INTO cora.cron_claims"))).toBe(true);
+            expect(statements.some(s => s.startsWith("INSERT INTO corabase.cron_claims"))).toBe(true);
         } finally {
             await sweep?.stop();
         }

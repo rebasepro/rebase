@@ -71,14 +71,14 @@ const APP_ID = "0b6f3c1e-8a52-4d1f-9a0e-2f4b7c9d1e3a";
 /**
  * A driver whose database holds one saved app, `u1`'s, reading `candidates`:
  * the store's DDL answers nothing, and its one-app read answers the app to its
- * owner alone, as `cora.saved_apps`' visibility filter would.
+ * owner alone, as `corabase.saved_apps`' visibility filter would.
  */
 function withSavedApp() {
     const stub = stubDriver();
     stub.driver.admin = {
         async executeSql(sql: string, options?: { params?: unknown[] }) {
             const params = options?.params ?? [];
-            if (/FROM cora\.saved_apps WHERE id = \$3/.test(sql) && params[0] === "u1" && params[2] === APP_ID) {
+            if (/FROM corabase\.saved_apps WHERE id = \$3/.test(sql) && params[0] === "u1" && params[2] === APP_ID) {
                 return [{
                     id: APP_ID, title: "Pipeline", code: "export default () => null;", collections: ["candidates"],
                     visibility: "personal", roles: [], owner_id: "u1",

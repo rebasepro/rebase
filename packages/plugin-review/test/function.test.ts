@@ -36,13 +36,13 @@ const [orders, users] = compileTables([
 const ROW = "11111111-1111-4111-8111-111111111111";
 const MISSING = "99999999-9999-4999-8999-999999999999";
 
-/** `cora.staged_changes`, as the store's statements use it, in memory. */
+/** `corabase.staged_changes`, as the store's statements use it, in memory. */
 function memoryStore(): { sql: SqlExecutor; rows: Map<string, Record<string, unknown>> } {
     const rows = new Map<string, Record<string, unknown>>();
     let next = 0;
     const sql: SqlExecutor = async (query, params = []) => {
         const text = query.replace(/\s+/g, " ").trim();
-        if (text.startsWith("INSERT INTO cora.staged_changes")) {
+        if (text.startsWith("INSERT INTO corabase.staged_changes")) {
             next += 1;
             const id = `00000000-0000-4000-8000-${String(next).padStart(12, "0")}`;
             const row: Record<string, unknown> = {

@@ -1,7 +1,7 @@
 /**
  * Persistence for the OAuth 2.1 authorization server that fronts `/mcp`.
  *
- * Four tables, all in the `cora` schema and all revoked from `cora_user`:
+ * Four tables, all in the `corabase` schema and all revoked from `cora_user`:
  * they hold client secrets, live authorization codes and refresh tokens, and a
  * policy-scoped role must never be able to read them. `revokeInternalTableSql`
  * is the same guard every other internal table uses — see
@@ -25,11 +25,11 @@ import { logger } from "../utils/logger.js";
 import { createDdlBootstrapper, provisioningExec, type SqlExec } from "../boot/ddl-bootstrap.js";
 import { sha256Hex } from "../utils/portable-crypto.js";
 
-const CLIENTS = "cora.oauth_clients";
-const CODES = "cora.oauth_authorization_codes";
-const REFRESH = "cora.oauth_refresh_tokens";
-const CONSENTS = "cora.oauth_consents";
-const CONFIRMATIONS = "cora.mcp_confirmations";
+const CLIENTS = "corabase.oauth_clients";
+const CODES = "corabase.oauth_authorization_codes";
+const REFRESH = "corabase.oauth_refresh_tokens";
+const CONSENTS = "corabase.oauth_consents";
+const CONFIRMATIONS = "corabase.mcp_confirmations";
 
 /** Every table this store owns, for the revoke sweep and for tests. */
 export const OAUTH_TABLES = [CLIENTS, CODES, REFRESH, CONSENTS, CONFIRMATIONS] as const;
@@ -361,7 +361,7 @@ export function createOAuthStore(
                 throw new Error(
                     `The OAuth tables were not created: ${missing.join(", ")}. `
                     + "The MCP surface cannot be served without them — check the boot log above for the "
-                    + "statement that failed, which is usually a permissions problem on the `cora` schema."
+                    + "statement that failed, which is usually a permissions problem on the `corabase` schema."
                 );
             }
         },

@@ -10,7 +10,7 @@ import {
 
 /**
  * Built-in auth serves its users as a table whatever the project declares:
- * exactly one auth table, the declared one or `cora.users`. The boot
+ * exactly one auth table, the declared one or `corabase.users`. The boot
  * behaviour is held on PGlite (server-postgres `built-in-tables-boot.test.ts`);
  * this holds the rule itself.
  */

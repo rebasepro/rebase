@@ -263,7 +263,7 @@ function lookupOf(ctx: McpToolContext): (slug: string) => TableDescriptor | unde
  * Refuses anything the backend does not serve rather than passing the string
  * to the driver. A table name is interpolated into SQL downstream, and "the
  * caller may name any table" is how an integration becomes a way to read
- * `cora.oauth_clients`.
+ * `corabase.oauth_clients`.
  */
 function resolveTable(ctx: McpToolContext, raw: unknown, scope: McpScope): ResolvedTable {
     const slug = String(raw ?? "");

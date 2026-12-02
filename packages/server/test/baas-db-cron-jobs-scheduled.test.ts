@@ -1,7 +1,7 @@
 /**
  * Database cron jobs run in a project that has no code cron jobs.
  *
- * `cora.cron_jobs` rows (Studio → Scheduled jobs → Database jobs, the API,
+ * `corabase.cron_jobs` rows (Studio → Scheduled jobs → Database jobs, the API,
  * MCP) were registered on the scheduler, but the scheduler was only started
  * when code jobs or storage sweeps had loaded. On a fresh scaffold — no
  * `backend/crons/`, no `crons`, no sweeps — a job created in Studio showed
@@ -34,11 +34,11 @@ function collection(slug: string): LegacyCollectionConfig {
 
 type Row = Record<string, unknown>;
 
-/** A SQL admin that keeps `cora.cron_jobs` in memory and answers everything else with no rows. */
+/** A SQL admin that keeps `corabase.cron_jobs` in memory and answers everything else with no rows. */
 function cronJobsAdmin(rows: Row[]): SQLAdmin {
     return {
         executeSql: async (sql: string, options?: { params?: unknown[] }) => {
-            if (/INSERT INTO "cora"\."cron_jobs"/.test(sql)) {
+            if (/INSERT INTO "corabase"\."cron_jobs"/.test(sql)) {
                 const [id, name, schedule, timezone, kind, config, enabled] = options?.params ?? [];
                 const row: Row = {
                     id, name, schedule, timezone, kind,
@@ -50,7 +50,7 @@ function cronJobsAdmin(rows: Row[]): SQLAdmin {
                 rows.push(row);
                 return [row];
             }
-            if (/FROM "cora"\."cron_jobs"/.test(sql)) return rows;
+            if (/FROM "corabase"\."cron_jobs"/.test(sql)) return rows;
             return [];
         }
     };
@@ -119,7 +119,7 @@ const dbJob = (name: string): Row => ({
 });
 
 describe("database cron jobs with no code cron jobs", () => {
-    it("arms a job that was already in cora.cron_jobs at boot", async () => {
+    it("arms a job that was already in corabase.cron_jobs at boot", async () => {
         const { backend } = await boot([dbJob("expire_sessions")]);
 
         const job = backend.cronScheduler!.listJobs().find(j => j.id === "db:expire_sessions");

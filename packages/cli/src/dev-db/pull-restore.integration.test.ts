@@ -4,7 +4,7 @@
  * A pull replaces the local database's contents, and `pg_restore --clean` did
  * not: it drops the objects the dump holds, one by one and without CASCADE, so
  * anything local the source lacks gets in its way. After `cora db migrate`
- * (which creates `cora.atlas_schema_revisions`), every pull from a database
+ * (which creates `corabase.atlas_schema_revisions`), every pull from a database
  * that had never run it ended in
  *
  *     ERROR:  cannot drop schema cora because other objects depend on it
@@ -116,14 +116,14 @@ afterAll(async () => {
 
 /** What a project that has never run `cora db migrate` holds. */
 const SOURCE = `
-    CREATE SCHEMA cora;
-    CREATE TABLE cora.users (id serial PRIMARY KEY, email text UNIQUE NOT NULL);
+    CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;
+    CREATE TABLE corabase.users (id serial PRIMARY KEY, email text UNIQUE NOT NULL);
     CREATE FUNCTION cora.touch() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
-    CREATE TABLE public.posts (id serial PRIMARY KEY, title text, author int REFERENCES cora.users(id));
+    CREATE TABLE public.posts (id serial PRIMARY KEY, title text, author int REFERENCES corabase.users(id));
     CREATE TRIGGER posts_touch BEFORE UPDATE ON public.posts FOR EACH ROW EXECUTE FUNCTION cora.touch();
     ALTER TABLE public.posts ENABLE ROW LEVEL SECURITY;
     CREATE POLICY posts_read ON public.posts FOR SELECT USING (true);
-    INSERT INTO cora.users (email) VALUES ('a@example.com'), ('b@example.com');
+    INSERT INTO corabase.users (email) VALUES ('a@example.com'), ('b@example.com');
     INSERT INTO public.posts (title, author) VALUES ('from the source', 1), ('also from the source', 2);
 `;
 
@@ -142,8 +142,8 @@ beforeEach(async () => {
     // laptop grows that the source does not have.
     await sql(target, SOURCE.replace("'from the source'", "'stale local row'"));
     await sql(target, `
-        CREATE TABLE cora.atlas_schema_revisions (version text PRIMARY KEY);
-        INSERT INTO cora.atlas_schema_revisions VALUES ('20261014023350');
+        CREATE TABLE corabase.atlas_schema_revisions (version text PRIMARY KEY);
+        INSERT INTO corabase.atlas_schema_revisions VALUES ('20261014023350');
         CREATE TABLE public.comments (id serial PRIMARY KEY, post int REFERENCES public.posts(id));
         CREATE SCHEMA scratch;
         CREATE TABLE scratch.notes (id int);
@@ -175,7 +175,7 @@ describe("restoreCopy", () => {
             ...(outcome.notice === undefined ? {} : { notice: expect.stringContaining("pg_attver") })
         });
         const target = new URL(plan.target).pathname.slice(1);
-        expect(await tablesIn(target)).toEqual(["cora.users", "public.posts"]);
+        expect(await tablesIn(target)).toEqual(["corabase.users", "public.posts"]);
         const titles = (await sql(target, "SELECT title FROM public.posts ORDER BY id")).rows.map(row => row.title);
         expect(titles).toEqual(["from the source", "also from the source"]);
         // What the source has besides rows came across too.
@@ -198,7 +198,7 @@ describe("restoreCopy", () => {
 
         expect(outcome.failure).toBeNull();
         expect(await tablesIn(target)).toEqual([
-            "cora.atlas_schema_revisions", "cora.users", "public.posts", "scratch.notes"
+            "corabase.atlas_schema_revisions", "corabase.users", "public.posts", "scratch.notes"
         ]);
     });
 
@@ -214,7 +214,7 @@ describe("restoreCopy", () => {
         expect(outcome.started).toBe(false);
         expect(outcome.failure).toMatch(/owner|permission/i);
         expect(outcome.advice).not.toMatch(/pull again\.?$/i);
-        expect(await tablesIn(target)).toContain("cora.atlas_schema_revisions");
+        expect(await tablesIn(target)).toContain("corabase.atlas_schema_revisions");
         const titles = (await sql(target, "SELECT title FROM public.posts ORDER BY id")).rows.map(row => row.title);
         expect(titles[0]).toBe("stale local row");
     });
@@ -241,7 +241,7 @@ describe("restoreCopy into a PostgreSQL older than 17", () => {
         expect(outcome).toMatchObject({ cleared: true, started: true, failure: null, advice: null });
         // Only a pg_dump 17 or newer writes the SET; an older client's dump restores without an error.
         if ((await localClientMajor()) >= 17) expect(outcome.notice).toContain("SET transaction_timeout = 0");
-        expect(await tablesAt(target)).toEqual(["cora.users", "public.posts"]);
+        expect(await tablesAt(target)).toEqual(["corabase.users", "public.posts"]);
         const titles = (await query(target, "SELECT title FROM public.posts ORDER BY id")).rows.map(row => row.title);
         expect(titles).toEqual(["from the source", "also from the source"]);
         expect((await query(target, "SELECT count(*)::int AS n FROM pg_policies WHERE tablename = 'posts'")).rows[0].n).toBe(1);

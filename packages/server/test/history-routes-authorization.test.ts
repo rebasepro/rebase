@@ -1,7 +1,7 @@
 /**
  * Who is allowed to read a row's previous values.
  *
- * `historyService` reads `cora.entity_history` on the privileged handle the
+ * `historyService` reads `corabase.entity_history` on the privileged handle the
  * bootstrapper built, and it has to: history is one table shadowing every
  * audited collection, so it cannot carry their row policies —
  * `ensure-history-table` even revokes it from `cora_user` for exactly that

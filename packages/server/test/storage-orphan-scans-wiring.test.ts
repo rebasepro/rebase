@@ -80,7 +80,7 @@ describe("the storage.orphans job handler", () => {
         started.push(backend);
         calls.length = 0;
         await backend.jobQueue!.runOnce();
-        const claim = calls.find(call => /UPDATE cora\.jobs SET\s+status = 'running'/.test(call.sql));
+        const claim = calls.find(call => /UPDATE corabase\.jobs SET\s+status = 'running'/.test(call.sql));
         return claim?.params ?? [];
     }
 

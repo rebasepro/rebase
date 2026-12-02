@@ -50,7 +50,7 @@ import { LOCAL_CONNECT_TIMEOUT_MS, LOCAL_QUERY_TIMEOUT_MS } from "./local-timeou
  * Two forms, because a constant is the most readable replacement and is wrong
  * for exactly one kind of column: a unique one. Every `token_hash` becoming
  * `'REDACTED'` is what `UNIQUE(token_hash)` refused on the second row of
- * `cora.refresh_tokens` — so on any project where someone had signed in twice.
+ * `corabase.refresh_tokens` — so on any project where someone had signed in twice.
  */
 export interface AnonymizeRule {
     pattern: RegExp;
@@ -68,7 +68,7 @@ export interface AnonymizeRule {
 }
 
 /**
- * Tables whose rows are people, by name: `cora.users`, the blog scaffold's
+ * Tables whose rows are people, by name: `corabase.users`, the blog scaffold's
  * `authors`, and the usual spellings of a project's own. Singular or plural.
  */
 const PERSON_TABLES = /^(users?|user_profiles?|profiles?|people|persons?|members?|customers?|contacts?|employees?|authors?)$/i;
@@ -120,7 +120,7 @@ export const ANONYMIZE_PATTERNS: readonly AnonymizeRule[] = [
     // always get a value of their own.
     { pattern: EMAIL_COLUMN, value: null, prefix: "user-", suffix: "@example.invalid" },
     { pattern: /^(.*_)?(phone|mobile|tel|telephone)(_.*)?$/i, value: "+10000000000", prefix: "+1-", suffix: "" },
-    // `display_name` is how `cora.users` holds every user's name.
+    // `display_name` is how `corabase.users` holds every user's name.
     {
         pattern: /^(.*_)?(display_name|first_name|last_name|full_name|middle_name|family_name|surname|given_name)(_.*)?$/i,
         value: "Redacted",
@@ -313,8 +313,8 @@ function errorText(error: unknown): string {
  * Overwrite the personal-looking columns of a restored copy, all or nothing.
  *
  * One transaction, so a failure part-way leaves no table half done — the old
- * pass ran its UPDATEs one by one, so a failure on `cora.refresh_tokens` left
- * `public.authors` anonymized and `cora.users` holding every real email.
+ * pass ran its UPDATEs one by one, so a failure on `corabase.refresh_tokens` left
+ * `public.authors` anonymized and `corabase.users` holding every real email.
  *
  * A rollback alone would be worse than that, though: it puts back the real
  * value of every column, in a copy the developer asked to be anonymized. So on
@@ -423,7 +423,7 @@ export async function declaredTablesFor(
  * the grant tier boot and `cora db push` run — and, like them, the declared
  * tables, so a project's `public.jobs` (RLS off, `rls: "unmanaged"`) is
  * granted rather than withheld as if it were Corabase's queue. With the declared
- * tables unknown, the internal-table sweep takes nothing back outside `cora`.
+ * tables unknown, the internal-table sweep takes nothing back outside `corabase`.
  */
 export async function regrantRequestRoles(
     runSql: (text: string) => Promise<Record<string, unknown>[]>,
@@ -1028,7 +1028,7 @@ export function schemasToClear(present: readonly { schema: string }[], planned: 
  * The statements that empty those schemas, in one transaction.
  *
  * `CASCADE`, which `pg_restore --clean` never uses: a table the source lacks —
- * `cora.atlas_schema_revisions` from `cora db migrate`, a collection added
+ * `corabase.atlas_schema_revisions` from `cora db migrate`, a collection added
  * locally that references a pulled table — is exactly what blocked its plain
  * `DROP SCHEMA` and `DROP TABLE`. `public` is put back empty, with the access
  * every role has to it by default, because a dump does not create a default

@@ -3,7 +3,7 @@
  *
  * `PUT /user/:slug` is open to every signed-in person, guests included, and
  * used to accept any slug and any body up to the server's global limit: a
- * per-user sink of unbounded rows in `cora.ui_preferences`. Mounted in
+ * per-user sink of unbounded rows in `corabase.ui_preferences`. Mounted in
  * front of the routes, this refuses:
  *
  * - a slug that is `__proto__`, `constructor` or `prototype` (`400`), on

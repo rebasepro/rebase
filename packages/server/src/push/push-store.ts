@@ -1,5 +1,5 @@
 /**
- * The subscriptions, as SQL against `cora.push_subscriptions`.
+ * The subscriptions, as SQL against `corabase.push_subscriptions`.
  *
  * One row per browser, keyed by the endpoint's hash and owned by the account it
  * subscribed under. The server reads and writes on the owner connection, with
@@ -11,7 +11,7 @@
 import type { PushSubscriptionInfo, PushTarget } from "@corabase/types";
 import { LOAD_REQUEST_ROLES_PLPGSQL } from "@corabase/common";
 
-export const PUSH_SUBSCRIPTIONS_TABLE = "cora.push_subscriptions";
+export const PUSH_SUBSCRIPTIONS_TABLE = "corabase.push_subscriptions";
 
 /** The driver's SQL, on the owner connection. */
 export type PushExec = (sql: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
@@ -95,10 +95,10 @@ const POLICIES_SQL = `
         IF to_regprocedure('cora.uid()') IS NULL THEN
             RETURN;
         END IF;
-        IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'cora' AND tablename = 'push_subscriptions' AND policyname = 'push_subscriptions_own_select') THEN
+        IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'corabase' AND tablename = 'push_subscriptions' AND policyname = 'push_subscriptions_own_select') THEN
             CREATE POLICY push_subscriptions_own_select ON ${PUSH_SUBSCRIPTIONS_TABLE} FOR SELECT USING (user_id = cora.uid());
         END IF;
-        IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'cora' AND tablename = 'push_subscriptions' AND policyname = 'push_subscriptions_own_delete') THEN
+        IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'corabase' AND tablename = 'push_subscriptions' AND policyname = 'push_subscriptions_own_delete') THEN
             CREATE POLICY push_subscriptions_own_delete ON ${PUSH_SUBSCRIPTIONS_TABLE} FOR DELETE USING (user_id = cora.uid());
         END IF;
     END

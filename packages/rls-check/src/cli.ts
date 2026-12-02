@@ -55,7 +55,7 @@ export interface ScanOptions {
     /**
      * The role(s) a Corabase app on this database runs requests as, when it is
      * not `cora_user`. Without it, the roles recorded in
-     * `cora.schema_meta` are used, then `cora_user`.
+     * `corabase.schema_meta` are used, then `cora_user`.
      */
     requestRoles?: string[];
     /** Run only these check ids. */
@@ -756,7 +756,7 @@ Options
                          reach it. Repeatable or comma-separated.
   --request-role <name>  The role a Corabase app on this database runs requests as, in
                          place of cora_user (rls.requestRole). Without it, the roles
-                         the database recorded in cora.schema_meta are used, then
+                         the database recorded in corabase.schema_meta are used, then
                          cora_user. Repeatable or comma-separated.
   --fail-on <severity>   Exit 1 at or above this severity: info, low, medium, high,
                          critical, or none to never fail. Default: high.

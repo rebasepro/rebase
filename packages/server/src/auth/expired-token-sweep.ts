@@ -8,7 +8,7 @@
  *
  * Runs on the process that owns the timers (`ownership.cronScheduler`), once
  * an hour, and across instances once per hour in all: each tick claims its
- * hour's slot in `cora.cron_claims` — the claim the cron scheduler takes for
+ * hour's slot in `corabase.cron_claims` — the claim the cron scheduler takes for
  * a job's run — and only the instance that wins it sweeps. A store that cannot
  * answer the claim means no sweep this hour rather than every instance at
  * once; the tokens are already refused when presented, so a late sweep costs
@@ -24,7 +24,7 @@ import { logger } from "../utils/logger";
 import type { TokenRepository } from "./interfaces";
 
 /**
- * The slot key in `cora.cron_claims`. Namespaced so no job file can take it.
+ * The slot key in `corabase.cron_claims`. Namespaced so no job file can take it.
  * During a rolling upgrade an instance from before the rename to Corabase
  * claims under `rebase:auth:expired-tokens`, so that hour may be swept twice;
  * the sweep only deletes what has expired, so that costs nothing.

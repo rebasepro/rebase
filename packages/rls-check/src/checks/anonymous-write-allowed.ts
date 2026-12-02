@@ -141,7 +141,7 @@ export const anonymousWriteAllowed: Check = {
 
 /**
  * The role(s) a Corabase app runs every request as, signed-in or not: what the
- * scan resolved (`--request-role`, the roles recorded in `cora.schema_meta`),
+ * scan resolved (`--request-role`, the roles recorded in `corabase.schema_meta`),
  * or `cora_user` for a snapshot that carries none.
  */
 const requestRolesOf = (snapshot: DbSnapshot): string[] =>

@@ -1,7 +1,7 @@
 /**
  * The storage policy store does not take away a development project's default.
  *
- * Every SQL backend now builds `cora.storage_policies` and routes storage
+ * Every SQL backend now builds `corabase.storage_policies` and routes storage
  * through it. The store denies everyone but admins when no policy matches,
  * which is right once a project has policies — and wrong for one that has
  * never configured storage access at all: in development that project let

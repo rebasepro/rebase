@@ -57,7 +57,7 @@ export interface ConnectOptions {
      * not `cora_user` (`rls.requestRole` / `CORABASE_RLS_REQUEST_ROLE`).
      * Replaces `cora_user` in {@link CANDIDATE_EXPOSED_ROLES} and in the
      * checks that treat Corabase's request role specially. Without it, the roles
-     * the database recorded in `cora.schema_meta` are used, then
+     * the database recorded in `corabase.schema_meta` are used, then
      * `cora_user`.
      */
     requestRoles?: string[];
@@ -160,7 +160,7 @@ const SYSTEM_SCHEMAS = ["pg_catalog", "information_schema", "pg_toast"];
  * finding in `public` that actually matters, and the reader concludes the tool
  * is wrong. They are still scannable — `--schema auth` opts back in.
  *
- * `cora` (`rebase` before 0.40) is deliberately NOT on this list, though it is as much "ours" as
+ * `corabase` (the tables in `cora` in 0.40 and 0.41, `rebase` before) is deliberately NOT on this list, though it is as much "ours" as
  * `auth` is Supabase's. It held refresh-token hashes, TOTP secrets and API-key
  * rows with RLS off and full DML granted to `cora_user` — the exact shape
  * `rls-disabled` exists to catch — and this exclusion is why no scan ever said
@@ -196,7 +196,7 @@ const SCANNED_RELKINDS = ["r", "p", "v", "m", "f"];
  * These are recognised *by name*, which is the one place this tool is not
  * framework-agnostic: it knows Supabase's pair, PostgREST's `web_anon` and
  * Corabase's request role — `cora_user`, or the role(s) `--request-role` or
- * `cora.schema_meta` name (see {@link resolveRequestRoles}), which
+ * `corabase.schema_meta` name (see {@link resolveRequestRoles}), which
  * {@link exposedRolesFor} adds — and nothing else. Every check gates on a grant to an
  * exposed role, so a database served by `app_user` used to scan clean no
  * matter how open it was.
@@ -211,7 +211,7 @@ const CANDIDATE_EXPOSED_ROLES = ["anon", "authenticated", "web_anon"];
 /**
  * Which roles are this database's Corabase request roles: the ones named with
  * `--request-role`, else the ones a Corabase boot recorded in
- * `cora.schema_meta` (a comma-separated `request_roles` value, with the
+ * `corabase.schema_meta` (a comma-separated `request_roles` value, with the
  * `legacy_request_roles` a 0.40 boot moved off), else `cora_user` and the
  * pre-0.40 default `rebase_user`.
  */

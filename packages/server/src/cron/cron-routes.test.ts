@@ -506,7 +506,7 @@ description: "First job" }),
             // A 200 here would be a pause only the replica serving it honours —
             // the failure the saved state exists to end.
             const store = makeStateStore();
-            store.saveEnabledOverride.mockRejectedValue(new Error("relation \"cora.cron_job_state\" does not exist"));
+            store.saveEnabledOverride.mockRejectedValue(new Error("relation \"corabase.cron_job_state\" does not exist"));
             const { app: fleetApp, scheduler: fleetScheduler } = appWithStore(store, [makeJob("job-a")]);
 
             const res = await fleetApp.request("/cron/job-a", put(false));

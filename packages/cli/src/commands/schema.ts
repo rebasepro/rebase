@@ -200,8 +200,8 @@ const SCHEMA_ACTION_HELP: Record<string, { usage: string; summary: string; notes
             "--data-inference samples up to 100 rows per table to detect formats, constraints and UI settings; "
                 + "--no-data-inference reads the structure only. Without either it asks, and without a terminal "
                 + "it reads the structure only.",
-            "--users also writes backend/schema/users.ts for cora.users, as a defineAuthTable that matches it: "
-                + "the file to add columns, roles and hooks to the users table. Without it, cora.users is "
+            "--users also writes backend/schema/users.ts for corabase.users, as a defineAuthTable that matches it: "
+                + "the file to add columns, roles and hooks to the users table. Without it, corabase.users is "
                 + "served as the users table as it is.",
             "Reads this project's database, the one `cora db url` prints: --database-url <url> names another; "
                 + "--docker uses the compose one, starting it if needed."
@@ -279,7 +279,7 @@ ${chalk.green.bold("introspect Options")}
   ${chalk.blue("--docker")}           Read the compose database, starting it if needed
   ${chalk.blue("--data-inference")}   Sample rows to detect formats and constraints ${chalk.gray("(asked when omitted)")}
   ${chalk.blue("--no-data-inference")} Read the structure only, without asking
-  ${chalk.blue("--users")}            Also write backend/schema/users.ts for cora.users
+  ${chalk.blue("--users")}            Also write backend/schema/users.ts for corabase.users
   ${chalk.blue("--from supabase")}    Translate Supabase's auth.uid(), auth.users and anon/authenticated for a Corabase database
 
 ${chalk.green.bold("stale Options")}

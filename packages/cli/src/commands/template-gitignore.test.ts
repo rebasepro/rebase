@@ -5,7 +5,7 @@
  * default — the driver runs with `cwd: backend/` — and `cora db --help`'s own
  * example, `cora db backup --out ./backups`, lands in the tree too. Neither
  * was ignored: `git check-ignore -v backend/backups/*.dump` matched nothing.
- * A dump carries every row of every table, `cora.users` password hashes
+ * A dump carries every row of every table, `corabase.users` password hashes
  * included, so this is not tidiness.
  *
  * Asserted through `git check-ignore` rather than by reading the patterns,

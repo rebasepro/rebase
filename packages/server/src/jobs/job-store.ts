@@ -7,7 +7,7 @@ import { currentAmbientTransaction } from "../db/ambient-transaction.js";
 import type { JobRecord } from "./types.js";
 
 /**
- * The queue's storage, as SQL against `cora.jobs`.
+ * The queue's storage, as SQL against `corabase.jobs`.
  *
  * Split from the worker for the same reason `cron-store` is split from
  * `cron-scheduler`: the interesting parts here are three statements that have
@@ -15,7 +15,7 @@ import type { JobRecord } from "./types.js";
  * about — and to test — away from a polling loop.
  */
 
-const TABLE = "cora.jobs";
+const TABLE = "corabase.jobs";
 
 /** How long finished jobs are kept before the retention sweep removes them. */
 const SUCCEEDED_RETENTION_DAYS = 3;
@@ -69,12 +69,12 @@ function isUniqueViolation(err: unknown): boolean {
 }
 
 /**
- * How a job gets into `cora.jobs` from inside somebody else's transaction.
+ * How a job gets into `corabase.jobs` from inside somebody else's transaction.
  *
  * An enqueue from a collection callback has to ride the write's transaction —
  * committed with it, discarded with it, invisible to workers until then — and
  * that transaction runs as the request's restricted role, which has no access
- * to `cora.jobs` at all (see the revoke in `ensureTable`). This function is
+ * to `corabase.jobs` at all (see the revoke in `ensureTable`). This function is
  * the one door: `SECURITY DEFINER`, so the insert runs with the owner's rights
  * for that one statement and the transaction's role never changes. Switching
  * the role for the insert instead would elevate the whole connection for as
@@ -234,6 +234,8 @@ export function createJobStore(
 
     return {
         async ensureTable(): Promise<void> {
+            await ddl.ensureObject("Creating schema corabase", "CREATE SCHEMA IF NOT EXISTS corabase");
+            // `cora.enqueue_job` lives beside the other SQL functions.
             await ddl.ensureObject("Creating schema cora", "CREATE SCHEMA IF NOT EXISTS cora");
 
             await ddl.ensureObject(`Creating ${TABLE}`, `
@@ -307,7 +309,7 @@ export function createJobStore(
                 // server's own authority. Same reasoning, and the same
                 // unconditional re-application, as `cron_claims`.
                 await ddl.step("Revoking end-user access to jobs", () =>
-                    exec(revokeInternalTableSql("cora", "jobs")));
+                    exec(revokeInternalTableSql("corabase", "jobs")));
 
                 await ddl.ensureObject(`Creating ${ENQUEUE_FUNCTION}`, `
                     CREATE OR REPLACE FUNCTION ${ENQUEUE_FUNCTION}(

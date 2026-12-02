@@ -14,7 +14,7 @@
  * either pass cannot read keeps everything for that run.
  *
  * It is a cron job rather than a timer of its own so it gets what crons already
- * have: one instance per slot (`cora.cron_claims`), a run history with the
+ * have: one instance per slot (`corabase.cron_claims`), a run history with the
  * result, a timeout that aborts the scan, and a place in the admin's cron list
  * where it can be paused or run by hand.
  */

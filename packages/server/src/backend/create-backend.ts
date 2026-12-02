@@ -795,7 +795,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     });
     // Built-in auth always has exactly one auth table: the declared
     // `defineAuthTable`, or — when none is declared — the auth bootstrapper's
-    // own (`cora.users`), so a project's users are a collection whoever
+    // own (`corabase.users`), so a project's users are a collection whoever
     // wrote the declaration. An `AuthAdapter` owns its users: nothing is added.
     const builtInTables = resolveBuiltInTables(config);
     /**
@@ -940,7 +940,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     // Nothing declared, and built-in auth's tables served beside what the
     // driver derives: still the framework's to provision, as the auth tables
     // beside them are. Their policies are what let the request role read
-    // them at all — `cora.users` with RLS off is withheld from it.
+    // them at all — `corabase.users` with RLS off is withheld from it.
     const introspectedAuthTables = introspectCollections ? builtInTables.map(builtIn => builtIn.table.descriptor) : [];
     if (introspectCollections) {
         for (const builtIn of builtInTables) compiledBySlug.set(builtIn.table.descriptor.slug, builtIn.table);
@@ -1373,7 +1373,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     });
 
     let historyConfigResult: { historyService: HistoryService } | undefined = undefined;
-    // Zero-code BaaS mode can enable per-table history dynamically via `cora.table_meta`,
+    // Zero-code BaaS mode can enable per-table history dynamically via `corabase.table_meta`,
     // so initialize history by default unless the caller explicitly turned it off (`history: false`).
     const effectiveHistory = config.history ?? (introspectCollections && defaultBootstrapper.initializeHistory ? true : undefined);
     if (effectiveHistory) {
@@ -1434,8 +1434,8 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     }
 
     // ─── Zero-Code BaaS System Catalog (`rebase.*`) ──────────────────────
-    // Provision `cora.table_meta`, `cora.storage_policies`, `cora.webhooks`,
-    // `cora.cron_jobs` and `cora.roles` so BaaS primitives work without custom code.
+    // Provision `corabase.table_meta`, `corabase.storage_policies`, `corabase.webhooks`,
+    // `corabase.cron_jobs` and `corabase.roles` so BaaS primitives work without custom code.
     const defaultSqlAdmin = isSQLAdmin(defaultDriver.admin) ? defaultDriver.admin : undefined;
     let baasCatalogReady = false;
     if (defaultSqlAdmin && provision.database) {
@@ -1511,7 +1511,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     // This backend's roles and scopes. Every scope check on its routes, its
     // socket and its key verification reads this one, never another
     // backend's — a role declared here grants nothing anywhere else.
-    // Backed by a mutable reference so zero-code roles stored in `cora.roles`
+    // Backed by a mutable reference so zero-code roles stored in `corabase.roles`
     // take effect live without restarting the server.
     let liveAccessModel: import("@corabase/types").AccessModel = accessModel;
     let liveDefaultRole: string | undefined;
@@ -2751,7 +2751,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     // writes need `schema:write` (checked by the routes). Workspace
     // preferences go to frontend/src/cms/ui-config.json where this server may
     // write the project's source — the schema editor's gate — and to
-    // `cora.ui_preferences` everywhere else.
+    // `corabase.ui_preferences` everywhere else.
     let uiConfigSurface: Hono<HonoEnv> | undefined;
     // Where the layers are read from: the routes below and the MCP views read
     // them through `readUiPreferenceLayers`, one reading for both.
@@ -2859,7 +2859,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
                     : undefined
             ) ?? DEFAULT_MAX_FILE_SIZE;
 
-        // Declarative policies in `cora.storage_policies` (deny-by-default)
+        // Declarative policies in `corabase.storage_policies` (deny-by-default)
         // satisfy the production access-control guard even with zero custom code.
         const codeStorageAccessControl = resolveStorageAccessControl({
             storagePolicies: config.storagePolicies,
@@ -3427,7 +3427,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
 
     /**
      * The access model: the roles declared in code, and the roles made at
-     * runtime in `cora.roles` beside them. A declaration wins over a row of
+     * runtime in `corabase.roles` beside them. A declaration wins over a row of
      * the same name — what a declared role grants is what the code says. A
      * row's scope that no role may list (a data-plane scope, one that does
      * not exist) grants nothing, and is said once.
@@ -3449,7 +3449,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
             if (invalid.size > 0 && !reportedRoleScopes.has(reportKey)) {
                 reportedRoleScopes.add(reportKey);
                 logger.warn(
-                    `[Auth] Role "${role.name}" in cora.roles lists ${[...invalid].join(", ")}, which no role may grant ` +
+                    `[Auth] Role "${role.name}" in corabase.roles lists ${[...invalid].join(", ")}, which no role may grant ` +
                     "(a data-plane scope, or one nothing declares). It grants the rest."
                 );
             }
@@ -3993,7 +3993,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     let cronSurface: Hono<HonoEnv> | undefined;
     /** How many code cron jobs (and sweeps) `start()` schedules in this process. */
     let cronJobsToSchedule = 0;
-    /** Whether `start()` starts the scheduler for `cora.cron_jobs`, even with no code jobs. */
+    /** Whether `start()` starts the scheduler for `corabase.cron_jobs`, even with no code jobs. */
     let schedulerRunsDbJobs = false;
     // Whether the surface is *served* does not depend on there being a
     // directory to serve from. `cronsDir` resolves only if the directory
@@ -4004,7 +4004,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     // for the directory, not for the jobs in it, because an empty list is the
     // honest answer — just stopped one level too early.
     //
-    // The database's own jobs (`cora.cron_jobs`: Studio → Scheduled jobs →
+    // The database's own jobs (`corabase.cron_jobs`: Studio → Scheduled jobs →
     // Database jobs, the API, MCP) count as something to schedule. They were
     // registered on the scheduler but never armed when no code job or sweep
     // had loaded — the fresh-scaffold project — because only those started it:
@@ -4390,7 +4390,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     //
     // `database:write` for both. The diff's samples are whole rows of both
     // databases — `before` values from the main one, every row of a table the
-    // branch dropped, `cora.users` among them — read as the database owner,
+    // branch dropped, `corabase.users` among them — read as the database owner,
     // outside row-level security. That is what `database:write` ("Run SQL as
     // the database owner") already reaches; `database:read` lists databases
     // and branches and reads no rows.
@@ -4745,7 +4745,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
             if (backupLinkRouter) adminGroup.route("/backups", backupLinkRouter);
             if (apiKeyRouter) adminGroup.route("/api-keys", apiKeyRouter);
             // Mounted ahead of `adapterAdminRouter` so `GET /roles` serves the
-            // unified built-in + code + `cora.roles` view rather than being
+            // unified built-in + code + `corabase.roles` view rather than being
             // shadowed by `createAdminRolesRoute`'s read-only `GET /roles`.
             if (rolesSurface) adminGroup.route("/roles", rolesSurface);
             if (adapterAdminRouter) adminGroup.route("/", adapterAdminRouter);

@@ -1,7 +1,7 @@
 /**
  * The zero-code catalog is out of the request role's reach.
  *
- * `cora.table_meta`, `storage_policies`, `webhooks`, `cron_jobs` and `roles`
+ * `corabase.table_meta`, `storage_policies`, `webhooks`, `cron_jobs` and `roles`
  * are the server's, read and written on the owner connection. The driver
  * grants `cora_user` DML across `rebase`, and default privileges hand it the
  * tables created later, so these five shipped readable and writable by any
@@ -31,8 +31,8 @@ describe("the zero-code catalog and the request role", () => {
         await ensureBaasCatalogTables(admin);
 
         for (const table of CATALOG) {
-            const created = statements.findIndex(s => s.includes(`CREATE TABLE IF NOT EXISTS "cora"."${table}"`));
-            const revoked = statements.findIndex(s => s.includes("$cora_revoke$") && s.includes(`"cora"."${table}"`));
+            const created = statements.findIndex(s => s.includes(`CREATE TABLE IF NOT EXISTS "corabase"."${table}"`));
+            const revoked = statements.findIndex(s => s.includes("$cora_revoke$") && s.includes(`"corabase"."${table}"`));
             expect({ table, created: created >= 0 }).toEqual({ table, created: true });
             expect({ table, revokedAfterCreate: revoked > created }).toEqual({ table, revokedAfterCreate: true });
         }
@@ -43,7 +43,7 @@ describe("the zero-code catalog and the request role", () => {
         await ensureBaasCatalogTables(admin);
 
         const created = statements
-            .map(s => /CREATE TABLE IF NOT EXISTS "cora"\."([a-z_]+)"/.exec(s)?.[1])
+            .map(s => /CREATE TABLE IF NOT EXISTS "corabase"\."([a-z_]+)"/.exec(s)?.[1])
             .filter((name): name is string => name !== undefined);
         expect(created.sort()).toEqual([...CATALOG].sort());
     });

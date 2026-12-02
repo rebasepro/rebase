@@ -7,6 +7,7 @@ import type {
     DatabaseAdapterInitConfig,
     InitializedDriver
 } from "@corabase/types";
+import { CORABASE_TABLE_SCHEMA } from "@corabase/types";
 import { logger } from "../utils/logger";
 import { BundleError } from "./bundle";
 import type { ResolvedDataSourceConfig } from "./sources";
@@ -28,6 +29,37 @@ interface DriverModule {
     createPostgresDatabaseConnection?: DriverConnectionFactory;
     createAdapter?: DriverAdapterFactory;
     createPostgresAdapter?: DriverAdapterFactory;
+    /** Where the Postgres driver keeps Corabase's tables; absent on one that keeps them in `cora` (0.41 and earlier). */
+    DRIVER_TABLE_SCHEMA?: unknown;
+}
+
+/** The first-party Postgres driver, by every name it has been published under. */
+const POSTGRES_DRIVER_PACKAGES = new Set(["@corabase/server-postgres", "@rebasepro/server-postgres"]);
+
+/**
+ * Refuse a Postgres driver that keeps Corabase's tables somewhere other than
+ * where this runtime does, before it opens anything.
+ *
+ * On the managed runtime the image supplies `@corabase/server`, `types` and
+ * `common`, and the bundle its own driver. A driver of 0.41 or earlier keeps
+ * the tables in `cora` and never moves them, while this runtime's stores and
+ * names (`corabase.jobs`, a table declared `schema: "cora"` compiled to
+ * `corabase`) look for them in `corabase`: served together, the driver would
+ * provision empty tables beside the real ones and every store would miss its
+ * rows. A refusal with the remedy beats that, and the move itself is the
+ * newer driver's to make.
+ */
+function assertDriverTableSchema(packageName: string, mod: DriverModule, packageDir: string | undefined): void {
+    if (!POSTGRES_DRIVER_PACKAGES.has(packageName)) return;
+    if (mod.DRIVER_TABLE_SCHEMA === CORABASE_TABLE_SCHEMA) return;
+    const version = packageDir ? readPackageVersion(packageDir) : undefined;
+    throw new BundleError(
+        `The database driver ${packageName}${version ? ` ${version}` : ""} keeps Corabase's tables in the "cora" schema, ` +
+        `and this runtime keeps them in "${CORABASE_TABLE_SCHEMA}". Nothing was opened.`,
+        "Rebuild the project against this release (`cora build`, or redeploy from source) so its " +
+        "@corabase/server-postgres matches the runtime; its first boot moves the tables to " +
+        `"${CORABASE_TABLE_SCHEMA}" in place. See https://corabase.dev/docs/upgrading/0-41-to-next/`
+    );
 }
 
 type DriverConnectionFactory = (
@@ -297,6 +329,8 @@ async function importDriver(packageName: string, resolveFrom: string[] = []): Pr
             { cause: err }
         );
     }
+
+    assertDriverTableSchema(packageName, mod, resolvedDir);
 
     const createConnection = mod.createDatabaseConnection || mod.createPostgresDatabaseConnection;
     const createAdapter = mod.createAdapter || mod.createPostgresAdapter;

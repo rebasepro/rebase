@@ -110,7 +110,7 @@ export interface BuiltinAuthAdapterConfig {
     captcha?: CaptchaConfig;
     /** Default role to assign to new users. */
     defaultRole?: string;
-    /** Dynamic fallback default role (e.g. a role marked `isDefault` in `cora.roles`). */
+    /** Dynamic fallback default role (e.g. a role marked `isDefault` in `corabase.roles`). */
     resolveDefaultRole?: () => string | undefined;
     /** OAuth providers to register. */
     oauthProviders?: OAuthProvider<unknown>[];

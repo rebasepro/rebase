@@ -6,10 +6,10 @@ import { logger } from "../utils/logger.js";
 import { createDdlBootstrapper, hasInCauseChain, provisioningExec } from "../boot/ddl-bootstrap.js";
 
 /**
- * Persistence layer for cron: the run history (`cora.cron_logs`), the slot
+ * Persistence layer for cron: the run history (`corabase.cron_logs`), the slot
  * claims that keep replicas from running the same slot twice
- * (`cora.cron_claims`), and each job's shared state — the enabled override
- * and the run lease — in `cora.cron_job_state`.
+ * (`corabase.cron_claims`), and each job's shared state — the enabled override
+ * and the run lease — in `corabase.cron_job_state`.
  *
  * Uses the DataDriver's `admin.executeSql` capability. Falls back gracefully if
  * the driver doesn't support SQL (a custom test driver) — in that case, no persistence
@@ -70,7 +70,7 @@ export interface CronStore {
 
     // ─── Fleet-wide job state ────────────────────────────────────────
     //
-    // Everything below lives in `cora.cron_job_state`, one row per job that
+    // Everything below lives in `corabase.cron_job_state`, one row per job that
     // has ever been paused, resumed or run under a lease. It exists because the
     // alternative — each process's memory — is per process: a pause served by
     // one replica stopped only that replica, and on a split deployment the
@@ -147,7 +147,7 @@ export interface CronLogSweep {
     counted: number;
 }
 
-/** One job's row in `cora.cron_job_state`, as the scheduler reads it. */
+/** One job's row in `corabase.cron_job_state`, as the scheduler reads it. */
 export interface CronJobPersistedState {
     /** The override, or `null` to follow the code's `enabled`. */
     enabled: boolean | null;
@@ -172,9 +172,9 @@ export interface CronJobRunSummary {
 
 // ─── SQL-based implementation ────────────────────────────────────────
 
-const TABLE = "cora.cron_logs";
-const CLAIMS_TABLE = "cora.cron_claims";
-const STATE_TABLE = "cora.cron_job_state";
+const TABLE = "corabase.cron_logs";
+const CLAIMS_TABLE = "corabase.cron_claims";
+const STATE_TABLE = "corabase.cron_job_state";
 
 /** `$1, $2, …` for `count` values, starting at `$first`. */
 function placeholders(count: number, first = 1): string {
@@ -338,7 +338,7 @@ export function createCronStore(
         try {
             const rows = await exec(
                 `SELECT 1 FROM information_schema.columns
-                 WHERE table_schema = 'cora' AND table_name = $1 AND column_name = $2`,
+                 WHERE table_schema = 'corabase' AND table_name = $1 AND column_name = $2`,
                 { params: [table, column] }
             );
             return (rows ?? []).length > 0;
@@ -364,7 +364,7 @@ export function createCronStore(
             const rows = await exec(`
                 WITH objects AS (
                     SELECT c.oid, c.relname, c.relkind, c.relrowsecurity, c.relacl FROM pg_class c
-                    WHERE c.relnamespace = to_regnamespace('cora')
+                    WHERE c.relnamespace = to_regnamespace('corabase')
                 ), target AS (
                     SELECT unnest(${REQUEST_ROLE_CANDIDATES_SQL}) AS oid
                 )
@@ -372,7 +372,7 @@ export function createCronStore(
                     (SELECT count(*) FROM objects WHERE relname IN (${quoted(objects)}))::int AS present,
                     (SELECT count(*) FROM objects WHERE relname = 'idx_cron_logs_job_failures')::int AS stale,
                     (SELECT count(*) FROM information_schema.columns
-                     WHERE table_schema = 'cora' AND table_name || '.' || column_name IN (${quoted(columns)}))::int AS columns,
+                     WHERE table_schema = 'corabase' AND table_name || '.' || column_name IN (${quoted(columns)}))::int AS columns,
                     (SELECT count(*) FROM objects o
                      WHERE o.relkind = 'r' AND o.relname IN ('cron_logs', 'cron_claims', 'cron_job_state')
                        AND NOT o.relrowsecurity AND EXISTS (SELECT 1 FROM target)
@@ -450,7 +450,7 @@ export function createCronStore(
         // One step each, so a hard failure on any one of them does not take
         // the others with it. The claims table in particular must not be
         // lost because an index on the *logs* table could not be built.
-        await ddl.ensureObject("Creating schema cora", "CREATE SCHEMA IF NOT EXISTS cora");
+        await ddl.ensureObject("Creating schema corabase", "CREATE SCHEMA IF NOT EXISTS corabase");
 
         await ddl.ensureObject(`Creating ${TABLE}`, `
             CREATE TABLE IF NOT EXISTS ${TABLE} (
@@ -502,7 +502,7 @@ export function createCronStore(
         // It held the failed runs, for a failure count over the whole
         // history on every listing. The count is a counter now.
         await ddl.ensureObject("Dropping idx_cron_logs_job_failures",
-            "DROP INDEX IF EXISTS cora.idx_cron_logs_job_failures");
+            "DROP INDEX IF EXISTS corabase.idx_cron_logs_job_failures");
 
         await ddl.ensureObject(`Creating ${CLAIMS_TABLE}`, `
             CREATE TABLE IF NOT EXISTS ${CLAIMS_TABLE} (
@@ -575,18 +575,18 @@ export function createCronStore(
         // by every instance on every boot, whatever else went wrong.
         if (logsReady) {
             await ddl.step("Revoking end-user access to cron_logs", () =>
-                exec(revokeInternalTableSql("cora", "cron_logs")));
+                exec(revokeInternalTableSql("corabase", "cron_logs")));
         }
         if (claimsReady) {
             await ddl.step("Revoking end-user access to cron_claims", () =>
-                exec(revokeInternalTableSql("cora", "cron_claims")));
+                exec(revokeInternalTableSql("corabase", "cron_claims")));
         }
         // A writable `cron_job_state` would let any signed-in user pause a
         // job for the whole fleet, or hold its run lease so that nothing
         // runs it.
         if (stateReady) {
             await ddl.step("Revoking end-user access to cron_job_state", () =>
-                exec(revokeInternalTableSql("cora", "cron_job_state")));
+                exec(revokeInternalTableSql("corabase", "cron_job_state")));
         }
 
         if (logsReady && claimsReady && stateReady) {

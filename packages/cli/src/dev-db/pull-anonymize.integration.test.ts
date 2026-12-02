@@ -4,7 +4,7 @@
  * The pass failed on any database where users had signed in more than once:
  * every `token_hash` became the same `'REDACTED'`, `UNIQUE(token_hash)` refused
  * the second row, and because the UPDATEs ran one by one outside a transaction
- * the tables before it were anonymized and the ones after it — `cora.users`,
+ * the tables before it were anonymized and the ones after it — `corabase.users`,
  * with the real emails — were not. The command then threw past its own
  * "incomplete copy" message and the role re-grant.
  *
@@ -36,11 +36,12 @@ afterAll(async () => {
 beforeEach(async () => {
     await client.query(`
         DROP SCHEMA IF EXISTS cora CASCADE;
+        DROP SCHEMA IF EXISTS corabase CASCADE;
         DROP SCHEMA IF EXISTS public CASCADE;
         CREATE SCHEMA public;
-        CREATE SCHEMA cora;
+        CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;
 
-        CREATE TABLE cora.users (
+        CREATE TABLE corabase.users (
             id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
             email text NOT NULL UNIQUE,
             display_name text,
@@ -50,9 +51,9 @@ beforeEach(async () => {
             email_domain text GENERATED ALWAYS AS (split_part(email, '@', 2)) STORED
         );
         -- A user who signed in more than once: several refresh tokens.
-        CREATE TABLE cora.refresh_tokens (
+        CREATE TABLE corabase.refresh_tokens (
             id serial PRIMARY KEY,
-            user_id uuid NOT NULL REFERENCES cora.users(id) ON DELETE CASCADE,
+            user_id uuid NOT NULL REFERENCES corabase.users(id) ON DELETE CASCADE,
             token_hash text NOT NULL UNIQUE
         );
         CREATE TABLE public.authors (id serial PRIMARY KEY, name text, email text);
@@ -66,16 +67,16 @@ beforeEach(async () => {
         CREATE TABLE public.speakers (id serial PRIMARY KEY, name text, contact_email text);
         CREATE TABLE public.tags (id serial PRIMARY KEY, name text);
         -- A view has an email column too, and is not a table to UPDATE.
-        CREATE VIEW public.user_emails AS SELECT email FROM cora.users;
+        CREATE VIEW public.user_emails AS SELECT email FROM corabase.users;
     `);
     const users = await client.query<{ id: string }>(
-        `INSERT INTO cora.users (email, display_name, password_hash, phone) VALUES
+        `INSERT INTO corabase.users (email, display_name, password_hash, phone) VALUES
             ('${REAL_EMAILS[0]}', 'Ada Lovelace', '$argon2id$real-1', '+44 20 7946 0000'),
             ('${REAL_EMAILS[1]}', 'Grace Hopper', '$argon2id$real-2', NULL)
          RETURNING id`
     );
     await client.query(
-        `INSERT INTO cora.refresh_tokens (user_id, token_hash) VALUES
+        `INSERT INTO corabase.refresh_tokens (user_id, token_hash) VALUES
             ($1, 'hash-a'), ($1, 'hash-b'), ($2, 'hash-c')`,
         [users.rows[0].id, users.rows[1].id]
     );
@@ -91,7 +92,7 @@ beforeEach(async () => {
 async function realEmailsLeft(): Promise<string[]> {
     const found: string[] = [];
     for (const [table, column] of [
-        ["cora.users", "email"], ["public.authors", "email"], ["public.contacts", "email"], ["public.leads", "billing_email"]
+        ["corabase.users", "email"], ["public.authors", "email"], ["public.contacts", "email"], ["public.leads", "billing_email"]
     ]) {
         const { rows } = await client.query<{ value: string }>(`SELECT ${column} AS value FROM ${table}`);
         found.push(...rows.map(row => row.value).filter(value => /@corp\.example$/.test(value)));
@@ -107,14 +108,14 @@ describe("anonymizeCopy", () => {
         expect(await realEmailsLeft()).toEqual([]);
 
         // Unique where the column is unique, and none of the originals left.
-        const tokens = (await client.query<{ token_hash: string }>("SELECT token_hash FROM cora.refresh_tokens")).rows
+        const tokens = (await client.query<{ token_hash: string }>("SELECT token_hash FROM corabase.refresh_tokens")).rows
             .map(row => row.token_hash);
         expect(tokens).toHaveLength(3);
         expect(new Set(tokens).size).toBe(3);
         expect(tokens.some(token => token.startsWith("hash-"))).toBe(false);
 
         const users = (await client.query<{ email: string; display_name: string; password_hash: string; phone: string | null; email_domain: string }>(
-            "SELECT email, display_name, password_hash, phone, email_domain FROM cora.users ORDER BY phone NULLS LAST"
+            "SELECT email, display_name, password_hash, phone, email_domain FROM corabase.users ORDER BY phone NULLS LAST"
         )).rows;
         expect(users.every(user => user.email.endsWith("@example.invalid"))).toBe(true);
         // Every user's name is here, and the pass kept it.
@@ -170,14 +171,14 @@ describe("anonymizeCopy", () => {
         if (outcome.ok) throw new Error("narrowing");
         expect(outcome.error).toContain("zz_staff");
         expect(outcome.emptyError).toBeNull();
-        expect(outcome.emptied).toEqual(expect.arrayContaining(['"cora"."users"', '"cora"."zz_staff"', '"public"."authors"']));
+        expect(outcome.emptied).toEqual(expect.arrayContaining(['"corabase"."users"', '"cora"."zz_staff"', '"public"."authors"']));
 
         // No real address anywhere — not anonymized, so not kept.
         expect(await realEmailsLeft()).toEqual([]);
         const staff = await client.query("SELECT 1 FROM cora.zz_staff");
         expect(staff.rowCount).toBe(0);
         // The sessions went with the users they belong to.
-        const tokens = await client.query("SELECT 1 FROM cora.refresh_tokens");
+        const tokens = await client.query("SELECT 1 FROM corabase.refresh_tokens");
         expect(tokens.rowCount).toBe(0);
         // What held nothing the pass targets is still there.
         const notes = await client.query("SELECT 1 FROM public.notes");

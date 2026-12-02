@@ -177,7 +177,7 @@ export function missingDatabaseUrl(
  * and a running `cora dev` holds some. With an ordinary pool, the boot's
  * concurrent probes opened more than were left, the ones over were refused,
  * and a probe that could not connect read as a table that was not there:
- * `❌ cora.cron_claims is unavailable`, beside tables that existed.
+ * `❌ corabase.cron_claims is unavailable`, beside tables that existed.
  *
  * Recognised by the running daemon's ports, which is what `cora db url`
  * prints from. A ceiling set by hand is kept, under either name

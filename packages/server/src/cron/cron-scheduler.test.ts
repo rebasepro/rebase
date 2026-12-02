@@ -1637,9 +1637,9 @@ catchUpWindowSeconds: 3600,
                         if (sql.includes("cron_claims")) {
                             // The claim, not the hourly retention sweep that
                             // also starts with the scheduler (and fails too).
-                            if (sql.includes("INSERT INTO cora.cron_claims")) claimAttempts.push(sql);
+                            if (sql.includes("INSERT INTO corabase.cron_claims")) claimAttempts.push(sql);
                             throw new Error("Failed query", {
-                                cause: Object.assign(new Error('relation "cora.cron_claims" does not exist'), { code: "42P01" })
+                                cause: Object.assign(new Error('relation "corabase.cron_claims" does not exist'), { code: "42P01" })
                             });
                         }
                         return [];

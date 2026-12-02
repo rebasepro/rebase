@@ -12,7 +12,7 @@
  *    reads the copy a built bundle carries (`entry.uiConfig` in the bundle
  *    manifest). A server that knows neither has an empty layer.
  * 2. **workspace** — what the collection editor saved for everybody on the
- *    server: rows of `cora.ui_preferences`. In development the editor
+ *    server: rows of `corabase.ui_preferences`. In development the editor
  *    writes the file instead, so this layer IS the file there.
  * 3. **user** — the caller's own rows.
  *

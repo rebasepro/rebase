@@ -50,7 +50,7 @@ if (!dockerAvailable) {
  *
  * Two unfiltered reads: `authors` and `tags` say `rls: "inherit"` and take
  * `defaultRls`, whose select rule is `access: "public"`. `posts` does not — it reads only
- * published rows to everyone, every row to an editor — nor does `cora.users`,
+ * published rows to everyone, every row to an editor — nor does `corabase.users`,
  * which declares admin-only rules of its own, and `posts_tags`, the junction the
  * many-to-many derives, is scoped to its edges. The five mediums are the
  * container superuser owning the tables, which FORCE cannot constrain and which
@@ -59,7 +59,7 @@ if (!dockerAvailable) {
 const EXPECTED_BASELINE = [
     "critical policy-always-true public.authors",
     "critical policy-always-true public.tags",
-    "medium rls-enabled-not-forced cora.users",
+    "medium rls-enabled-not-forced corabase.users",
     "medium rls-enabled-not-forced public.authors",
     "medium rls-enabled-not-forced public.posts",
     "medium rls-enabled-not-forced public.posts_tags",
@@ -93,12 +93,14 @@ describe.skipIf(!dockerAvailable)("rls-check against a freshly provisioned scaff
     it("reads the whole provisioned schema", () => {
         // 3 since the 2026-12-01 recording (0.40): `public`, `cora`, and the
         // `rebase` compatibility schema, whose wrappers and one view add no
-        // table, policy or finding.
-        expect(result.stats.schemas).toBe(3);
+        // table, policy or finding. 4 since the 2026-12-02 recording: the
+        // tables are in `corabase`, and `cora` keeps the functions and the
+        // `cora.schema_meta` view, which add no table, policy or finding.
+        expect(result.stats.schemas).toBe(4);
         // 20 since the 2026-11-12 recording: boot also provisions the cron
         // and UI-preference tables in `rebase`, which grant cora_user nothing.
         // 25 since the 2026-11-22 recording: the zero-code catalog
-        // (`cora.cron_jobs`, `roles`, `storage_policies`, `table_meta`,
+        // (`corabase.cron_jobs`, `roles`, `storage_policies`, `table_meta`,
         // `webhooks`), which grants cora_user nothing either.
         expect(result.stats.tables).toBe(25);
         // 70: the auth table's eight `cora_admin_request` companions went

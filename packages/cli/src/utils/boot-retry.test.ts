@@ -42,7 +42,7 @@ describe("BootRetry", () => {
     it.each([
         "  caused by: password authentication failed for user \"cora_app\" (28P01)",
         "  caused by: connect ECONNREFUSED 127.0.0.1:5461",
-        "  caused by: relation \"cora.users\" does not exist (42P01)",
+        "  caused by: relation \"corabase.users\" does not exist (42P01)",
         "Two collections claim the slug \"posts\""
     ])("leaves a failure of the project's own alone: %s", (cause) => {
         const retry = new BootRetry();

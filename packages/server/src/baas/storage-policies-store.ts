@@ -173,14 +173,14 @@ export interface StoragePoliciesStore {
     update(id: string, patch: Partial<StoragePolicyInput>): Promise<StoredStoragePolicy>;
     remove(id: string): Promise<boolean>;
     reload(): Promise<void>;
-    /** True when at least one enabled policy is loaded from `cora.storage_policies`. */
+    /** True when at least one enabled policy is loaded from `corabase.storage_policies`. */
     hasEnabledPolicies(): boolean;
-    /** Live-reloading StorageAuthorize backed by `cora.storage_policies`. */
+    /** Live-reloading StorageAuthorize backed by `corabase.storage_policies`. */
     authorize: StorageAuthorize;
 }
 
 /**
- * Persistent, zero-code declarative storage policy store over `cora.storage_policies`.
+ * Persistent, zero-code declarative storage policy store over `corabase.storage_policies`.
  *
  * Evaluates enabled policies in priority order (`priority DESC, created_at ASC`).
  * Admins (`roles.includes("admin")`) always pass; for everyone else, policies
@@ -216,7 +216,7 @@ export function createStoragePoliciesStore(
         try {
             const rows = await admin.executeSql(
                 `SELECT id, bucket, name, path_pattern, operations, rule, enabled, priority, created_at, updated_at
-                   FROM "cora"."storage_policies"
+                   FROM "corabase"."storage_policies"
                   ORDER BY priority DESC, created_at ASC`
             );
             const policies: StoredStoragePolicy[] = [];
@@ -270,7 +270,7 @@ export function createStoragePoliciesStore(
         const valid = validateInput(input);
         const id = randomUUID();
         const rows = await admin.executeSql(
-            `INSERT INTO "cora"."storage_policies"
+            `INSERT INTO "corabase"."storage_policies"
                 (id, bucket, name, path_pattern, operations, rule, enabled, priority)
              VALUES ($1, $2, $3, $4, $5::text[], $6::jsonb, $7, $8)
              RETURNING id, bucket, name, path_pattern, operations, rule, enabled, priority, created_at, updated_at`,
@@ -297,7 +297,7 @@ export function createStoragePoliciesStore(
             priority: patch.priority ?? current.priority
         });
         const rows = await admin.executeSql(
-            `UPDATE "cora"."storage_policies"
+            `UPDATE "corabase"."storage_policies"
                 SET bucket = $2,
                     name = $3,
                     path_pattern = $4,
@@ -319,7 +319,7 @@ export function createStoragePoliciesStore(
 
     const remove = async (id: string): Promise<boolean> => {
         const rows = await admin.executeSql(
-            `DELETE FROM "cora"."storage_policies" WHERE id = $1 RETURNING id`,
+            `DELETE FROM "corabase"."storage_policies" WHERE id = $1 RETURNING id`,
             { params: [id] }
         );
         const deleted = rows.length > 0;

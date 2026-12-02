@@ -80,7 +80,7 @@ export interface AuthModuleConfig {
     allowUserLookup?: boolean;
     /** Default role ID to assign to new users (default: none). Must NOT be "admin". */
     defaultRole?: string;
-    /** Dynamic fallback default role (e.g. a role marked `isDefault` in `cora.roles`). */
+    /** Dynamic fallback default role (e.g. a role marked `isDefault` in `corabase.roles`). */
     resolveDefaultRole?: () => string | undefined;
     /** Optional array of OAuth providers */
     oauthProviders?: OAuthProvider<unknown>[];

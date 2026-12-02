@@ -211,7 +211,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--database <key>", "One of the project's other databases (database(\"<key>\") in config/resources.ts). Default: the default database"]
         ],
         examples: [
-            "cora cloud db query \"select count(*) from cora.users\"",
+            "cora cloud db query \"select count(*) from corabase.users\"",
             "cora cloud db query --file sql/extras.sql --project shop",
             "cora cloud db query \"select * from orders limit 5\" --json"
         ],
@@ -618,18 +618,18 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         flags: [
             ["--allow <ip|cidr>", "An IPv4 address or range the database may be reached from (at most a /16). Repeatable, or comma-separated"],
             ["--schemas <name>", "Schemas the role reads whole, tables created later included. Default: public"],
-            ["--tables <schema.table>", "Single tables the role reads as well, e.g. cora.cron_logs. Repeatable"],
+            ["--tables <schema.table>", "Single tables the role reads as well, e.g. corabase.cron_logs. Repeatable"],
             ["--ca-out <file>", "Write the cluster's CA certificate here, to verify the server with sslmode=verify-ca"]
         ],
         examples: [
             "cora cloud db access enable --allow 34.89.253.13",
-            "cora cloud db access enable --allow 34.89.253.13 --tables cora.metric_samples,cora.cron_logs --yes",
+            "cora cloud db access enable --allow 34.89.253.13 --tables corabase.metric_samples,corabase.cron_logs --yes",
             "cora cloud db access reveal --ca-out db-ca.pem",
             "cora cloud db access disable --yes"
         ],
         notes: [
             "Owner or admin only, as for the database password. Every change and every reveal is in `cora cloud activity`.",
-            "The `cora` schema holds users, password hashes and session tokens: it is never granted whole, and its credential tables never at all.",
+            "The `corabase` schema holds users, password hashes and session tokens: it is never granted whole, and its credential tables never at all.",
             "Managed databases on GCP capacity only for now. Each project with access on has its own network load balancer, which is billed.",
             "The role holds up to 25 connections at once — enough for a dashboard that loads its widgets in parallel, one connection per query — and the app keeps the rest. A tool that opens more is refused the extra ones.",
             "`enable` opens the database to the network and `disable` closes the address, drops the role and deletes its password: "

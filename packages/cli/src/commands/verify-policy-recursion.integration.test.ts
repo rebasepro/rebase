@@ -101,7 +101,7 @@ async function provision(tables: AnyTableDef[], functions: string[] = []): Promi
     await ensureTables(database, compiled.tables);
     // A SQL function's body is checked when it is created, so after the tables it reads.
     for (const fn of functions) await database.exec(fn);
-    await ensureAppRole(async (text) => (await database.query<Record<string, unknown>>(text)).rows, ["public", "cora"]);
+    await ensureAppRole(async (text) => (await database.query<Record<string, unknown>>(text)).rows, ["public", "cora", "corabase"]);
     // What a boot that made the admin switch live and the admin request group
     // safe leaves: admins run as a role inheriting the request role and both
     // admin roles.
@@ -137,28 +137,28 @@ async function asCaller(database: PGlite, caller: "user" | "admin", statement: s
 
 /** A team the caller owns, written past RLS as the boot's connection would. */
 async function seedTeam(database: PGlite): Promise<void> {
-    await database.query("INSERT INTO cora.teams (id, owner_id) VALUES ($1, $2)", [TEAM, OWNER]);
+    await database.query("INSERT INTO corabase.teams (id, owner_id) VALUES ($1, $2)", [TEAM, OWNER]);
 }
 
-const CLAIM_OWNERSHIP = `INSERT INTO cora.team_members (team_id, user_id, role) VALUES ('${TEAM}', '${OWNER}', 'owner') RETURNING id`;
+const CLAIM_OWNERSHIP = `INSERT INTO corabase.team_members (team_id, user_id, role) VALUES ('${TEAM}', '${OWNER}', 'owner') RETURNING id`;
 const recursions = (findings: VerifyFinding[]) => findings.filter(f => f.check === "rls-policy-recursion");
 
 describe("cora verify and Postgres agree on policy recursion (42P17)", () => {
     it("a rule that reads its own table: every write fails with 42P17, for users and admins, and verify fails it", async () => {
-        const manages = "EXISTS (SELECT 1 FROM cora.team_members tm WHERE tm.team_id = team_members.team_id " +
+        const manages = "EXISTS (SELECT 1 FROM corabase.team_members tm WHERE tm.team_id = team_members.team_id " +
             "AND tm.user_id = cora.uid() AND tm.role IN ('owner', 'admin'))";
-        const ownsTeam = "EXISTS (SELECT 1 FROM cora.teams t WHERE t.id::text = team_members.team_id AND t.owner_id = cora.uid())";
-        const readsMembers = "EXISTS (SELECT 1 FROM cora.team_members tm WHERE tm.team_id = teams.id::text AND tm.user_id = cora.uid())";
+        const ownsTeam = "EXISTS (SELECT 1 FROM corabase.teams t WHERE t.id::text = team_members.team_id AND t.owner_id = cora.uid())";
+        const readsMembers = "EXISTS (SELECT 1 FROM corabase.team_members tm WHERE tm.team_id = teams.id::text AND tm.user_id = cora.uid())";
         const { db: database, findings } = await provision([teams(readsMembers), teamMembers(manages, ownsTeam)]);
         await seedTeam(database);
 
         expect(await asCaller(database, "user", CLAIM_OWNERSHIP)).toBe("42P17");
         expect(await asCaller(database, "admin", CLAIM_OWNERSHIP)).toBe("42P17");
-        expect(await asCaller(database, "user", "UPDATE cora.team_members SET role = 'admin'")).toBe("42P17");
-        expect(await asCaller(database, "admin", "DELETE FROM cora.team_members")).toBe("42P17");
+        expect(await asCaller(database, "user", "UPDATE corabase.team_members SET role = 'admin'")).toBe("42P17");
+        expect(await asCaller(database, "admin", "DELETE FROM corabase.team_members")).toBe("42P17");
         // Reads still work, as they did in the project that found it.
-        expect(await asCaller(database, "user", "SELECT * FROM cora.teams")).toBe("ok");
-        expect(await asCaller(database, "user", "SELECT * FROM cora.team_members")).toBe("ok");
+        expect(await asCaller(database, "user", "SELECT * FROM corabase.teams")).toBe("ok");
+        expect(await asCaller(database, "user", "SELECT * FROM corabase.team_members")).toBe("ok");
 
         const found = recursions(findings);
         expect(found.map(f => [f.path, f.severity])).toEqual([
@@ -167,11 +167,11 @@ describe("cora verify and Postgres agree on policy recursion (42P17)", () => {
             ["team_members.rls[2]", "error"]
         ]);
         // The insert rule loops twice: through its own table, and through teams.
-        expect(found[0].message).toContain("reads its own table, cora.team_members, in a sub-select");
-        expect(found[0].message).toContain("it also reads cora.teams in a sub-select");
-        expect(found[0].message).toContain("every insert into cora.team_members");
-        expect(found[1].message).toContain("every update of cora.team_members");
-        expect(found[2].message).toContain("every delete from cora.team_members");
+        expect(found[0].message).toContain("reads its own table, corabase.team_members, in a sub-select");
+        expect(found[0].message).toContain("it also reads corabase.teams in a sub-select");
+        expect(found[0].message).toContain("every insert into corabase.team_members");
+        expect(found[1].message).toContain("every update of corabase.team_members");
+        expect(found[2].message).toContain("every delete from corabase.team_members");
         expect(found.every(f => f.fix?.includes("SECURITY DEFINER"))).toBe(true);
         // teams' own rules read team_members, which reads nothing back.
         expect(found.filter(f => f.table === "teams")).toEqual([]);
@@ -180,13 +180,13 @@ describe("cora verify and Postgres agree on policy recursion (42P17)", () => {
     it("the same rules reading through SECURITY DEFINER functions: every write succeeds, and verify is quiet", async () => {
         const functions = [
             `CREATE FUNCTION public.is_team_manager(team text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
-                SELECT EXISTS (SELECT 1 FROM cora.team_members tm WHERE tm.team_id = team AND tm.user_id = cora.uid() AND tm.role IN ('owner', 'admin'))
+                SELECT EXISTS (SELECT 1 FROM corabase.team_members tm WHERE tm.team_id = team AND tm.user_id = cora.uid() AND tm.role IN ('owner', 'admin'))
             $$`,
             `CREATE FUNCTION public.owns_team(team text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
-                SELECT EXISTS (SELECT 1 FROM cora.teams t WHERE t.id::text = team AND t.owner_id = cora.uid())
+                SELECT EXISTS (SELECT 1 FROM corabase.teams t WHERE t.id::text = team AND t.owner_id = cora.uid())
             $$`,
             `CREATE FUNCTION public.is_team_member(team uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
-                SELECT EXISTS (SELECT 1 FROM cora.team_members tm WHERE tm.team_id = team::text AND tm.user_id = cora.uid())
+                SELECT EXISTS (SELECT 1 FROM corabase.team_members tm WHERE tm.team_id = team::text AND tm.user_id = cora.uid())
             $$`
         ];
         const { db: database, findings } = await provision([
@@ -197,9 +197,9 @@ describe("cora verify and Postgres agree on policy recursion (42P17)", () => {
 
         expect(await asCaller(database, "user", CLAIM_OWNERSHIP)).toBe("ok");
         expect(await asCaller(database, "admin", CLAIM_OWNERSHIP)).toBe("ok");
-        await database.query("INSERT INTO cora.team_members (team_id, user_id, role) VALUES ($1, $2, 'owner')", [TEAM, OWNER]);
-        expect(await asCaller(database, "user", "UPDATE cora.team_members SET role = 'owner'")).toBe("ok");
-        expect(await asCaller(database, "admin", "DELETE FROM cora.team_members")).toBe("ok");
+        await database.query("INSERT INTO corabase.team_members (team_id, user_id, role) VALUES ($1, $2, 'owner')", [TEAM, OWNER]);
+        expect(await asCaller(database, "user", "UPDATE corabase.team_members SET role = 'owner'")).toBe("ok");
+        expect(await asCaller(database, "admin", "DELETE FROM corabase.team_members")).toBe("ok");
 
         expect(findings).toEqual([]);
     });

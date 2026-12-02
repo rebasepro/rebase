@@ -11,7 +11,7 @@
  *
  * Runs where the timers do (`ownership.cronScheduler`), once an hour, and once
  * an hour across the fleet: each tick claims its hour's slot in
- * `cora.cron_claims`, as the expired-token sweep does, and only the instance
+ * `corabase.cron_claims`, as the expired-token sweep does, and only the instance
  * that wins it sweeps. Without a store to claim through every instance sweeps,
  * which is wasted work but harmless — deleting what has expired is idempotent,
  * and the batches skip rows another sweep has locked.
@@ -27,7 +27,7 @@ import { isSQLAdmin } from "@corabase/types";
 import { createCronStore } from "../cron/cron-store";
 import { logger } from "../utils/logger";
 
-/** The slot key in `cora.cron_claims`. Namespaced so no job file can take it. */
+/** The slot key in `corabase.cron_claims`. Namespaced so no job file can take it. */
 export const HISTORY_RETENTION_SWEEP_JOB_ID = "corabase:history:retention";
 
 /** One sweep an hour, fleet-wide. */
