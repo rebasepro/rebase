@@ -3599,7 +3599,7 @@ function listTableResources(): { resources: ListedResource[] } {
         for (const file of files) {
             const name = file.replace(/\.ts$/, "");
             resources.push({
-                uri: `rebase://tables/${name}`,
+                uri: `corabase://tables/${name}`,
                 name: `Table: ${name}`,
                 description: `TypeScript table definition (defineTable) in ${name}.ts`,
                 mimeType: "text/typescript"
@@ -3616,7 +3616,7 @@ function listSchemaResource(): { resources: ListedResource[] } {
     if (!schemaPath || !existsSync(schemaPath)) return { resources: [] };
     return {
         resources: [{
-            uri: "rebase://schema",
+            uri: "corabase://schema",
             name: "Generated Drizzle Schema",
             description: "Auto-generated Drizzle ORM schema from the tables in backend/schema",
             mimeType: "text/typescript"
@@ -3696,20 +3696,35 @@ export function createServer(skills?: SkillCatalog): McpServer {
 
     // Resources go through McpServer, which owns `resources/read` once the
     // skills extension adds its `skill://` template.
+    const readTable = (uri: URL, variables: Record<string, string | string[]>) => {
+        const name = variables.name;
+        if (typeof name !== "string") throw new Error(`Unknown resource: ${uri.href}`);
+        return readTableResource(uri.href, name);
+    };
     mcp.registerResource(
         "tables",
-        new ResourceTemplate("rebase://tables/{+name}", { list: () => listTableResources() }),
+        new ResourceTemplate("corabase://tables/{+name}", { list: () => listTableResources() }),
         { description: "TypeScript table definitions (defineTable)", mimeType: "text/typescript" },
-        (uri, variables) => {
-            const name = variables.name;
-            if (typeof name !== "string") throw new Error(`Unknown resource: ${uri.href}`);
-            return readTableResource(uri.href, name);
-        }
+        readTable
     );
     mcp.registerResource(
         "schema",
-        new ResourceTemplate("rebase://schema", { list: () => listSchemaResource() }),
+        new ResourceTemplate("corabase://schema", { list: () => listSchemaResource() }),
         { description: "Auto-generated Drizzle ORM schema from the tables in backend/schema", mimeType: "text/typescript" },
+        (uri) => readSchemaResource(uri.href)
+    );
+    // The same resources under their pre-rename scheme, read but never listed,
+    // so an agent that remembered a rebase:// URI still gets the file.
+    mcp.registerResource(
+        "tables-legacy",
+        new ResourceTemplate("rebase://tables/{+name}", { list: undefined }),
+        { description: "Pre-rename name of corabase://tables/{name}", mimeType: "text/typescript" },
+        readTable
+    );
+    mcp.registerResource(
+        "schema-legacy",
+        new ResourceTemplate("rebase://schema", { list: undefined }),
+        { description: "Pre-rename name of corabase://schema", mimeType: "text/typescript" },
         (uri) => readSchemaResource(uri.href)
     );
 

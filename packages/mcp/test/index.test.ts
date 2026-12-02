@@ -1162,13 +1162,20 @@ describe("table resources stay inside the schema directory", () => {
     it("lists every table module of backend/schema, not its index", async () => {
         const listed = await listResourcesHandler(server)({ method: "resources/list", params: {} });
         const uris = listed.resources.map(resource => resource.uri);
-        expect(uris).toContain("rebase://tables/posts");
-        expect(uris).not.toContain("rebase://tables/index");
+        expect(uris).toContain("corabase://tables/posts");
+        expect(uris).not.toContain("corabase://tables/index");
     });
 
     it("reads a table module", async () => {
+        const result = await read("corabase://tables/posts");
+        expect(result.contents[0].text).toContain("posts");
+    });
+
+    it("still reads a table module and lists nothing under the pre-rename rebase:// scheme", async () => {
         const result = await read("rebase://tables/posts");
         expect(result.contents[0].text).toContain("posts");
+        const listed = await listResourcesHandler(server)({ method: "resources/list", params: {} });
+        expect(listed.resources.some(resource => resource.uri.startsWith("rebase://"))).toBe(false);
     });
 
     it("reads the directory corabase.json names as the backend's tables", async () => {
@@ -1179,28 +1186,28 @@ describe("table resources stay inside the schema directory", () => {
             apps: { api: { type: "backend", runtime: "managed", tables: "db/tables" } }
         }));
         expect(findSchemaDir(projectDir)).toBe(resolve(projectDir, "db", "tables"));
-        const result = await read("rebase://tables/orders");
+        const result = await read("corabase://tables/orders");
         expect(result.contents[0].text).toContain("orders");
-        await expect(read("rebase://tables/posts")).rejects.toThrow(/not found/);
+        await expect(read("corabase://tables/posts")).rejects.toThrow(/not found/);
     });
 
     // The SDK parses the URI before dispatch, which removes its dot segments:
-    // `rebase://tables/../x` arrives as `rebase://tables/x`, a name inside the
+    // `corabase://tables/../x` arrives as `corabase://tables/x`, a name inside the
     // schema directory. The separator check behind it stays for any name that
     // would still resolve outside.
     it("never reads a sibling directory whose name starts with the schema directory's", async () => {
-        await expect(read("rebase://tables/../schema_private/secrets")).rejects.toThrow(/Table module "schema_private\/secrets" not found/);
+        await expect(read("corabase://tables/../schema_private/secrets")).rejects.toThrow(/Table module "schema_private\/secrets" not found/);
     });
 
     it("never reads a path that climbs out altogether", async () => {
-        await expect(read("rebase://tables/../../package")).rejects.toThrow(/Table module "package" not found/);
+        await expect(read("corabase://tables/../../package")).rejects.toThrow(/Table module "package" not found/);
     });
 
     // An encoded separator survives URI parsing and is not decoded: the name
     // is the literal `..%2Fschema_private%2Fsecrets`, a file inside the schema
     // directory that does not exist. The secret is never read.
     it("never reads through an encoded climb out of the schema directory", async () => {
-        const error = await read("rebase://tables/..%2Fschema_private%2Fsecrets").catch((caught: unknown) => caught);
+        const error = await read("corabase://tables/..%2Fschema_private%2Fsecrets").catch((caught: unknown) => caught);
         expect(String(error)).toMatch(/Table module "\.\.%2Fschema_private%2Fsecrets" not found/);
         expect(String(error)).not.toContain("sk_live");
     });
@@ -1539,7 +1546,7 @@ describe("the two project layouts", () => {
      * `cora init` puts `backend/` at the project root; this monorepo nests
      * everything under `app/`. Three helpers already tried both. Three other
      * places assumed the monorepo's shape, and for every scaffolded project the
-     * consequence was not a bad answer but no answer: `rebase://schema` was
+     * consequence was not a bad answer but no answer: `corabase://schema` was
      * silently absent from `resources/list`, and `corabase_dev_start` spawned into
      * a directory that does not exist.
      */

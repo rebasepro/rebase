@@ -218,8 +218,8 @@ The server exposes MCP resources for AI context:
 
 | URI | Description |
 |---|---|
-| `rebase://tables/{name}` | TypeScript source of a table definition (`defineTable`) |
-| `rebase://schema` | Generated Drizzle schema (`schema.generated.ts`) |
+| `corabase://tables/{name}` | TypeScript source of a table definition (`defineTable`) |
+| `corabase://schema` | Generated Drizzle schema (`schema.generated.ts`) |
 
 Table files are the modules of the schema directory, its `index.ts` aside: the `tables` key of the backend app in `corabase.json`, `backend/schema` by default, under the active project directory or its `app/`.
 

@@ -72,7 +72,7 @@ params: { uri: `skill://corabase-basics/${path}` } });
         const send = rawHandler(createServer(catalog).server);
         const templates = await send({ method: "resources/templates/list",
 params: {} });
-        expect(JSON.stringify(templates)).toContain("rebase://tables/{+name}");
+        expect(JSON.stringify(templates)).toContain("corabase://tables/{+name}");
         expect(JSON.stringify(templates)).toContain("skill://");
     });
 

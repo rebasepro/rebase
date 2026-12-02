@@ -25,6 +25,7 @@ A tradução está pendente. O conteúdo abaixo está em inglês.
 - **The browser SDK keeps its session under a new key.** `corabase_auth`; a session stored under `rebase_auth` is restored and moved on load, so nobody is signed out by the upgrade.
 - **Headers have Corabase names.** A server reads `x-corabase-schema` or `x-rebase-schema` and answers with both, and a client sends both; `x-corabase-probe` counts the same as `x-rebase-probe`; the CLI reads `X-Corabase-Deprecation` and `x-corabase-deployment` before the old names.
 - **Exports renamed, old names kept as deprecated aliases:** `replayEdits` (was `rebaseEdits`, the git verb), `CorabaseFirebaseApp` and its props, `rewriteLegacySchemaRlsFunctions` and `usesLegacySchemaRlsFunctions`.
+- **The MCP server's resources use the corabase scheme.** `corabase://tables/{name}` and `corabase://schema` are listed; the `rebase://` URIs still read the same files and are not listed.
 - **Generated policy SQL quotes its admin-request companion block with a new tag.** `$corabase_companion$`; the block runs and is never stored.
 
 ## [0.41.0] - 2026-12-01
