@@ -13,22 +13,22 @@ describe("table-classification", () => {
             expect(classifyTable("any_table", "auth")).toBe("corabase-internal");
         });
 
-        it("decides the `cora` schema by NAME, because the tenant lives there too", () => {
+        it("decides the `corabase` schema by NAME, because the tenant lives there too", () => {
             // Corabase creates a tenant's collection tables in `cora`, beside
             // its own plumbing. Claiming the schema wholesale — which this used
             // to do — filed every customer table as a platform internal, and
             // the Policies screen showed a customer everything except their own
             // data, dimmed under a lock icon next to `refresh_tokens`.
-            expect(classifyTable("refresh_tokens", "cora")).toBe("corabase-internal");
-            expect(classifyTable("mfa_factors", "cora")).toBe("corabase-internal");
-            expect(classifyTable("schema_meta", "cora")).toBe("corabase-internal");
+            expect(classifyTable("refresh_tokens", "corabase")).toBe("corabase-internal");
+            expect(classifyTable("mfa_factors", "corabase")).toBe("corabase-internal");
+            expect(classifyTable("schema_meta", "corabase")).toBe("corabase-internal");
 
-            expect(classifyTable("documents", "cora")).toBe("user");
-            expect(classifyTable("teams", "cora")).toBe("user");
-            expect(classifyTable("budget_files", "cora")).toBe("user");
+            expect(classifyTable("documents", "corabase")).toBe("user");
+            expect(classifyTable("teams", "corabase")).toBe("user");
+            expect(classifyTable("budget_files", "corabase")).toBe("user");
         });
 
-        it("classifies every table the framework creates in `cora` as internal", () => {
+        it("classifies every table the framework creates in `corabase` as internal", () => {
             // Studio's "Import an existing table" lists every `cora` table
             // this does not call internal. The catalog tables, the OAuth and
             // device-login stores, saved apps and SQL snippets were missing,
@@ -53,26 +53,28 @@ describe("table-classification", () => {
                 "staged_changes",
                 "user_roles"
             ]) {
-                expect([table, classifyTable(table, "cora")]).toEqual([table, "corabase-internal"]);
+                expect([table, classifyTable(table, "corabase")]).toEqual([table, "corabase-internal"]);
             }
         });
 
-        it("keeps those catalog names the customer's outside `cora`", () => {
+        it("keeps those catalog names the customer's outside `corabase`", () => {
             // `roles` or `webhooks` in a project's own schema are its data.
             expect(classifyTable("roles", "public")).toBe("user");
             expect(classifyTable("webhooks", "public")).toBe("user");
         });
 
-        it("classifies every `cora` table a framework source creates as internal", () => {
+        it("classifies every `corabase` table a framework source creates as internal", () => {
             // The guard behind the list above: a store that creates a new
-            // `cora.<name>` table without classifying it would put it back in
+            // `corabase.<name>` table without classifying it would put it back in
             // Studio's import picker. Read the sources, the way the tables are
-            // actually spelled: a `CREATE TABLE … cora.<name>` statement, or a
-            // `const …TABLE = "cora.<name>"` the statement interpolates.
+            // actually spelled: a `CREATE TABLE … corabase.<name>` statement, or a
+            // `const …TABLE = "corabase.<name>"` the statement interpolates —
+            // a whole name, so a brand such as `"corabase.table-customization"`
+            // is not read as a table.
             const packagesDir = path.resolve(__dirname, "../..");
             const created = new Set<string>();
-            const createRe = /CREATE TABLE (?:IF NOT EXISTS )?\\?"?cora\\?"?\.\\?"?([a-z_]+)/g;
-            const constRe = /const [A-Za-z_]*(?:TABLE|CLIENTS|CODES|REFRESH|CONSENTS|CONFIRMATIONS)[A-Za-z_]* *= *["'`]\\?"?cora\\?"?\.\\?"?([a-z_]+)/g;
+            const createRe = /CREATE TABLE (?:IF NOT EXISTS )?\\?"?corabase\\?"?\.\\?"?([a-z_]+)/g;
+            const constRe = /const [A-Za-z_]*(?:TABLE|CLIENTS|CODES|REFRESH|CONSENTS|CONFIRMATIONS)[A-Za-z_]* *= *["'`]\\?"?corabase\\?"?\.\\?"?([a-z_]+)(?![-a-z_])/g;
             const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
                 const full = path.join(dir, entry.name);
                 if (entry.isDirectory()) return entry.name === "node_modules" || entry.name === "dist" ? [] : walk(full);
@@ -95,15 +97,15 @@ describe("table-classification", () => {
             // it is the regexes that broke, not the classification.
             expect(created.has("webhooks")).toBe(true);
             expect(created.has("api_keys")).toBe(true);
-            const unclassified = [...created].filter((table) => classifyTable(table, "cora") !== "corabase-internal");
+            const unclassified = [...created].filter((table) => classifyTable(table, "corabase") !== "corabase-internal");
             expect(unclassified).toEqual([]);
         });
 
-        it("treats `users` in the cora schema as the customer's", () => {
+        it("treats `users` in the corabase schema as the customer's", () => {
             // It is Corabase's auth table AND the customer's users collection —
             // the same rows they write policies against. Listing it as internal
             // would hide the one table almost every policy references.
-            expect(classifyTable("users", "cora")).toBe("user");
+            expect(classifyTable("users", "corabase")).toBe("user");
         });
 
         it("classifies the whole `rebase` compatibility schema as internal", () => {

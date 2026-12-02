@@ -827,8 +827,8 @@ export interface SQLAdmin {
      * many calls as it likes — with whatever the database layer keeps over
      * the tables that would refuse them out of the way, put back afterwards
      * whether `work` succeeded or not. On Postgres that is the compatibility
-     * views a database moved from `rebase` to `cora` (0.40) keeps over every
-     * moved table: each pins its table's columns against `ALTER COLUMN … TYPE`,
+     * views a moved database keeps over every moved table (`rebase.<table>`
+     * from 0.40, `cora.<table>` since the tables moved to `corabase`): each pins its table's columns against `ALTER COLUMN … TYPE`,
      * `DROP COLUMN` and `DROP TABLE`. Optional: without it, run `work` as it
      * is.
      */

@@ -1209,7 +1209,7 @@ export const LEGACY_LAYOUT_REMEDY =
  * packages it reads its names from (`@corabase/types` among them) are the
  * image's. So a contract-2 bundle on this runtime runs a pre-0.40 driver told by
  * the image's packages that the schema is `cora`: against a database still on
- * `rebase` it provisions an empty `cora.users` beside the real one (every user
+ * `rebase` it provisions an empty `corabase.users` beside the real one (every user
  * gone from sign-in), and against one already moved it meets a stamp it does not
  * know. Only a 0.40 driver moves a database. The refusal says to rebuild with
  * `cora build`, and on the managed tier such a project stays on an image of its
@@ -1302,7 +1302,7 @@ export interface CorabaseBundleEntrypoints {
      * declaration cannot say — copied as is (drafts, `_`-prefixed, left out).
      * The runtime applies it at boot, after auth and before the policies, as
      * `cora db push` does: each new or changed file once, in name order,
-     * recorded by hash in `cora.sql_files`.
+     * recorded by hash in `corabase.sql_files`.
      *
      * Optional and additive within format 3: absent when the project has no
      * such files, and on bundles built before it existed.
@@ -1504,7 +1504,7 @@ export interface CorabaseBundleManifest {
     functions?: CorabaseBundleFunction[];
     /**
      * The files in `entry.sql`, in the order they are applied, with the
-     * SHA-256 of each — what `cora.sql_files` records once a boot has
+     * SHA-256 of each — what `corabase.sql_files` records once a boot has
      * applied it. For inspection: a host can tell which files a deploy will
      * run without opening the bundle. Absent when the bundle carries none.
      */

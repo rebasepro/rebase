@@ -5,17 +5,22 @@
  * Used by both the server-side PostgresBackendDriver and the Studio RLS editor.
  */
 
+import { CORABASE_FUNCTION_SCHEMA, CORABASE_TABLE_SCHEMA, LEGACY_CORABASE_SCHEMA } from "@corabase/types";
 import { CORABASE_INTERNAL_TABLES } from "./util/internal-tables";
 
 /** Possible categories a database table can belong to. */
 export type TableCategory = "corabase-internal" | "junction" | "user";
 
-/** Schemas that are always considered Corabase-internal. */
-export const CORABASE_INTERNAL_SCHEMAS: readonly string[] = ["cora", "rebase", "auth"];
+/**
+ * Schemas that are always considered Corabase-internal: `cora` (the SQL helper
+ * functions, and the views that keep `cora.<table>` answering), `rebase` (the
+ * pre-0.40 compatibility schema) and `auth`.
+ */
+export const CORABASE_INTERNAL_SCHEMAS: readonly string[] = [CORABASE_FUNCTION_SCHEMA, LEGACY_CORABASE_SCHEMA, "auth"];
 
 /**
  * Table-name prefixes that mark a table as Corabase-internal regardless of
- * schema. `_rebase_` is what releases before the `cora` schema named their
+ * schema. `_rebase_` is what releases before the framework had a schema named their
  * tables in `public`; a database that still has one keeps it out of the user's tables.
  */
 export const CORABASE_INTERNAL_PREFIXES: readonly string[] = [
@@ -28,7 +33,7 @@ export const CORABASE_INTERNAL_PREFIXES: readonly string[] = [
  * Synchronously classify a table based on naming conventions.
  *
  * @param tableName  - The unqualified name of the table.
- * @param schemaName - The schema the table belongs to (e.g. `"public"`, `"cora"`).
+ * @param schemaName - The schema the table belongs to (e.g. `"public"`, `"corabase"`).
  * @returns `"corabase-internal"` when the table belongs to a reserved schema or
  *          carries a reserved prefix; `"user"` otherwise.
  *
@@ -37,22 +42,19 @@ export const CORABASE_INTERNAL_PREFIXES: readonly string[] = [
  * **not** handled by this function. Use {@link detectJunctionTables} to obtain
  * the set of junction tables, then reclassify as needed.
  */
-/** The schema Corabase puts both its own tables and the tenant's collections in. */
-const CORABASE_SCHEMA = "cora";
-
 /**
- * The rest of the tables Corabase creates in `cora`, which classification
+ * The rest of the tables Corabase creates in `corabase`, which classification
  * needs and the privilege revoke must not have.
  *
  * Kept off {@link CORABASE_INTERNAL_TABLES} on purpose: the boot's revoke
  * sweep applies that list, unqualified, to every schema a project uses, and
  * `roles`, `webhooks` or `push_subscriptions` in a project's own schema are its
- * data. These stores revoke on their own `cora` tables where they need to
- * (`catalog-ddl.ts` for the catalog). Here the names only decide within `cora`,
- * which is the one schema where they are always Corabase's.
+ * data. These stores revoke on their own `corabase` tables where they need to
+ * (`catalog-ddl.ts` for the catalog). Here the names only decide within
+ * `corabase`, which is the one schema where they are always Corabase's.
  *
  * `test/table-classification.test.ts` scans the framework sources for every
- * `cora.<name>` table they create and fails on one this does not classify.
+ * `corabase.<name>` table they create and fails on one this does not classify.
  */
 const CORA_SCHEMA_ONLY_TABLES: readonly string[] = [
   // the BaaS catalog (`packages/server/src/baas/catalog-ddl.ts`)
@@ -64,7 +66,7 @@ const CORA_SCHEMA_ONLY_TABLES: readonly string[] = [
   // the legacy roles junction, migrated into `users.roles` and dropped at boot
   "user_roles",
   // auth and MCP stores (the MCP ones are also withheld from the request
-  // roles in `cora`: `CORA_SCHEMA_WITHHELD_TABLES`)
+  // roles in `corabase`: `CORA_SCHEMA_WITHHELD_TABLES`)
   "auth_device_logins",
   "oauth_clients",
   "oauth_authorization_codes",
@@ -84,7 +86,7 @@ const CORA_SCHEMA_ONLY_TABLES: readonly string[] = [
  * Corabase's own tables, by unqualified name.
  *
  * Reused from `util/internal-tables`, which maintains it for the privilege
- * revoke, plus {@link CORA_SCHEMA_ONLY_TABLES}, the `cora` tables that list
+ * revoke, plus {@link CORA_SCHEMA_ONLY_TABLES}, the `corabase` tables that list
  * must not claim in every schema. It already excludes `users` for the reason that matters to this
  * function too: the auth user table is also a collection, with RLS and
  * policies, and hiding it would hide the one table almost every policy
@@ -111,7 +113,7 @@ export function classifyTable(
 
   // Shared ground: Corabase's plumbing and the customer's collections both live
   // here, so the NAME decides, not the schema.
-  if (schemaName === CORABASE_SCHEMA) {
+  if (schemaName === CORABASE_TABLE_SCHEMA) {
     return INTERNAL_TABLE_NAMES.has(tableName) ? "corabase-internal" : "user";
   }
 

@@ -1,4 +1,4 @@
-import { LEGACY_CORABASE_USER_ROLE } from "@corabase/types";
+import { CORABASE_TABLE_SCHEMA, LEGACY_CORABASE_USER_ROLE, PREVIOUS_CORABASE_TABLE_SCHEMA } from "@corabase/types";
 
 /**
  * The tables Corabase creates for its own bookkeeping, and the SQL that keeps the
@@ -8,7 +8,7 @@ import { LEGACY_CORABASE_USER_ROLE } from "@corabase/types";
  *
  * Authenticated requests run as {@link CORABASE_USER_ROLE}, and the boot-time role
  * provisioning grants that role `SELECT, INSERT, UPDATE, DELETE` on every table
- * in the schemas a project uses — including `cora`, because a project's own
+ * in the schemas a project uses — including `corabase`, because a project's own
  * collections are allowed to live there (the scaffold puts `users` there). It
  * also sets `ALTER DEFAULT PRIVILEGES`, so a table created *later* by the
  * migrating role inherits the same grant.
@@ -19,10 +19,10 @@ import { LEGACY_CORABASE_USER_ROLE } from "@corabase/types";
  * they all inherited full DML for the end-user role — and none of them enables
  * row-level security, because none of them is a collection with
  * `securityRules`. Measured on a freshly provisioned database, `SET ROLE
- * cora_user` could read `cora.refresh_tokens` (session token hashes),
- * `cora.mfa_factors` (`secret_encrypted`), `cora.recovery_codes`, and
- * `cora.api_keys` (including its `admin` flag), and insert into
- * `cora.app_config`.
+ * cora_user` could read `corabase.refresh_tokens` (session token hashes),
+ * `corabase.mfa_factors` (`secret_encrypted`), `corabase.recovery_codes`, and
+ * `corabase.api_keys` (including its `admin` flag), and insert into
+ * `corabase.app_config`.
  *
  * Nothing routes a user-context query at those tables today, so this was not
  * reachable over the API. That is the wrong thing to depend on: the documented
@@ -41,7 +41,7 @@ import { LEGACY_CORABASE_USER_ROLE } from "@corabase/types";
  *
  * ## Keeping it true
  *
- * `packages/rls-check` scans the `cora` schema — it used to skip it as a
+ * `packages/rls-check` scans the `corabase` schema — it used to skip it as a
  * "platform" schema — and its `rls-disabled` check fires on exactly the
  * condition this module removes: RLS off *and* a DML grant to a reachable role.
  * So a table added here without a revoke is caught by `pnpm rls:check`, not by
@@ -69,8 +69,8 @@ export const CORABASE_USER_ROLE = "cora_user";
  * Without that collection it is not guarded at all, so the request roles are
  * kept off it by {@link withheldTablesIn} instead.
  *
- * `atlas_schema_revisions` is Atlas's migration ledger, which lands in `cora`
- * because `db migrate apply` passes `--revisions-schema cora`.
+ * `atlas_schema_revisions` is Atlas's migration ledger, which lands in
+ * `corabase` because `db migrate apply` passes `--revisions-schema corabase`.
  *
  * Every entry here must also be revoked by whatever creates it, and vice versa:
  * the creation-time revoke fires once, on the boot that first makes the table,
@@ -82,7 +82,7 @@ export const CORABASE_USER_ROLE = "cora_user";
  *
  * These names are unqualified, and the boot-time sweep applies them to every
  * schema a project uses — so an entry here is a claim on that name in `public`
- * as much as in `cora`. `jobs` is Corabase's queue at `cora.jobs` AND a
+ * as much as in `corabase`. `jobs` is Corabase's queue at `corabase.jobs` AND a
  * perfectly ordinary collection name, and revoking `public.jobs` from a project
  * that owns it leaves every read failing 42501 with correct policies applied
  * and nothing in the RLS logs to explain it. Two guards make a common noun
@@ -127,7 +127,7 @@ export const CORABASE_INTERNAL_TABLES: readonly string[] = [
 ];
 
 /**
- * The auth user table, by schema and name: `cora.users`.
+ * The auth user table, by schema and name: `corabase.users`.
  *
  * Kept off {@link CORABASE_INTERNAL_TABLES}, which also says what Studio and a
  * branch diff treat as Corabase's plumbing, and the users are the project's
@@ -137,10 +137,10 @@ export const CORABASE_INTERNAL_TABLES: readonly string[] = [
  * every row, and SQL run as a caller (`getSql`) read every account's address
  * and password hash, an anonymous caller's included.
  */
-export const AUTH_USERS_TABLE = { schema: "cora", table: "users" } as const;
+export const AUTH_USERS_TABLE = { schema: CORABASE_TABLE_SCHEMA, table: "users" } as const;
 
 /**
- * Corabase's tables the request roles are kept off in the `cora` schema only,
+ * Corabase's tables the request roles are kept off in the `corabase` schema only,
  * besides {@link CORABASE_INTERNAL_TABLES}: the auth user table, and the
  * stores of the OAuth server in front of `/mcp` — client secrets, live
  * authorization codes, refresh tokens, consents, pending confirmations.
@@ -162,7 +162,7 @@ export const CORA_SCHEMA_WITHHELD_TABLES: readonly string[] = [
 
 /**
  * The tables in `schema` the request roles are kept off whenever RLS is off on
- * them: {@link CORABASE_INTERNAL_TABLES}, and in `cora`
+ * them: {@link CORABASE_INTERNAL_TABLES}, and in `corabase`
  * {@link CORA_SCHEMA_WITHHELD_TABLES}.
  */
 export function withheldTablesIn(schema: string): readonly string[] {
@@ -172,7 +172,7 @@ export function withheldTablesIn(schema: string): readonly string[] {
 /**
  * PL/pgSQL that fills a `request_roles text[]` variable with the roles this
  * database's requests run as: what a provisioning boot recorded in
- * `cora.schema_meta` (`request_roles`, and `legacy_request_roles`, the roles
+ * `corabase.schema_meta` (`request_roles`, and `legacy_request_roles`, the roles
  * it moved off and which still hold their grants — `rebase_user` on a
  * database moved to 0.40), or `cora_user` and `rebase_user` where nothing was
  * recorded — every database from before the role became a setting.
@@ -180,11 +180,16 @@ export function withheldTablesIn(schema: string): readonly string[] {
  * Read from the database, not passed in, so every store that revokes or grants
  * on its own objects agrees with the server about the role without being handed
  * it, whatever order the boot runs them in. Dynamic, because the table may not
- * exist yet and a static reference to it would fail the whole block.
+ * exist yet and a static reference to it would fail the whole block. Read from
+ * `corabase.schema_meta` where `corabase` has none: a database the boot has not
+ * moved yet (a process that does not provision, against one still on 0.41).
  */
 export const LOAD_REQUEST_ROLES_PLPGSQL = `
-            IF to_regclass('"cora"."schema_meta"') IS NOT NULL THEN
-                EXECUTE $request_roles$SELECT string_to_array(string_agg(value, ',' ORDER BY key DESC), ',') FROM "cora"."schema_meta" WHERE key IN ('request_roles', 'legacy_request_roles') AND value <> ''$request_roles$
+            IF to_regclass('"${CORABASE_TABLE_SCHEMA}"."schema_meta"') IS NOT NULL THEN
+                EXECUTE $request_roles$SELECT string_to_array(string_agg(value, ',' ORDER BY key DESC), ',') FROM "${CORABASE_TABLE_SCHEMA}"."schema_meta" WHERE key IN ('request_roles', 'legacy_request_roles') AND value <> ''$request_roles$
+                    INTO request_roles;
+            ELSIF to_regclass('"${PREVIOUS_CORABASE_TABLE_SCHEMA}"."schema_meta"') IS NOT NULL THEN
+                EXECUTE $request_roles$SELECT string_to_array(string_agg(value, ',' ORDER BY key DESC), ',') FROM "${PREVIOUS_CORABASE_TABLE_SCHEMA}"."schema_meta" WHERE key IN ('request_roles', 'legacy_request_roles') AND value <> ''$request_roles$
                     INTO request_roles;
             END IF;
             request_roles := COALESCE(request_roles, ARRAY['${CORABASE_USER_ROLE}', '${LEGACY_CORABASE_USER_ROLE}']);`.trim();
@@ -193,7 +198,7 @@ export const LOAD_REQUEST_ROLES_PLPGSQL = `
  * SQL: the oids of every role that could be a request role from this
  * connection — roles it may become that cannot log in, Postgres's own `pg_*`
  * roles aside. For a plain catalogue read that decides whether a store has a
- * revoke to run, where the recorded list in `cora.schema_meta` may not exist
+ * revoke to run, where the recorded list in `corabase.schema_meta` may not exist
  * yet and so cannot be named.
  *
  * Always a superset of the real request roles, since the connection must be
@@ -237,7 +242,7 @@ const SAFE_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_$]*$/;
  * enforces `securityRules`. So "RLS is off" was exactly "this is not somebody's
  * collection" — until `rls: "unmanaged"` / `rlsRequired: false`, which serve a
  * declared table with RLS off; the boot's sweep now also skips every declared
- * table outside `cora` by name. The guard also subsumes the hand-carved `users` exception:
+ * table outside `corabase` by name. The guard also subsumes the hand-carved `users` exception:
  * the auth user table is a collection, has RLS, and would now be skipped on its
  * own merits rather than by being kept off a list.
  *

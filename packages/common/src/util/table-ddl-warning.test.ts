@@ -55,8 +55,8 @@ describe("table DDL guard", () => {
         expect(findTableDdl("CREATE TEMPORARY TABLE scratch (a int)")).toEqual([]);
         expect(findTableDdl("DROP TABLE pg_temp.scratch")).toEqual([]);
         // plugin-review keeps its staged changes in Corabase's own schema
-        expect(findTableDdl("CREATE TABLE IF NOT EXISTS cora.staged_changes (id uuid)")).toEqual([]);
-        expect(findTableDdl("CREATE INDEX IF NOT EXISTS idx_staged ON cora.staged_changes (status)")).toEqual([]);
+        expect(findTableDdl("CREATE TABLE IF NOT EXISTS corabase.staged_changes (id uuid)")).toEqual([]);
+        expect(findTableDdl("CREATE INDEX IF NOT EXISTS idx_staged ON corabase.staged_changes (status)")).toEqual([]);
         expect(findTableDdl("CREATE TABLE auth.sessions (id uuid)")).toEqual([]);
         expect(findTableDdl("CREATE EXTENSION IF NOT EXISTS pgcrypto")).toEqual([]);
     });

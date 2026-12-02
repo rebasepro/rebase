@@ -129,7 +129,7 @@ export type RpcArgs<D> = D extends { readonly config: { readonly args?: infer A 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /** Schemas whose functions are the database's or the server's own, never an RPC. */
-const RESERVED_SCHEMAS = new Set(["cora", "rebase", "pg_catalog", "information_schema", "pg_toast"]);
+const RESERVED_SCHEMAS = new Set(["corabase", "cora", "rebase", "pg_catalog", "information_schema", "pg_toast"]);
 
 /** A modifier on a JSON field that means something on a write and nothing on a call. */
 function writeOnlyModifier(shape: JsonShapeDef): string | undefined {

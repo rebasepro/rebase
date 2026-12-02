@@ -1,23 +1,36 @@
 /**
- * The SQL helper functions RLS policies call, and the schema they live in.
+ * The SQL helper functions RLS policies call, and the schemas Corabase owns.
  *
- * ## One schema, and it is ours
+ * ## Two schemas, both ours
  *
- * Corabase creates one schema in a project's database: `cora`. These
- * functions live in it alongside the framework's own tables, and that is the
- * whole contract — a reader can look at a database and know precisely which
- * namespace belongs to the framework and that nothing else was touched.
+ * Corabase creates two schemas in a project's database:
  *
- * The one addition is `rebase`, the schema's name until 0.40. A database
- * provisioned before then has its `rebase` schema renamed to `cora` in place
- * (the same objects, so stored policies follow by OID), and a thin
- * compatibility schema keeps the old name: a wrapper per function
- * (`rebase.uid()` calls `cora.uid()`) and a view per table, because SQL a user
- * wrote, string-bodied functions and processes of the previous release still
- * call the old names. See {@link LEGACY_CORABASE_SCHEMA}.
+ * - `corabase` ({@link CORABASE_TABLE_SCHEMA}) holds the framework's tables —
+ *   users, sessions, `schema_meta`, jobs, history — and every table an
+ *   application declares in the framework's schema.
+ * - `cora` ({@link CORABASE_FUNCTION_SCHEMA}) holds the SQL helper API:
+ *   `cora.uid()`, `cora.roles()`, the RLS helpers, the realtime capture
+ *   functions. Policies and application SQL call these by name.
  *
- * It used to be two. `uid()`, `jwt()` and `roles()` sat in a schema called
- * `auth`, which is Supabase's name, chosen so that a developer who had written
+ * A reader can look at a database and know precisely which namespaces belong
+ * to the framework and that nothing else was touched.
+ *
+ * Two names because the helpers are short and typed by hand in every policy
+ * (`cora.uid()`), while the tables are the framework's data and read as its
+ * name. Until the release after 0.41 the tables lived in `cora` beside the
+ * helpers; a database provisioned then has them moved to `corabase` in place
+ * (`ALTER … SET SCHEMA`, the same objects, so policies, triggers and foreign
+ * keys follow by OID), and a view per table keeps `cora.<table>` working for
+ * SQL that still names it.
+ *
+ * Before 0.40 the schema was `rebase`. A database provisioned then has its
+ * `rebase` schema renamed in place, and a thin compatibility schema keeps the
+ * old name: a wrapper per function (`rebase.uid()` calls `cora.uid()`) and a
+ * view per table (`rebase.users` shows `corabase.users`). See
+ * {@link LEGACY_CORABASE_SCHEMA}.
+ *
+ * The helpers once sat in a schema called `auth`: `uid()`, `jwt()` and
+ * `roles()`, in Supabase's schema, chosen so that a developer who had written
  * Supabase RLS would recognise `auth.uid()`. The familiarity was real but the
  * name was not Corabase's to take, and taking it had a concrete cost: pointing
  * Corabase at a database that already had a Supabase `auth` schema meant
@@ -44,17 +57,44 @@
  * the principal. That was a single `CREATE OR REPLACE`. Inlined into policy
  * bodies it would have been a rewrite of every policy on every table.
  *
- * ## Why the name is not configurable
+ * ## Why the names are not configurable
  *
  * A policy body is stored SQL: Postgres parses `USING (…)` once and keeps it, so
  * these strings are written into every policy in every database Corabase has
  * provisioned. Everything that reads policies back — the SQL-to-policy parser
  * behind the admin UI, the drift checker, `rls-check` — would have to know the
- * configured value to recognise its own output. One frozen name is the feature.
+ * configured value to recognise its own output. Frozen names are the feature.
  */
 
-/** The schema Corabase owns. The only schema Corabase creates. */
-export const CORABASE_SCHEMA = "cora";
+/**
+ * The schema of the SQL helper API: `cora.uid()`, `cora.roles()`,
+ * `cora.jwt()`, the RLS helpers and the realtime capture functions. Policies
+ * and application SQL call them by this name. FROZEN.
+ */
+export const CORABASE_FUNCTION_SCHEMA = "cora";
+
+/**
+ * The schema of the framework's tables (`corabase.users`,
+ * `corabase.schema_meta`, `corabase.jobs`, …), and of every table an
+ * application declares in the framework's schema (`schema: "corabase"`;
+ * `"cora"` and `"rebase"` read as this). FROZEN.
+ */
+export const CORABASE_TABLE_SCHEMA = "corabase";
+
+/**
+ * The schema the framework's tables lived in from 0.40 until
+ * {@link CORABASE_TABLE_SCHEMA}: the same schema as
+ * {@link CORABASE_FUNCTION_SCHEMA}, which keeps a view per moved table so
+ * `cora.<table>` still reads and writes.
+ */
+export const PREVIOUS_CORABASE_TABLE_SCHEMA = CORABASE_FUNCTION_SCHEMA;
+
+/**
+ * @deprecated Use `CORABASE_FUNCTION_SCHEMA` (`cora`, the SQL helper API) or
+ * `CORABASE_TABLE_SCHEMA` (`corabase`, the framework's tables). Its value is
+ * still `cora`.
+ */
+export const CORABASE_SCHEMA = CORABASE_FUNCTION_SCHEMA;
 
 /**
  * The principal of the current request, as text, or NULL in the server context.
@@ -63,7 +103,7 @@ export const CORABASE_SCHEMA = "cora";
  * {@link ANONYMOUS_USER_ID} — which is what makes `IS NULL` a reliable test for
  * the trusted server plane and `IS NOT NULL` a tautology.
  */
-export const RLS_UID_SQL = `${CORABASE_SCHEMA}.uid()`;
+export const RLS_UID_SQL = `${CORABASE_FUNCTION_SCHEMA}.uid()`;
 /**
  * Is the caller one of this database's request roles? What a permissive
  * policy is ANDed with under `rls.policyTarget: "requestRole"`, so another
@@ -72,10 +112,10 @@ export const RLS_UID_SQL = `${CORABASE_SCHEMA}.uid()`;
  * roles with its owner's rights, `current_user` would be the owner — and the
  * sub-select makes it one evaluation per statement, not one per row.
  */
-export const RLS_IS_REQUEST_ROLE_SQL = `(SELECT ${CORABASE_SCHEMA}.is_request_role(current_user::text))`;
+export const RLS_IS_REQUEST_ROLE_SQL = `(SELECT ${CORABASE_FUNCTION_SCHEMA}.is_request_role(current_user::text))`;
 
 /** The request's roles as a comma-separated string, for `string_to_array`. */
-export const RLS_ROLES_SQL = `${CORABASE_SCHEMA}.roles()`;
+export const RLS_ROLES_SQL = `${CORABASE_FUNCTION_SCHEMA}.roles()`;
 
 /**
  * The Postgres role that policies granting only the server context or admins
@@ -154,10 +194,10 @@ export function holdsAdminRole(roles: readonly string[]): boolean {
  * uid, so before this reached the database the two kinds of caller were one
  * principal inside every policy.
  */
-export const RLS_IS_ANONYMOUS_SQL = `${CORABASE_SCHEMA}.is_anonymous()`;
+export const RLS_IS_ANONYMOUS_SQL = `${CORABASE_FUNCTION_SCHEMA}.is_anonymous()`;
 
 /** The request's JWT claims as `jsonb`, or `{}`. */
-export const RLS_JWT_SQL = `${CORABASE_SCHEMA}.jwt()`;
+export const RLS_JWT_SQL = `${CORABASE_FUNCTION_SCHEMA}.jwt()`;
 
 /**
  * The pre-1.0 spellings, for recognising policies and hand-written SQL that
@@ -185,7 +225,7 @@ export const LEGACY_RLS_JWT_SQL = `${LEGACY_RLS_SCHEMA}.jwt()`;
 export function rewriteLegacyRlsFunctions(sql: string): string {
     return rewriteLegacySchemaRlsFunctions(sql.replace(
         /\bauth\.(uid|jwt|roles)\s*\(\s*\)/gi,
-        (_match, fn: string) => `${CORABASE_SCHEMA}.${fn.toLowerCase()}()`
+        (_match, fn: string) => `${CORABASE_FUNCTION_SCHEMA}.${fn.toLowerCase()}()`
     ));
 }
 
@@ -214,40 +254,80 @@ export const LEGACY_CORABASE_ADMIN_ROLE = "rebase_admin";
 /** The pre-0.40 {@link CORABASE_ADMIN_REQUEST_ROLE}. */
 export const LEGACY_CORABASE_ADMIN_REQUEST_ROLE = "rebase_admin_request";
 
+/** One `<schema>.<name>` found by {@link scanSchemaReferences}. */
+export interface SchemaReference {
+    /** Where the schema qualifier starts. */
+    start: number;
+    /** The schema as the scan was asked for it (lower case). */
+    schema: string;
+    /** Whether the qualifier was written `"<schema>".`. */
+    quoted: boolean;
+    /** The name after the dot, as written (quoted names keep their quotes). */
+    name: string;
+    /**
+     * Whether it reads as a function or procedure: followed by `(` where no
+     * relation is expected (`cora.uid()`, `FROM cora.search(…)`, `CALL …`), or
+     * named after `FUNCTION`, `PROCEDURE`, `ROUTINE` or `AGGREGATE`. Otherwise a
+     * relation or a type (`FROM cora.users`, `INSERT INTO cora.users (…)`,
+     * `::cora.status`).
+     */
+    call: boolean;
+}
+
+/** Words after which `<schema>.<name>(` is a relation and its column list, not a call. */
+const RELATION_BEFORE_PAREN = new Set(["INTO", "TABLE", "REFERENCES", "ON", "VIEW", "EXISTS", "COPY", "ONLY", "OF", "ANALYZE", "VACUUM"]);
+/** Words after which `<schema>.<name>` names a routine whether or not an argument list follows. */
+const ROUTINE_KEYWORDS = new Set(["FUNCTION", "PROCEDURE", "ROUTINE", "AGGREGATE"]);
+
 /**
- * Every reference to the pre-0.40 schema in a fragment of SQL — `rebase.<name>`
- * and `"rebase".<name>` — found outside string literals and comments.
- *
- * Since 0.40 the `rebase` schema is Corabase's: absent on a database created
- * by 0.40, or the compatibility schema on one that moved, whose functions wrap
- * and whose views mirror what is now in `cora`. So `rebase.<name>` in SQL a
- * project writes can only mean the object that lives in `cora` — its own
- * tables (`schema: "rebase"` reads as `cora`), its own functions, the helpers.
- *
- * Every name, not only the four helpers. A rule naming `rebase.team_members`
- * compiled to a policy that, on a fresh database, called a relation that does
- * not exist (the table was not served), and on a moved one bound to the
- * compatibility view, so neither `cora db schema-rename --revert` nor the
- * release that drops the compatibility schema could remove it.
+ * Every `<schema>.<name>` and `"<schema>".<name>` for the given schemas in a
+ * fragment of SQL, found outside string literals and comments.
  *
  * Dollar-quoted bodies are code, not literals: a function's body is where a
  * helper names `rebase.team_members`. Single-quoted literals are left alone
  * (`'api.rebase.pro'` is a host, not a schema), as is a name that only ends in
- * `rebase` (`myrebase.x`, `x.rebase.y`).
+ * the schema's name (`myrebase.x`, `x.rebase.y`), or only starts with it
+ * (`corabase.users` is not a reference to `cora`).
  */
-function scanLegacySchemaReferences(sql: string, onReference: (start: number, quoted: boolean, name: string) => void): void {
+export function scanSchemaReferences(sql: string, schemas: readonly string[], onReference: (reference: SchemaReference) => void): void {
     const n = sql.length;
     let i = 0;
     const isIdentChar = (c: string | undefined) => c !== undefined && /[A-Za-z0-9_$]/.test(c);
+    // A name stops at `$`: `pg_get_functiondef` closes a body with
+    // `$function$` right after its last word, so `cora.users$function$` is
+    // `cora.users` and the tag.
     const nameAt = (from: number): string => {
         if (sql[from] === "\"") {
             const end = sql.indexOf("\"", from + 1);
             return end < 0 ? sql.slice(from) : sql.slice(from, end + 1);
         }
         let end = from;
-        while (end < n && isIdentChar(sql[end])) end++;
+        while (end < n && isIdentChar(sql[end]) && sql[end] !== "$") end++;
         return sql.slice(from, end);
     };
+    const wordBefore = (at: number): string => {
+        let end = at;
+        while (end > 0 && /\s/.test(sql[end - 1])) end--;
+        let begin = end;
+        while (begin > 0 && isIdentChar(sql[begin - 1])) begin--;
+        return sql.slice(begin, end).toUpperCase();
+    };
+    // `ON` names a relation before a column list only in `CREATE INDEX … ON
+    // t (…)`; in a join condition (`ON cora.uid() = …`) it is followed by a call.
+    const inCreateIndex = (at: number): boolean => {
+        const statementStart = sql.lastIndexOf(";", at) + 1;
+        return /\bCREATE\s+(?:UNIQUE\s+)?INDEX\b/i.test(sql.slice(statementStart, at));
+    };
+    const isCall = (start: number, nameEnd: number): boolean => {
+        const before = wordBefore(start);
+        if (ROUTINE_KEYWORDS.has(before)) return true;
+        let after = nameEnd;
+        while (after < n && /\s/.test(sql[after])) after++;
+        if (sql[after] !== "(") return false;
+        if (before === "ON") return !inCreateIndex(start);
+        return !RELATION_BEFORE_PAREN.has(before);
+    };
+    const wanted = schemas.map((schema) => schema.toLowerCase());
     while (i < n) {
         const c = sql[i];
         // Single-quoted literal, E'…' included ('' and \' both escape a quote).
@@ -277,19 +357,25 @@ function scanLegacySchemaReferences(sql: string, onReference: (start: number, qu
         }
         const prev = sql[i - 1];
         if (!isIdentChar(prev) && prev !== "." && prev !== "\"") {
-            if (sql.startsWith(`"${LEGACY_CORABASE_SCHEMA}".`, i)) {
-                const from = i + LEGACY_CORABASE_SCHEMA.length + 3;
-                onReference(i, true, nameAt(from));
+            let matched = false;
+            for (const schema of wanted) {
+                let from = -1;
+                let quoted = false;
+                if (sql.startsWith(`"${schema}".`, i)) {
+                    from = i + schema.length + 3;
+                    quoted = true;
+                } else if (sql.slice(i, i + schema.length + 1).toLowerCase() === `${schema}.`
+                    && (sql[i + schema.length + 1] === "\"" || isIdentChar(sql[i + schema.length + 1]))) {
+                    from = i + schema.length + 1;
+                }
+                if (from < 0) continue;
+                const name = nameAt(from);
+                onReference({ start: i, schema, quoted, name, call: isCall(i, from + name.length) });
                 i = from;
-                continue;
+                matched = true;
+                break;
             }
-            if (sql.slice(i, i + LEGACY_CORABASE_SCHEMA.length + 1).toLowerCase() === `${LEGACY_CORABASE_SCHEMA}.`
-                && (sql[i + LEGACY_CORABASE_SCHEMA.length + 1] === "\"" || isIdentChar(sql[i + LEGACY_CORABASE_SCHEMA.length + 1]))) {
-                const from = i + LEGACY_CORABASE_SCHEMA.length + 1;
-                onReference(i, false, nameAt(from));
-                i = from;
-                continue;
-            }
+            if (matched) continue;
         }
         // A double-quoted identifier is skipped whole, so `"my.rebase.x"` is one name.
         if (c === "\"") {
@@ -302,28 +388,93 @@ function scanLegacySchemaReferences(sql: string, onReference: (start: number, qu
 }
 
 /**
- * Rewrites every pre-0.40 schema reference (`rebase.<name>`, `"rebase".<name>`)
- * to `cora`. See {@link scanLegacySchemaReferences} for what counts.
+ * `sql` with the schema qualifier of each reference `target` answers for
+ * replaced by the schema it returns; a reference it answers `undefined` for is
+ * left as written. Quoted qualifiers stay quoted.
  */
-export function rewriteLegacySchemaReferences(sql: string): string {
-    const edits: Array<{ start: number; quoted: boolean }> = [];
-    scanLegacySchemaReferences(sql, (start, quoted) => { edits.push({ start, quoted }); });
+export function replaceSchemaReferences(
+    sql: string,
+    schemas: readonly string[],
+    target: (reference: SchemaReference) => string | undefined
+): string {
+    const edits: Array<{ start: number; length: number; replacement: string }> = [];
+    scanSchemaReferences(sql, schemas, (reference) => {
+        const to = target(reference);
+        if (to === undefined) return;
+        edits.push({
+            start: reference.start,
+            length: reference.schema.length + (reference.quoted ? 2 : 0),
+            replacement: reference.quoted ? `"${to}"` : to
+        });
+    });
     if (edits.length === 0) return sql;
     let out = "";
     let at = 0;
-    for (const { start, quoted } of edits) {
-        const length = LEGACY_CORABASE_SCHEMA.length + (quoted ? 2 : 0);
-        out += sql.slice(at, start) + (quoted ? `"${CORABASE_SCHEMA}"` : CORABASE_SCHEMA);
+    for (const { start, length, replacement } of edits) {
+        out += sql.slice(at, start) + replacement;
         at = start + length;
     }
     return out + sql.slice(at);
 }
 
-/** The names a fragment of SQL still reaches through the pre-0.40 schema, `rebase.team_members` style, in order, once each. */
+/** A name as {@link scanSchemaReferences} reports it, as the catalogue spells it: `"Users"` → `Users`, `users` → `users`. */
+function catalogueName(name: string): string {
+    return name.startsWith("\"") ? name.slice(1, name.endsWith("\"") ? -1 : undefined).replace(/""/g, "\"") : name.toLowerCase();
+}
+
+/**
+ * `sql` with every `<from>.<name>` whose name is in `names` requalified to
+ * `<to>.<name>`, unless it reads as a call. For text whose objects are known
+ * by name: a function body the boot rewrites after moving the tables it names
+ * from `cora` to `corabase`, and back.
+ */
+export function requalifySchemaReferences(sql: string, from: string, to: string, names: ReadonlySet<string>): string {
+    return replaceSchemaReferences(sql, [from], (reference) =>
+        (!reference.call && names.has(catalogueName(reference.name)) ? to : undefined));
+}
+
+/**
+ * Where a name the framework's schemas used to hold lives now:
+ *
+ * - `rebase.<function>(…)` → `cora`, the SQL helper API;
+ * - `rebase.<table>` → `corabase`, the framework's tables;
+ * - `cora.<table>` → `corabase`; `cora.<function>(…)` stays.
+ */
+function currentSchemaOf(reference: SchemaReference): string | undefined {
+    if (reference.schema === LEGACY_CORABASE_SCHEMA) return reference.call ? CORABASE_FUNCTION_SCHEMA : CORABASE_TABLE_SCHEMA;
+    return reference.call ? undefined : CORABASE_TABLE_SCHEMA;
+}
+
+const OLD_SCHEMAS: readonly string[] = [LEGACY_CORABASE_SCHEMA, PREVIOUS_CORABASE_TABLE_SCHEMA];
+
+/**
+ * Rewrites every reference to a name the framework's schemas used to hold to
+ * where it lives now: the pre-0.40 `rebase.<name>` (a function to `cora`,
+ * anything else to `corabase`) and a table named through `cora.<table>` (to
+ * `corabase`). `cora.uid()` and every other call stays as it is. See
+ * {@link scanSchemaReferences} for what counts and how a call is told from a
+ * relation.
+ *
+ * Every name, not only the helpers. A rule naming `rebase.team_members`
+ * compiled to a policy that, on a fresh database, called a relation that does
+ * not exist (the table was not served), and on a moved one bound to the
+ * compatibility view, so neither `cora db schema-rename --revert` nor the
+ * release that drops the compatibility views could remove it.
+ */
+export function rewriteLegacySchemaReferences(sql: string): string {
+    return replaceSchemaReferences(sql, OLD_SCHEMAS, currentSchemaOf);
+}
+
+/**
+ * The names a fragment of SQL still reaches through an old schema, in order,
+ * once each: `rebase.team_members`, `rebase.uid`, `cora.users`. A call through
+ * `cora` is current and not listed.
+ */
 export function legacySchemaReferences(sql: string): string[] {
     const names: string[] = [];
-    scanLegacySchemaReferences(sql, (_start, _quoted, name) => {
-        const shown = `${LEGACY_CORABASE_SCHEMA}.${name}`;
+    scanSchemaReferences(sql, OLD_SCHEMAS, (reference) => {
+        if (currentSchemaOf(reference) === undefined) return;
+        const shown = `${reference.schema}.${reference.name}`;
         if (!names.includes(shown)) names.push(shown);
     });
     return names;
@@ -332,27 +483,33 @@ export function legacySchemaReferences(sql: string): string[] {
 /** Statements {@link inCurrentSchema} has warned about, so each is said once per process. Bounded. */
 const warnedStatements = new Set<string>();
 
+/** Whether `sql` could name an old schema at all: the cheap test before a scan. */
+const MAY_NAME_OLD_SCHEMA = /(?:^|[^A-Za-z0-9_$."])"?(?:rebase|cora)"?\./i;
+
 /**
  * SQL an application runs — `corabase.sql(…)`, `getSql(c)(…)`, `openCorabase().sql(…)` —
- * with every pre-0.40 schema reference moved to `cora`, and one warning per
- * distinct statement through `warn`.
+ * with every reference to an old schema moved where it lives now
+ * ({@link rewriteLegacySchemaReferences}), and one warning per distinct
+ * statement through `warn`.
  *
- * Application code commonly says `SELECT … FROM rebase.users`. On a moved
- * database that reached the compatibility view; on a database 0.40 created (a
- * preview, a branch, a new project) it failed with 42P01. The rewrite is the
- * one rule SQL gets ({@link rewriteLegacySchemaReferences}), so the two cannot
- * disagree about what `rebase.<name>` means.
+ * Application code commonly says `SELECT … FROM cora.users` (0.40 and 0.41)
+ * or `rebase.users` (before). On a database that moved, the compatibility
+ * views answer either; on one this release created (a preview, a branch, a
+ * new project) there are none, and the query would fail with 42P01. The
+ * rewrite is the one rule SQL gets, so the two cannot disagree about what a
+ * name means.
  */
 export function inCurrentSchema(sql: string, warn?: (message: string) => void): string {
-    if (!sql.toLowerCase().includes(LEGACY_CORABASE_SCHEMA)) return sql;
+    if (!MAY_NAME_OLD_SCHEMA.test(sql)) return sql;
     const names = legacySchemaReferences(sql);
     if (names.length === 0) return sql;
     if (warn && !warnedStatements.has(sql) && warnedStatements.size < 500) {
         warnedStatements.add(sql);
         const shown = sql.replace(/\s+/g, " ").trim();
         warn(
-            `A query names ${names.join(", ")}, the schema that is \`${CORABASE_SCHEMA}\` since 0.40. It ran with ` +
-            `\`${CORABASE_SCHEMA}.\` in its place; change the code to say \`${CORABASE_SCHEMA}.\` ` +
+            `A query names ${names.join(", ")}. The framework's tables are in \`${CORABASE_TABLE_SCHEMA}\` and its SQL ` +
+            `functions in \`${CORABASE_FUNCTION_SCHEMA}\`; it ran with each name where it lives now. Change the code to ` +
+            `say \`${CORABASE_TABLE_SCHEMA}.<table>\` and \`${CORABASE_FUNCTION_SCHEMA}.<function>()\` ` +
             `(said once per statement): ${shown.length > 160 ? `${shown.slice(0, 160)}…` : shown}`
         );
     }
@@ -360,15 +517,15 @@ export function inCurrentSchema(sql: string, warn?: (message: string) => void): 
 }
 
 /**
- * Rewrites the pre-0.40 schema in raw policy SQL: the helper calls
- * (`rebase.uid()`, …) and every other `rebase.<name>`. Applied by
- * {@link rewriteLegacyRlsFunctions}.
+ * Rewrites the old schemas in raw policy SQL: the helper calls
+ * (`rebase.uid()`, …) and every table named through `rebase.` or `cora.`.
+ * Applied by {@link rewriteLegacyRlsFunctions}.
  */
 export function rewriteLegacySchemaRlsFunctions(sql: string): string {
     return rewriteLegacySchemaReferences(sql);
 }
 
-/** Whether a fragment of SQL still names anything through the pre-0.40 `rebase` schema. */
+/** Whether a fragment of SQL still names anything through the pre-0.40 `rebase` schema, or a table through `cora`. */
 export function usesLegacySchemaRlsFunctions(sql: string): boolean {
     return legacySchemaReferences(sql).length > 0;
 }
@@ -385,7 +542,7 @@ export function usesRebaseRlsFunctions(sql: string): boolean {
 
 // The pre-Corabase names of these constants. Their values follow the
 // CORABASE_* names: `cora` since 0.40.
-/** @deprecated Renamed to `CORABASE_SCHEMA` in 0.39. */
+/** @deprecated Use `CORABASE_FUNCTION_SCHEMA` (the helpers) or `CORABASE_TABLE_SCHEMA` (the tables). Its value is still `cora`. */
 export { CORABASE_SCHEMA as REBASE_SCHEMA };
 /** @deprecated Renamed to `CORABASE_ADMIN_ROLE` in 0.39. */
 export { CORABASE_ADMIN_ROLE as REBASE_ADMIN_ROLE };

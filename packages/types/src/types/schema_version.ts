@@ -77,13 +77,15 @@ export function canonicalSchemaPayload(tables: readonly TableDescriptor[]): stri
  * out of date with nothing changed.
  *
  * So the payload is hashed with them in their old spelling. A version computed
- * by 0.39 and one computed by 0.40 over the same tables are the same. After
- * 0.40 `cora` is reserved for the framework, so no table of the app's own is
- * caught by this.
+ * by 0.39 and one computed by 0.40 over the same tables are the same, and so
+ * is one computed after the tables moved to `corabase`: a table there (the
+ * users table, one declared `schema: "corabase"`) hashes as it did in `rebase`
+ * and `cora`. Both names are reserved for the framework, so no table of the
+ * app's own is caught by this.
  */
 function inPreRenameSpelling(payload: string): string {
     return payload
-        .replace(/"schema":"cora"/g, "\"schema\":\"rebase\"")
+        .replace(/"schema":"(?:cora|corabase)"/g, "\"schema\":\"rebase\"")
         .replace(/\bcora\.(uid|roles|jwt|is_anonymous)\(/g, "rebase.$1(")
         .replace(/\bcora_(user_admin|admin_request|admin|user)\b/g, "rebase_$1");
 }
