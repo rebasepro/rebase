@@ -2,7 +2,7 @@
 
 This is a **headless** Corabase project: a REST API, auth, storage and realtime over your PostgreSQL database, with no admin panel. There is no `backend/schema/` and no generated schema — the server reads the database schema at boot and serves each table that has row-level security enabled. `README.md` shows the SQL.
 
-`.mcp.json` in this directory wires the Corabase MCP server up already — no login, no token: it reads `.rebase/state.json` while `pnpm dev` is running. For the full skills (auth, RLS, functions, storage, deployment), run `pnpm skills:install`, or `cora skills install --agent <claude|cursor|windsurf|gemini|codex|kiro|copilot>` to pick one.
+`.mcp.json` in this directory wires the Corabase MCP server up already — no login, no token: it reads `.corabase/state.json` while `pnpm dev` is running. For the full skills (auth, RLS, functions, storage, deployment), run `pnpm skills:install`, or `cora skills install --agent <claude|cursor|windsurf|gemini|codex|kiro|copilot>` to pick one.
 
 ## Commands
 
@@ -17,14 +17,14 @@ This is a **headless** Corabase project: a REST API, auth, storage and realtime 
 | `pnpm skills:install` | Install the Corabase skills for your assistant |
 | `pnpm example` | Run `scripts/example.ts` against the running backend: lists the tables and reads a few rows through the SDK |
 | `cora doctor` | Checks the environment and the database connection — run this before guessing |
-| `cora resources --write` | After declaring a database, bucket or topic in `backend/resources.ts`: regenerate `rebase.resources.json` and commit it (`pnpm build` does this too) |
+| `cora resources --write` | After declaring a database, bucket or topic in `backend/resources.ts`: regenerate `corabase.resources.json` and commit it (`pnpm build` does this too) |
 | `pnpm deploy` | Deploys this project. Never run it; see below |
 
 ## Never
 
 - **Never deploy.** `pnpm deploy`, `cora cloud deploy`, `firebase deploy`, `gcloud run deploy` — print the command and let the human run it, even when the task list ends in "deploy" and the tests are green.
 - **Never edit `.env`.** It holds generated secrets and the connection string. Add a variable by asking, and document it in `.env.example`.
-- **Never edit `rebase.resources.json`.** It is generated from `backend/resources.ts` — declare there, then `cora resources --write`.
+- **Never edit `corabase.resources.json`.** It is generated from `backend/resources.ts` — declare there, then `cora resources --write`.
 - **Never pass `--allow-destructive`** to anything pointed at a database that is not the local development one. It drops columns and tables.
 - **Never read or write application rows as the database owner from code.** The schema is SQL here; owner-level data access (`corabase.sql()`, a Drizzle client) is not, because it skips row-level security, validation and hooks. Analytics have an SDK form — `aggregate()` with `countDistinct`, `mode`, `percentile`, `distinct`, groups by `lower(…)`, `day(…)` or `unnest(tags)`, and `fingerprint()` to know whether a table changed — and bulk writes are `createMany` / `updateMany`, one statement per batch. When those do not fit, `getSql(c)` in a function runs one statement as the caller, under the same policies as the API: read-only unless `{ write: true }`, the query text yours and every value in `params`.
 

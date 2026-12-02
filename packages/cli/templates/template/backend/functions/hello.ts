@@ -63,7 +63,7 @@ import {
  * data access use `getUser(c)` and `getDriver(c)`, which carry the caller's
  * identity, and `getSql(c)` for SQL the SDK cannot express, run as the caller
  * under the same policies. `corabase.sql()` is the real bypass — owner
- * connection, no policies, and the one accessor that is Node-only. (`rebase`
+ * connection, no policies, and the one accessor that is Node-only. (`corabase`
  * also exposes auth, storage, email.)
  *
  * Two habits worth keeping from the start, because both are free here and
@@ -96,7 +96,7 @@ export default defineFunction((app, { corabase }) => {
     app.post("/", requireAuth, async (c) => {
         const body = await c.req.json().catch(() => ({}));
 
-        // Access any Corabase service via the injected `rebase`:
+        // Access any Corabase service via the injected `corabase`:
         // await corabase.email.send({
         //     to: "admin@example.com",
         //     subject: "Function called",

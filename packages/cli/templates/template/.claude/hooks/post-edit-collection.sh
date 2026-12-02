@@ -92,7 +92,7 @@ case "$output" in
         ;;
 esac
 if [ "$status" -eq 127 ]; then
-    echo "Corabase guardrail skipped: this project's rebase CLI could not be run. Reinstall the dependencies to check the schema after each edit." >&2
+    echo "Corabase guardrail skipped: this project's Corabase CLI could not be run. Reinstall the dependencies to check the schema after each edit." >&2
     exit 0
 fi
 

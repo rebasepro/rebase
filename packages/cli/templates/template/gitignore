@@ -35,16 +35,16 @@ uploads/
 #
 # The default destination is `backups/` under wherever the command was run, and
 # `corabase db --help`'s own example (`--out ./backups`) lands in the tree too. A
-# dump carries every row, including `rebase.users` password hashes, so this is
+# dump carries every row, including `cora.users` password hashes, so this is
 # not tidiness. `*.dump` covers the ones written somewhere else; the
 # `.globals.sql` roles sidecar beside them carries no passwords.
 backups/
 *.dump
 
 # Corabase dev
-.rebase-dev-url
-.rebase-dev-port
-.rebase-dev-secrets.json
+.corabase-dev-url
+.corabase-dev-port
+.corabase-dev-secrets.json
 
 # Built project bundle (`corabase build`)
 #
@@ -52,7 +52,7 @@ backups/
 # its own `dist-bundle-<name>/` beside this one, so the stock scaffold's first
 # build left 307 untracked files behind `dist-bundle-admin/`.
 dist-bundle*/
-.rebase/
+.corabase/
 
 # Generated SDK (`corabase generate-sdk`) — regenerated from backend/schema,
 # and stale copies in review diffs are noise nobody reads.

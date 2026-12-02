@@ -53,7 +53,7 @@ A headless project starts with no tables, so the first two answer
 prints says the same thing. See [Serving a table](#serving-a-table).
 
 There is no database to install: with no `DATABASE_URL` set, `cora dev` runs a
-managed PostgreSQL for this project, with its data under `.rebase/`. Set
+managed PostgreSQL for this project, with its data under `.corabase/`. Set
 `DATABASE_URL` in `.env` to point at a database of your own — it always wins.
 `cora db url` prints whichever one is in use, so it pipes straight into psql.
 
@@ -62,7 +62,7 @@ managed PostgreSQL for this project, with its data under `.rebase/`. Set
 ```ts
 import { createCorabaseClient } from "@corabase/client";
 
-// The URL `cora dev` printed. `pnpm example` reads it from .rebase-dev-url
+// The URL `cora dev` printed. `pnpm example` reads it from .corabase-dev-url
 // for you rather than hardcoding a port.
 const corabase = createCorabaseClient({ baseUrl: process.env.CORABASE_URL! });
 const posts = await corabase.data.table("posts").find();
@@ -97,7 +97,7 @@ cora cloud deploy                    # the tenant picks the bucket up on its nex
 
 ### Cloning this project
 
-The link to the cloud project is `.rebase/cloud.json`, and `.rebase/` is not
+The link to the cloud project is `.corabase/cloud.json`, and `.corabase/` is not
 committed: it also holds this machine's development database. A fresh clone is
 not linked, so every `cora cloud` command answers "this directory is not
 linked" until you run, once:

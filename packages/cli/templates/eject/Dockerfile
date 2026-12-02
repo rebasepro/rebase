@@ -77,7 +77,7 @@ ENV CI=true
 RUN corepack enable
 
 # Security: run as non-root
-RUN addgroup -g 1001 rebase && adduser -u 1001 -G rebase -s /bin/sh -D rebase
+RUN addgroup -g 1001 corabase && adduser -u 1001 -G corabase -s /bin/sh -D corabase
 
 WORKDIR /app
 
@@ -92,10 +92,10 @@ COPY --from=builder /app/frontend/dist ./frontend/dist
 
 # The storage root docker-compose.custom.yml mounts its volume over. An empty
 # named volume takes the owner of the directory it is mounted on, so without
-# this it is root's and every upload fails EACCES for the `rebase` user.
-RUN mkdir -p /storage && chown -R rebase:rebase /app /storage
+# this it is root's and every upload fails EACCES for the `corabase` user.
+RUN mkdir -p /storage && chown -R corabase:corabase /app /storage
 
-USER rebase
+USER corabase
 
 WORKDIR /app/backend
 EXPOSE 3001

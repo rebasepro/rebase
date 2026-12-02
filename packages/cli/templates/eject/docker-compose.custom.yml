@@ -25,15 +25,15 @@ services:
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: rebase_app
+      POSTGRES_USER: cora_app
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-changeme}
-      POSTGRES_DB: rebase
+      POSTGRES_DB: corabase
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U rebase_app -d rebase"]
+      test: ["CMD-SHELL", "pg_isready -U cora_app -d corabase"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -48,8 +48,8 @@ services:
       - "${PORT:-3001}:3001"
     env_file: .env
     environment:
-      DATABASE_URL: postgresql://rebase_app:${DATABASE_PASSWORD:-changeme}@db:5432/rebase?options=-c%20search_path%3Dpublic
-      ADMIN_CONNECTION_STRING: postgresql://rebase_app:${DATABASE_PASSWORD:-changeme}@db:5432/rebase?options=-c%20search_path%3Dpublic
+      DATABASE_URL: postgresql://cora_app:${DATABASE_PASSWORD:-changeme}@db:5432/corabase?options=-c%20search_path%3Dpublic
+      ADMIN_CONNECTION_STRING: postgresql://cora_app:${DATABASE_PASSWORD:-changeme}@db:5432/corabase?options=-c%20search_path%3Dpublic
       NODE_ENV: production
       PORT: "3001"
       # {{#frontend}}
@@ -73,7 +73,7 @@ services:
       # mounted at /storage, one level above STORAGE_PATH, because every bucket
       # declared in backend/resources.ts gets a directory beside this one —
       # bucket("media") is /storage/uploads__media — and all of them belong on
-      # the volume. The Dockerfile creates /storage for the `rebase` user.
+      # the volume. The Dockerfile creates /storage for the `corabase` user.
       STORAGE_PATH: /storage/uploads
       FORCE_LOCAL_STORAGE: "true"
     depends_on:

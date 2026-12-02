@@ -38,7 +38,7 @@ let baseUrl = process.env.CORABASE_URL;
 if (!baseUrl) {
     try {
         // Try to read the URL from the local dev server
-        const urlFile = path.join(process.cwd(), ".rebase-dev-url");
+        const urlFile = path.join(process.cwd(), ".corabase-dev-url");
         if (fs.existsSync(urlFile)) {
             baseUrl = fs.readFileSync(urlFile, "utf-8").trim();
             console.log(`Found local dev server running at: ${baseUrl}`);

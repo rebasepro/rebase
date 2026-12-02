@@ -16,7 +16,7 @@ import { createCorabaseClient } from "@corabase/client";
 
 dotenv.config({ path: path.resolve(process.cwd(), ".env"), quiet: true });
 
-const urlFile = path.join(process.cwd(), ".rebase-dev-url");
+const urlFile = path.join(process.cwd(), ".corabase-dev-url");
 const baseUrl = process.env.CORABASE_URL ?? (fs.existsSync(urlFile) ? fs.readFileSync(urlFile, "utf-8").trim() : undefined);
 if (!baseUrl) {
     console.error("❌ No backend to seed: start `cora dev` in another terminal, or set CORABASE_URL.");

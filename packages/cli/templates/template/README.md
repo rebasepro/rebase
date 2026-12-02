@@ -262,7 +262,7 @@ cora cloud deploy                    # the tenant picks the bucket up on its nex
 
 ### Cloning this project
 
-The link to the cloud project is `.rebase/cloud.json`, and `.rebase/` is not
+The link to the cloud project is `.corabase/cloud.json`, and `.corabase/` is not
 committed: it also holds this machine's development database. A fresh clone is
 not linked, so every `cora cloud` command answers "this directory is not
 linked" until you run, once:

@@ -5,26 +5,26 @@
 # the superuser, the first time the data volume is empty. This one gives the
 # runtime the same shape of database Corabase Cloud gives it:
 #
-#   - `rebase_app` (CORABASE_DB_USER), a NON-superuser that owns the `rebase`
+#   - `cora_app` (CORABASE_DB_USER), a NON-superuser that owns the `corabase`
 #     database (CORABASE_DB_NAME). The runtime
 #     connects as it. A superuser connection passes every privilege check, so a
 #     schema that only boots because of one would boot here and fail on Cloud,
 #     where the owner is not a superuser either.
 #   - `vector` created as the superuser, in template1 and so in every database
-#     made from it — `rebase`, the scratch copy `cora db push` plans in, and
+#     made from it — `corabase`, the scratch copy `cora db push` plans in, and
 #     `cora db branch` copies. It is the one extension the scaffold may need
 #     that a non-superuser cannot create; `pg_trgm` and `unaccent` (search) are
 #     trusted, so the owner creates those itself.
 #   - the framework roles row-level security switches to, created up front so
 #     the owner needs no CREATEROLE — the same statements Cloud runs at initdb.
 #
-# `rebase_app` also holds CREATEDB, which Cloud's owner does not: `cora db push`
+# `cora_app` also holds CREATEDB, which Cloud's owner does not: `cora db push`
 # and `cora db branch` create databases beside this one, and here they run
 # against this server directly.
 #
 # Finally the superuser loses its password, so it cannot be reached over the
 # network at all. For superuser work, use the container's local socket:
-#   docker compose exec db psql -U postgres -d rebase
+#   docker compose exec db psql -U postgres -d corabase
 #
 # Runs once. An existing volume is never touched — to start over, remove it
 # (`docker compose down -v`, which deletes the data).

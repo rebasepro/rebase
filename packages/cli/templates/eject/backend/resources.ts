@@ -3,7 +3,7 @@
  *
  * One declaration per resource, and this is the only place they are declared.
  * The backend reads them, `cora resources --write` records them in
- * `rebase.resources.json` for a host to read before it runs anything, and the
+ * `corabase.resources.json` for a host to read before it runs anything, and the
  * frontend can be handed the same list with `declaredStorageSources()`.
  *
  * A database is implicit: a backend has one whether or not this file says so,
