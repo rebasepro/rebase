@@ -2,13 +2,26 @@
 slug: docs/upgrading/0-41-to-next
 title: Upgrading 0.41 to the next release
 sidebar_label: 0.41 → next
-description: The breaking changes the next release carries for an app on 0.41 — rls-check's JSON output, the metric names and the MCP tool names say corabase, and the runtime image is corabase/server.
+description: The breaking changes the next release carries for an app on 0.41 — rls-check's JSON output, the metric names, the MCP tool names, classifyTable and the built-in adapter id say corabase, and the runtime image is corabase/server.
 ---
 
 # Upgrading 0.41 → next
 
 Nothing here is released yet. These are the `### Breaking` entries the next
 release carries for an app on 0.41.
+
+The rest of the rename needs nothing from you, but you can move with it. Run
+`cora upgrade` and commit what it renames: `.rebase/` becomes `.corabase/`,
+`rebase.resources.json` becomes `corabase.resources.json`, and `.rebase-dev-*` and
+`.rebaseignore` become `.corabase-*` (stop `cora dev` first, so the development
+database can move). Scripts of your own that read `.rebase-dev-url` or
+`.rebase/state.json` should read the new names. Clients that set identity headers
+by hand should send `x-corabase-*`; a frontend on another origin with its own
+`cors()` should expose `Corabase-Upload-Result` and `X-Corabase-Simulated-Context`.
+Anything of yours that listens or notifies on a framework channel moves to
+`cora_cdc`, `cora_schema_changed`, `cora_jobs` and so on, and a translation
+override under `studio_policy_help_role_rebase_user` moves to
+`studio_policy_help_role_cora_user`. The old names all keep working for now.
 
 ---
 
@@ -88,3 +101,44 @@ with `--set nameOverride=rebase` so its objects keep their names
 ([Kubernetes](/docs/deployment/kubernetes/)). The Hetzner module moved to
 `//infra/terraform-hcloud-corabase`, and its first apply replaces the server,
 keeping the database volume and the address ([Hetzner](/docs/deployment/hetzner/)).
+## 151. classifyTable names the framework's tables corabase-internal
+
+**Who this hits:** code that calls `classifyTable` from `@corabase/common` and
+compares the result by value.
+
+**What changed:** the framework's own tables are classified `"corabase-internal"`;
+they were `"rebase-internal"`.
+
+**The symptom you would see:** a check such as `kind === "rebase-internal"` never
+matches, so those tables are treated as the project's own.
+
+**What to do:** compare against `"corabase-internal"`.
+
+## 152. The built-in auth adapter's id is corabase-builtin
+
+**Who this hits:** code that compares `authAdapter.id` (or the id a socket or
+backend reports) against `"rebase-builtin"`.
+
+**What changed:** the built-in adapter's id is `"corabase-builtin"`. Corabase
+itself accepts either.
+
+**The symptom you would see:** a branch meant for the built-in adapter stops
+being taken.
+
+**What to do:** compare against `"corabase-builtin"`, or accept both while you
+run mixed versions.
+
+## 153. The CLI binary is bin/cora.js
+
+**Who this hits:** a script, Dockerfile or CI step that runs
+`node_modules/@corabase/cli/bin/rebase.js` (or `@corabase/mcp/bin/rebase-mcp.js`)
+by path.
+
+**What changed:** the files are `bin/cora.js` and `bin/corabase-mcp.js`. Every
+command name (`cora`, `corabase`, `rebase`, `corabase-mcp`, `rebase-mcp`) still
+runs them.
+
+**The symptom you would see:** `Cannot find module …/bin/rebase.js`.
+
+**What to do:** run the bin by name (`pnpm exec cora …`, `npx cora …`) rather than
+by file path.
