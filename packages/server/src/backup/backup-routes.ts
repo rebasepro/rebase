@@ -52,7 +52,9 @@ function unreadable(dest: BackupDestination, err: unknown): ApiError {
  */
 const BACKUP_DOWNLOAD_PURPOSE = "backup-download";
 /** The token's audience: the one route that redeems it. */
-const BACKUP_DOWNLOAD_AUDIENCE = "rebase:admin/backups/download";
+const BACKUP_DOWNLOAD_AUDIENCE = "corabase:admin/backups/download";
+/** The audience a link minted before the rename to Corabase carries; it lives a minute, and is honoured the same. */
+const LEGACY_BACKUP_DOWNLOAD_AUDIENCE = "rebase:admin/backups/download";
 /** How long a link works. Long enough to start the download, not to pass around. */
 export const BACKUP_DOWNLOAD_LINK_TTL_SECONDS = 60;
 
@@ -69,7 +71,7 @@ async function linkGrants(jwt: JwtService, token: string, dest: BackupDestinatio
     if (!jwt.isConfigured()) return false;
     const claims = await jwt.verifyPurposeToken<{ aud?: unknown; scope?: unknown }>(BACKUP_DOWNLOAD_PURPOSE, token)
         .catch(() => null);
-    return claims?.aud === BACKUP_DOWNLOAD_AUDIENCE && claims.scope === linkScope(dest, key);
+    return (claims?.aud === BACKUP_DOWNLOAD_AUDIENCE || claims?.aud === LEGACY_BACKUP_DOWNLOAD_AUDIENCE) && claims.scope === linkScope(dest, key);
 }
 
 /** The configured destination, or the 400 every backup route answers without one. */

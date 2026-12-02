@@ -55,7 +55,7 @@ import type { Server } from "node:http";
 import nodePath from "node:path";
 import { readFileSync } from "node:fs";
 import { servedFrontendPaths } from "../serve-spa";
-import { PROJECT_VIEW_FILE, withProjectView, type McpAppCompiler, type McpAppResource } from "../mcp/mcp-apps";
+import { LEGACY_PROJECT_VIEW_FILE, PROJECT_VIEW_FILE, withProjectView, type McpAppCompiler, type McpAppResource } from "../mcp/mcp-apps";
 import type { McpSkillsSource } from "../mcp/mcp-skills";
 import { nodeSkillFiles } from "../mcp/mcp-skills-node";
 import { Hono, type Context, type MiddlewareHandler } from "hono";
@@ -127,7 +127,7 @@ import {
     type RolesStore,
     type CronJobsStore
 } from "../baas";
-import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK, type QueuedWebhookDelivery } from "../services/webhook-service";
+import { LEGACY_WEBHOOK_DELIVERY_TASK, WebhookDispatcher, WEBHOOK_DELIVERY_TASK, type QueuedWebhookDelivery } from "../services/webhook-service";
 import { loadOpenApiGenerator, mountOpenApiDocs, type OpenApiDocsAudience, type OpenApiGenerator } from "../init/docs";
 import { createHealthCheck } from "../init/health";
 import { createShutdown } from "../init/shutdown";
@@ -410,6 +410,7 @@ export interface CorabaseBackend {
      * ```ts
      * const dispatcher = new WebhookDispatcher({ jobQueue: backend.jobQueue });
      * backend.jobQueue?.register(WEBHOOK_DELIVERY_TASK, ctx => dispatcher.deliverQueuedJob(ctx.payload, ctx));
+     * backend.jobQueue?.register(LEGACY_WEBHOOK_DELIVERY_TASK, ctx => dispatcher.deliverQueuedJob(ctx.payload, ctx));
      * ```
      */
     jobQueue?: JobQueue;
@@ -4264,6 +4265,9 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
         if (jobQueue) {
             jobQueue.register<QueuedWebhookDelivery>(WEBHOOK_DELIVERY_TASK, (ctx) =>
                 dispatcher.deliverQueuedJob(ctx.payload, ctx));
+            // Deliveries queued before the rename to Corabase, under the old task name.
+            jobQueue.register<QueuedWebhookDelivery>(LEGACY_WEBHOOK_DELIVERY_TASK, (ctx) =>
+                dispatcher.deliverQueuedJob(ctx.payload, ctx));
         }
         webhooksStore = createWebhooksStore(defaultSqlAdmin, dispatcher);
         await webhooksStore.reload();
@@ -5342,7 +5346,10 @@ async function loadMcpApps(): Promise<readonly McpAppResource[]> {
     const { MCP_APPS } = await import("@corabase/mcp-apps");
     const candidates = [
         ...(process.env.CORABASE_MCP_VIEW ? [process.env.CORABASE_MCP_VIEW] : []),
-        ...servedFrontendPaths().map(frontend => nodePath.join(frontend, PROJECT_VIEW_FILE))
+        ...servedFrontendPaths().flatMap(frontend => [
+            nodePath.join(frontend, PROJECT_VIEW_FILE),
+            nodePath.join(frontend, LEGACY_PROJECT_VIEW_FILE)
+        ])
     ];
     return withProjectView(MCP_APPS, candidates, file => {
         try {

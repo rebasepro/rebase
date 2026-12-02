@@ -9,11 +9,15 @@ import { PermanentJobError } from "../jobs/job-queue";
 /**
  * The task name a queued webhook delivery is stored under.
  *
- * Namespaced, and frozen: it is written into `cora.jobs` rows that outlive
- * the deploy that wrote them, so renaming it would strand every delivery
- * already queued under the old name until they dead-lettered.
+ * It is written into `cora.jobs` rows that outlive the deploy that wrote them,
+ * so a worker also takes the deliveries queued under
+ * {@link LEGACY_WEBHOOK_DELIVERY_TASK}. A worker on older code claims only the
+ * tasks it registered, so it leaves these to an updated peer.
  */
-export const WEBHOOK_DELIVERY_TASK = "rebase.webhook.deliver";
+export const WEBHOOK_DELIVERY_TASK = "corabase.webhook.deliver";
+
+/** The task name before the rename to Corabase, which deliveries queued then carry. */
+export const LEGACY_WEBHOOK_DELIVERY_TASK = "rebase.webhook.deliver";
 
 export interface WebhookConfig {
     id: string;

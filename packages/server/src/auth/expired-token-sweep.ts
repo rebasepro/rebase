@@ -23,8 +23,13 @@ import { createCronStore } from "../cron/cron-store";
 import { logger } from "../utils/logger";
 import type { TokenRepository } from "./interfaces";
 
-/** The slot key in `cora.cron_claims`. Namespaced so no job file can take it. */
-export const EXPIRED_TOKEN_SWEEP_JOB_ID = "rebase:auth:expired-tokens";
+/**
+ * The slot key in `cora.cron_claims`. Namespaced so no job file can take it.
+ * During a rolling upgrade an instance from before the rename to Corabase
+ * claims under `rebase:auth:expired-tokens`, so that hour may be swept twice;
+ * the sweep only deletes what has expired, so that costs nothing.
+ */
+export const EXPIRED_TOKEN_SWEEP_JOB_ID = "corabase:auth:expired-tokens";
 
 /** One sweep an hour, fleet-wide. */
 export const EXPIRED_TOKEN_SWEEP_INTERVAL_MS = 60 * 60 * 1000;

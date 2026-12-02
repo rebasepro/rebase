@@ -28,7 +28,7 @@ import { createCronStore } from "../cron/cron-store";
 import { logger } from "../utils/logger";
 
 /** The slot key in `cora.cron_claims`. Namespaced so no job file can take it. */
-export const HISTORY_RETENTION_SWEEP_JOB_ID = "rebase:history:retention";
+export const HISTORY_RETENTION_SWEEP_JOB_ID = "corabase:history:retention";
 
 /** One sweep an hour, fleet-wide. */
 export const HISTORY_RETENTION_SWEEP_INTERVAL_MS = 60 * 60 * 1000;

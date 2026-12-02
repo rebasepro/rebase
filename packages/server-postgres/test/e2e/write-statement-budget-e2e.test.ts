@@ -829,7 +829,7 @@ describe("a write's statements (E2E)", () => {
         });
 
         it("is started by the boot: its first hour is claimed", async () => {
-            const { rows } = await admin.query("SELECT job_id FROM cora.cron_claims WHERE job_id = 'rebase:history:retention'");
+            const { rows } = await admin.query("SELECT job_id FROM cora.cron_claims WHERE job_id = 'corabase:history:retention'");
             expect(rows).toHaveLength(1);
         });
 
