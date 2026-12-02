@@ -175,7 +175,7 @@ again.
 
 ```
 Error: EOF
-✗ atlas schema apply --to file://.rebase/sql/schema.sql --dry-run failed.
+✗ atlas schema apply --to file://.corabase/sql/schema.sql --dry-run failed.
 ```
 
 The managed development database takes a few connections at a time, and a
