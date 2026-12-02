@@ -1,5 +1,5 @@
 ---
-sourceHash: 18a642ed9601b7a6
+sourceHash: fb337c333f8ef2c8
 title: Betrieb auf einer bestehenden oder geteilten Datenbank
 sidebar_label: Bestehende oder geteilte Datenbank
 description: Führen Sie Corabase auf einer PostgreSQL-Datenbank aus, die es nicht selbst besitzt – ein mit anderen Apps geteilter Cluster, ein zweites Corabase-Projekt, Supabase oder eine von einem DBA abgesicherte Datenbank – mit den rls-Einstellungen, cora doctor --database und cora db request-role migrate.
@@ -116,7 +116,7 @@ Beim Start listet die Zeile, die über die Isolierung von Anfragen berichtet, je
 auf, die nicht ihrem Standardwert entspricht. Eine Einstellung, die eine Aufgabe an Sie
 überträgt, wie etwa `grants: "none"`, nennt einmalig diese Aufgabe.
 
-Der erste bereitstellende Start zeichnet die Request-Rolle(n) in `cora.schema_meta` auf.
+Der erste bereitstellende Start zeichnet die Request-Rolle(n) in `corabase.schema_meta` auf.
 Ein späterer Start, der mit einer anderen Rolle konfiguriert ist, verweigert den Start und
 nennt den Befehl (siehe unten), der die Datenbank migriert. Ohne diese Prüfung würde die alte
 Rolle ihre Berechtigungen behalten, während daneben eine neue eingerichtet würde.

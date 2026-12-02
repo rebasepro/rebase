@@ -1,5 +1,5 @@
 ---
-sourceHash: 239d88428649dd18
+sourceHash: e7c946a225cd22a8
 title: Historial de entidades
 sidebar_label: Historial de entidades
 description: Rastrea cada cambio en tus entidades con un registro de auditoría completo — quién cambió qué, cuándo y la entidad completa antes y después.
@@ -65,7 +65,7 @@ Una vista no puede rastrear el historial: nunca se escribe.
 
 ## Cómo funciona
 
-1. El backend crea una tabla `cora.entity_history` automáticamente.
+1. El backend crea una tabla `corabase.entity_history` automáticamente.
 2. En cada creación, actualización o eliminación, se registra una entrada con:
    - ID de la entidad y el slug de la tabla (en `table_name`)
    - Los valores de la entidad después del cambio (`values`; para una eliminación, la entidad
@@ -222,7 +222,7 @@ entidad. Antes de esto, el historial de una entidad que nunca más se volvía a 
 todas las eliminadas — no se purgaba en absoluto. El barrido:
 
 - se ejecuta en una instancia del clúster por hora, en los procesos que ejecutan las
-  tareas programadas (reclama su hora en `cora.cron_claims`, como lo hace una ejecución de cron),
+  tareas programadas (reclama su hora en `corabase.cron_claims`, como lo hace una ejecución de cron),
   inicialmente cuando el backend se inicia;
 - elimina en lotes de 5.000 entradas, una sentencia para cada uno, hasta que un lote devuelva
   menos elementos, omitiendo las entradas que otro barrido mantiene bloqueadas — por lo que un primer barrido sobre un

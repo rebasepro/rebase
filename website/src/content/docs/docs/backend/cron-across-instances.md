@@ -9,7 +9,7 @@ every replica by default, or only the worker on a
 [split deployment](/docs/deployment/split-processes/). Each of those processes
 arms the same timers, and the database is what keeps them from stepping on each
 other — a claim per `(job, slot)`, so a slot runs once; a catch-up for a slot a
-restart dropped; and one row per job in `cora.cron_job_state`, holding the
+restart dropped; and one row per job in `corabase.cron_job_state`, holding the
 pause every replica reads and the lease a run holds while it runs.
 
 The tables are listed under
@@ -56,7 +56,7 @@ A recovered run is a normal entry in `cron_logs` (`manual` is `false`), with a f
 ## Pausing a job across every process
 
 A pause is stored
-in `cora.cron_job_state`, not in the memory of the process that served it, so
+in `corabase.cron_job_state`, not in the memory of the process that served it, so
 it reaches every replica — and, on a [split deployment](/docs/deployment/split-processes/),
 the worker, when the request was served by an `api` process that runs no timers.
 It also survives restarts and redeploys: a job paused in Studio stays paused.
@@ -101,7 +101,7 @@ To ensure stability when executing resource-heavy operations, Corabase implement
 - **Scheduled Overlaps**: If a job's scheduled tick fires while the previous execution is still running, the scheduler skips the tick and immediately schedules the next candidate run.
 - **Manual Trigger Collisions**: If an operator manually triggers a running job via Corabase Studio or the REST API, the request answers `409` with the code `CRON_JOB_ALREADY_EXECUTING`, protecting the active worker. `details.log` is the skip entry described below.
 
-Either way a row is written to `cora.cron_logs`, so the skip is in the run
+Either way a row is written to `corabase.cron_logs`, so the skip is in the run
 history rather than only in the process log:
 
 ```json
@@ -119,7 +119,7 @@ and that is a pattern you can only see if the skips are recorded.
 
 The lock holds
 across processes, not only inside one. Every run — scheduled, manual or a
-catch-up — takes a **run lease** in `cora.cron_job_state` before its handler
+catch-up — takes a **run lease** in `corabase.cron_job_state` before its handler
 starts, and releases it when the run ends. So a manual trigger from the `api`
 process while the worker is running the job answers `409`, and a slot that comes
 due while a manual run holds the lease on another process is skipped. The skip's

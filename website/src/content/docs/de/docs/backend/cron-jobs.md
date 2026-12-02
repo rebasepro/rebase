@@ -1,5 +1,5 @@
 ---
-sourceHash: e69081202e31eca4
+sourceHash: 9e5c806f15c1fb3e
 title: Cron-Jobs
 sidebar_label: Cron-Jobs
 description: Planen Sie wiederkehrende Hintergrundaufgaben mit dem integrierten Cron-Job-System von Corabase. Definieren Sie Jobs als TypeScript-Dateien, überwachen Sie sie in Studio und verwalten Sie sie über die REST-API.
@@ -80,7 +80,7 @@ Das ist alles. Corabase wird:
 
 1. Das Verzeichnis nach `.ts`- / `.js`-Dateien durchsuchen
 2. Jeden Default-Export als Cron-Job registrieren
-3. Die Tabellen `cora.cron_logs`, `cora.cron_claims` und `cora.cron_job_state` in PostgreSQL automatisch erstellen (falls der Treiber SQL unterstützt)
+3. Die Tabellen `corabase.cron_logs`, `corabase.cron_claims` und `corabase.cron_job_state` in PostgreSQL automatisch erstellen (falls der Treiber SQL unterstützt)
 4. Den Scheduler starten und die Zähler aus vorhandenen DB-Protokollen initialisieren
 5. Admin-REST-Routen unter `/api/admin/cron` einhängen
 
@@ -308,7 +308,7 @@ Das Dashboard aktualisiert sich automatisch alle 15 Sekunden.
 Das Panel zeigt dasselbe an, unabhängig davon, welcher Prozess die Anfrage bedient. Ein Job, den ein anderer Prozess ausführt, wird als laufend angezeigt.
 Auf jedem Prozess, der über einen Store verfügt, werden die Anzahl der Durchläufe, die Anzahl der Fehler und der letzte Durchlauf aus der Datenbank gelesen, in der die Durchläufe jedes Prozesses gezählt werden. Die prozessinternen Zähler enthalten nur die von ihm selbst ausgeführten Durchläufe: Die `api`-Rolle neben einem Worker führt nichts aus, und von zwei Replikaten, die beide planen, sieht keines die vom anderen beanspruchten Slots. Nur wenn die Datenbank nicht gelesen werden kann, greift die Karte auf die prozessinternen Zähler dieses Prozesses zurück, begleitet von einer Warnung im Serverprotokoll.
 
-Die Zähler gelten für die gesamte Zeit (All-Time); der Verlauf umfasst die letzten 30 Tage. Der Eintrag jedes Durchlaufs in `cora.cron_logs` wird 30 Tage nach seinem Start durch einen stündlichen Bereinigungsvorgang gelöscht, während die Gesamtzahlen für Durchläufe und Fehler ihn weiterhin mitzählen. Ein übersprungener Durchlauf zählt wie bisher als Durchlauf: Er bildet eine Zeile im Verlauf.
+Die Zähler gelten für die gesamte Zeit (All-Time); der Verlauf umfasst die letzten 30 Tage. Der Eintrag jedes Durchlaufs in `corabase.cron_logs` wird 30 Tage nach seinem Start durch einen stündlichen Bereinigungsvorgang gelöscht, während die Gesamtzahlen für Durchläufe und Fehler ihn weiterhin mitzählen. Ein übersprungener Durchlauf zählt wie bisher als Durchlauf: Er bildet eine Zeile im Verlauf.
 
 ## Zeitplan-Validierung & AST-Parsing
 
@@ -349,12 +349,12 @@ Jeder Prozess, dessen Scheduler aktiviert ist, schärft dieselben Timer; die Dat
 
 ## Schema der Datenbankpersistenz
 
-Wenn Datenbankadapter aktiv sind, die SQL unterstützen (z. B. PostgreSQL), richtet Corabase die Tabelle `cora.cron_logs` ein:
+Wenn Datenbankadapter aktiv sind, die SQL unterstützen (z. B. PostgreSQL), richtet Corabase die Tabelle `corabase.cron_logs` ein:
 
 ```sql
 CREATE SCHEMA IF NOT EXISTS cora;
 
-CREATE TABLE IF NOT EXISTS cora.cron_logs (
+CREATE TABLE IF NOT EXISTS corabase.cron_logs (
     id           TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     job_id       TEXT NOT NULL,
     started_at   TIMESTAMPTZ NOT NULL,
@@ -367,13 +367,13 @@ CREATE TABLE IF NOT EXISTS cora.cron_logs (
     manual       BOOLEAN NOT NULL DEFAULT false        -- True if triggered from Studio/REST
 );
 
-ALTER TABLE cora.cron_logs ADD COLUMN IF NOT EXISTS counted BOOLEAN;  -- the run is in the counters below
+ALTER TABLE corabase.cron_logs ADD COLUMN IF NOT EXISTS counted BOOLEAN;  -- the run is in the counters below
 
-CREATE INDEX IF NOT EXISTS idx_cron_logs_job ON cora.cron_logs(job_id, started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_cron_logs_started ON cora.cron_logs(started_at);
-CREATE INDEX IF NOT EXISTS idx_cron_logs_uncounted ON cora.cron_logs(job_id, started_at DESC) WHERE counted IS NULL;
+CREATE INDEX IF NOT EXISTS idx_cron_logs_job ON corabase.cron_logs(job_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_cron_logs_started ON corabase.cron_logs(started_at);
+CREATE INDEX IF NOT EXISTS idx_cron_logs_uncounted ON corabase.cron_logs(job_id, started_at DESC) WHERE counted IS NULL;
 
-CREATE TABLE IF NOT EXISTS cora.cron_job_state (
+CREATE TABLE IF NOT EXISTS corabase.cron_job_state (
     job_id            TEXT PRIMARY KEY,
     enabled           BOOLEAN,       -- NULL: follow the job's own `enabled`
     updated_at        TIMESTAMPTZ,   -- when `enabled` was last set, and by whom

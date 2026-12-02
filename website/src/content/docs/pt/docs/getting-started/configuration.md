@@ -1,5 +1,5 @@
 ---
-sourceHash: 2cacb152c4e032c3
+sourceHash: e2830e1133505727
 title: Ambiente & Configuração
 sidebar_label: Configuração
 description: Todas as variáveis de ambiente e opções de configuração para projetos Corabase.
@@ -255,7 +255,7 @@ Um projeto que passou por eject gerencia essas decisões diretamente em seu pró
 | `CORABASE_STUDIO_DIR` | Diretório contendo o painel de administração pré-compilado servido em `/_studio`. O padrão é `/studio` na imagem de container. | `/studio` |
 | `CORABASE_HISTORY` | Registra o [histórico de alterações de entidades](/docs/backend/history). | `true` |
 | `CORABASE_COMPRESSION` | Ativa a compactação gzip/brotli nas respostas. | `true` |
-| `CORABASE_PUSH` | `true` ativa o envio de [notificações push](/docs/backend/push-notifications/): as rotas `/api/push`, a tabela `cora.push_subscriptions` e `corabase.push`. | `false` |
+| `CORABASE_PUSH` | `true` ativa o envio de [notificações push](/docs/backend/push-notifications/): as rotas `/api/push`, a tabela `corabase.push_subscriptions` e `corabase.push`. | `false` |
 | `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` | Par de chaves VAPID com as quais mensagens push são assinadas. Fora de produção, um par é gerado e mantido em `.corabase-dev-secrets.json` caso não informado; em produção, o push permanece desativado sem elas. | — |
 | `CORABASE_VAPID_SUBJECT` | Um endereço `mailto:` ou URL `https://` para contato pelos serviços de push. O padrão é a origem de uma `CORABASE_PUBLIC_URL` sob `https`. | — |
 | `CORABASE_MAX_BODY_SIZE` | Tamanho máximo do corpo da requisição, **em bytes** (`10485760`, não `10MB` — um valor que não seja um número recusa o boot em vez de desativar o limite silenciosamente). `0` remove o limite. | `10485760` (10 MiB) |

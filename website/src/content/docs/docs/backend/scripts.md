@@ -279,7 +279,7 @@ identity the write ran as: `service` for `dataAsAdmin`, the user's `uid` under
 `withAuth`. Writes from `cora console` are recorded the same way.
 
 `openCorabase` creates nothing to record into. If no backend with history has
-booted on the database, the `cora.entity_history` table is missing. A write to
+booted on the database, the `corabase.entity_history` table is missing. A write to
 a table with history is then refused with
 [`HISTORY_UNAVAILABLE`](/docs/backend/errors/#data-queries-and-writes) before
 any of its hooks run, and the message names what is missing. Reads work as

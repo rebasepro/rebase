@@ -1,5 +1,5 @@
 ---
-sourceHash: 18a642ed9601b7a6
+sourceHash: fb337c333f8ef2c8
 title: Esecuzione su un database esistente o condiviso
 sidebar_label: Database esistente o condiviso
 description: Esegui Corabase su un database PostgreSQL di cui non è proprietario — un cluster condiviso con altre app, un secondo progetto Corabase, Supabase o un database bloccato da un DBA — con le impostazioni RLS, cora doctor --database e cora db request-role migrate.
@@ -119,7 +119,7 @@ All'avvio, la riga che riporta il modo in cui le richieste sono isolate elenca o
 impostazione non impostata sul valore predefinito. Un'impostazione che delega un compito
 all'utente, come `grants: "none"`, indica chiaramente di quale compito si tratta.
 
-Il primo avvio con provisioning registra i ruoli di richiesta in `cora.schema_meta`.
+Il primo avvio con provisioning registra i ruoli di richiesta in `corabase.schema_meta`.
 Un avvio successivo configurato con un ruolo diverso rifiuterà di partire e indicherà
 il comando per migrare il database, descritto di seguito. Senza questo controllo, il
 vecchio ruolo manterrebbe i propri permessi mentre ne verrebbe configurato uno nuovo

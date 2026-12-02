@@ -1,5 +1,5 @@
 ---
-sourceHash: 248bdaa35d935005
+sourceHash: be55b427962da011
 title: customizeTable
 sidebar_label: customizeTable
 description: "customizeTable define como a coleção de uma tabela difere do que o CMS deriva: rótulos, ícone, visualizações, kanban, slots de exibição, layout de formulário, ações e opções por campo com componentes React importados por valor. Cada opção, com seu tipo e efeito."
@@ -444,7 +444,7 @@ a anterior:
    passada como `uiConfig`. É um arquivo no frontend, editado manualmente (ou pelo
    seu agente), portanto é revisado e publicado junto com ele.
 4. **Preferências do workspace**: o que um administrador salva em um deploy, na
-   tabela `cora.ui_preferences` através de
+   tabela `corabase.ui_preferences` através de
    [`/api/admin/ui-config`](/docs/backend/endpoints/). A escrita delas requer
    `schema:write`.
 5. **Preferências do usuário**: larguras de coluna individuais, alternâncias de visualização e

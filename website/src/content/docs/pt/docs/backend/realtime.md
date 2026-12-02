@@ -1,5 +1,5 @@
 ---
-sourceHash: e67486f824f18b3f
+sourceHash: 80a3357a148e53b8
 title: Tempo Real & WebSocket
 sidebar_label: Tempo Real
 description: Sincronização de dados em tempo real, canais de broadcast e rastreamento de presença via WebSocket.
@@ -315,12 +315,12 @@ Um canal é criado por quem quer que o nomeie. Se um cliente pudesse escolher su
 
 ### Armazenamento
 
-Os canais com retenção usam duas tabelas no schema `cora`, criadas automaticamente na inicialização quando pelo menos uma regra estiver configurada:
+<span class="since-badge" data-since="0.42">A partir do 0.42</span> Os canais com retenção usam duas tabelas no schema `corabase`, criadas automaticamente na inicialização quando pelo menos uma regra estiver configurada:
 
 | Tabela | Conteúdo |
 |---------------------------|-----------------------------------------------------------------|
-| `cora.channel_messages` | As mensagens retidas, indexadas por `(channel, seq)` |
-| `cora.channel_cursors`  | A sequência mais alta emitida por canal |
+| `corabase.channel_messages` | As mensagens retidas, indexadas por `(channel, seq)` |
+| `corabase.channel_cursors`  | A sequência mais alta emitida por canal |
 
 A limpeza acontece à medida que as mensagens chegam, com limitação por canal para que o custo acompanhe o tempo decorrido em vez do volume de gravações. Ela apenas remove linhas de `channel_messages` — os cursores são mantidos indefinidamente (são apenas uma linha pequena por canal), pois reiniciar a sequência de um canal alteraria o significado do ponto de retomada salvo por um cliente.
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: e35e6e614f4d81cc
+sourceHash: d45abce3c626dc3e
 title: Row-level security
 sidebar_label: Row-level security
 description: "Ogni tabella dichiara la propria postura rls — admin-only, inherit o un elenco di regole — e Corabase la compila in policy di row-level security di Postgres. Formati delle regole, condizioni sintetiche, defaultRls e cosa fallisce in sicurezza."
@@ -254,7 +254,9 @@ export const tasks = defineTable("tasks", {
 Prima della 0.40 queste funzioni vivevano nello schema `rebase`, e `rebase.uid()` e le altre
 funzionano ancora: l'SQL grezzo di una regola viene riscritto in `cora.*` in compilazione, e un
 database spostato alla 0.40 conserva `rebase` come schema di compatibilità fatto di wrapper,
-per l'SQL scritto fuori dalle tue tabelle. Vedi
+per l'SQL scritto fuori dalle tue tabelle. In una regola una tabella si chiama
+`corabase.<table>` (le tabelle del framework, e le tue dichiarate nel suo schema);
+`cora.<table>` e `rebase.<table>` vengono riscritti in questo nome. Vedi
 [Aggiornare dalla 0.39 alla 0.40](/docs/upgrading/0-39-to-0-40/).
 
 L'SQL grezzo viene applicato esclusivamente da Postgres: il CMS non è in grado di valutarlo. È consigliabile preferire una condizione shorthand o strutturata ovunque consenta di ottenere lo stesso risultato.

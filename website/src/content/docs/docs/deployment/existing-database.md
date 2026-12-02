@@ -116,7 +116,7 @@ that is not at its default. A setting that hands a job to you, such as
 `grants: "none"`, says once which job that is.
 
 The first provisioning boot records the request role(s) in
-`cora.schema_meta`. A later boot configured with a different role refuses to
+`corabase.schema_meta`. A later boot configured with a different role refuses to
 start and names the command that moves the database, below. Without that
 check, the old role would keep its grants while a new one was set up beside
 it.

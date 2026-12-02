@@ -1,5 +1,5 @@
 ---
-sourceHash: e80ba805c4d3cf3f
+sourceHash: ae35545b31a49092
 title: Cron su più istanze
 sidebar_label: Cron su più istanze
 description: "Come si comportano i cron job con più di un processo server: un'esecuzione per slot, uno slot perso a causa di un riavvio, una pausa rispettata da ogni replica ed esecuzioni che non si sovrappongono mai."
@@ -10,7 +10,7 @@ ogni replica per impostazione predefinita, o solo il worker in un
 [deployment suddiviso](/docs/deployment/split-processes/). Ciascuno di questi processi
 imposta gli stessi timer e il database è ciò che impedisce loro di interferire tra
 loro — un claim per `(job, slot)`, in modo che uno slot venga eseguito una sola volta; un
-recupero (catch-up) per uno slot perso a causa di un riavvio; e una riga per job in `cora.cron_job_state`,
+recupero (catch-up) per uno slot perso a causa di un riavvio; e una riga per job in `corabase.cron_job_state`,
 che memorizza la pausa letta da ogni replica e il lease detenuto da un'esecuzione mentre è attiva.
 
 Le tabelle sono elencate in
@@ -57,7 +57,7 @@ Un'esecuzione recuperata è una normale voce in `cron_logs` (`manual` è `false`
 ## Sospendere un job su tutti i processi
 
 Una pausa viene memorizzata
-in `cora.cron_job_state`, non nella memoria del processo che l'ha gestita, quindi
+in `corabase.cron_job_state`, non nella memoria del processo che l'ha gestita, quindi
 raggiunge ogni replica — e, in un [deployment suddiviso](/docs/deployment/split-processes/),
 il worker, quando la richiesta è stata gestita da un processo `api` che non esegue timer.
 Sopravvive inoltre a riavvii e nuovi deploy: un job sospeso in Studio rimane sospeso.
@@ -99,7 +99,7 @@ Per garantire stabilità durante l'esecuzione di operazioni che richiedono molte
 - **Sovrapposizioni pianificate**: Se il tick pianificato di un job scatta mentre l'esecuzione precedente è ancora in corso, lo scheduler salta il tick e pianifica immediatamente la successiva esecuzione candidata.
 - **Collisioni da trigger manuale**: Se un operatore attiva manualmente un job già in esecuzione tramite Corabase Studio o la REST API, la richiesta risponde con `409` e con il codice `CRON_JOB_ALREADY_EXECUTING`, proteggendo il worker attivo. `details.log` contiene la voce di salto descritta di seguito.
 
-In entrambi i casi viene scritta una riga in `cora.cron_logs`, in modo che il salto sia presente
+In entrambi i casi viene scritta una riga in `corabase.cron_logs`, in modo che il salto sia presente
 nella cronologia delle esecuzioni anziché solo nel log del processo:
 
 ```json
@@ -117,7 +117,7 @@ ed è un pattern visibile solo se i salti vengono registrati.
 
 Il lock è valido
 tra i processi, non solo all'interno di uno solo. Ogni esecuzione — pianificata, manuale o
-di catch-up — acquisisce un **lease di esecuzione** in `cora.cron_job_state` prima dell'avvio del
+di catch-up — acquisisce un **lease di esecuzione** in `corabase.cron_job_state` prima dell'avvio del
 relativo handler, e lo rilascia al termine dell'esecuzione. Pertanto, un trigger manuale dal processo `api`
 mentre il worker sta eseguendo il job risponde con `409`, e uno slot che scade mentre un'esecuzione manuale detiene il lease su un altro processo viene saltato. La riga di log del salto riporta il nome del processo che detiene il lease.
 

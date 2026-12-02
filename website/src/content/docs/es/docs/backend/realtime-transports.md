@@ -1,5 +1,5 @@
 ---
-sourceHash: 95d959d8becea7d5
+sourceHash: 14a896f7f08e82b8
 title: Tiempo real entre instancias
 sidebar_label: Tiempo real entre instancias
 description: "Cómo los canales de broadcast y presencia sobreviven a más de un proceso de servidor: el bus LISTEN/NOTIFY, qué posee cada instancia y cómo escribir tu propio transporte."
@@ -195,7 +195,7 @@ Un canal que emite mensajes grandes a menudo sigue saliendo más barato con una 
 
 ### La presencia es un estado compartido, no solo distribución
 
-`presence_state` tiene que responder "¿quién está en este canal?" para todo el clúster, algo que la memoria por instancia no puede hacer. Cuando un bus está activo, Corabase mantiene el listado (roster) en `cora.channel_presence` (creado automáticamente) y responde a las solicitudes de listado a partir de él.
+`presence_state` tiene que responder "¿quién está en este canal?" para todo el clúster, algo que la memoria por instancia no puede hacer. Cuando un bus está activo, Corabase mantiene el listado (roster) en `corabase.channel_presence` (creado automáticamente) y responde a las solicitudes de listado a partir de él.
 
 | Columna       | Contenido                                      |
 |---------------|------------------------------------------------|

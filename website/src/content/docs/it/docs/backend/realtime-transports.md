@@ -1,5 +1,5 @@
 ---
-sourceHash: 95d959d8becea7d5
+sourceHash: 14a896f7f08e82b8
 title: Realtime su più istanze
 sidebar_label: Realtime su più istanze
 description: "Come i canali broadcast e la presence sopravvivono a più di un processo server: il bus LISTEN/NOTIFY, cosa appartiene a ciascuna istanza e come scrivere il proprio transport."
@@ -195,7 +195,7 @@ Un canale che trasmette spesso messaggi grandi resta più economico con una rego
 
 ### La presence è uno stato condiviso, non solo fan-out
 
-`presence_state` deve rispondere alla domanda "chi è presente in questo canale?" per l'intero cluster, cosa che la memoria per singola istanza non può fare. Quando un bus è attivo, Corabase mantiene l'elenco (roster) in `cora.channel_presence` (creato automaticamente) e risponde alle richieste del roster attingendo da lì.
+`presence_state` deve rispondere alla domanda "chi è presente in questo canale?" per l'intero cluster, cosa che la memoria per singola istanza non può fare. Quando un bus è attivo, Corabase mantiene l'elenco (roster) in `corabase.channel_presence` (creato automaticamente) e risponde alle richieste del roster attingendo da lì.
 
 | Colonna       | Contenuto                                      |
 |---------------|------------------------------------------------|

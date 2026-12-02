@@ -58,7 +58,7 @@ to `host` with the password `pa@ss`. Encoding them anyway is never wrong.
 | `--html <path>` | Also write a self-contained HTML report there. One file, no network requests |
 | `--schema <name>` | Restrict the scan to a schema. Repeatable, or comma-separated |
 | `--role <name>` | Treat this role as one an untrusted caller arrives as, on top of `anon`, `authenticated`, `web_anon` and `cora_user`. Repeatable, or comma-separated |
-| `--request-role <name>` | The role a Corabase app on this database runs requests as, in place of `cora_user` (the `rls.requestRole` setting). Without it, the roles the database recorded in `cora.schema_meta` are used (with `rebase_user`, when 0.40 moved requests off it), then `cora_user` and `rebase_user`. Repeatable, or comma-separated |
+| `--request-role <name>` | The role a Corabase app on this database runs requests as, in place of `cora_user` (the `rls.requestRole` setting). Without it, the roles the database recorded in `corabase.schema_meta` are used (with `rebase_user`, when 0.40 moved requests off it), then `cora_user` and `rebase_user`. Repeatable, or comma-separated |
 | `--fail-on <severity>` | Exit 1 at or above this severity. Default `high`; `none` never fails |
 | `--only <id>` | Run only these checks. Repeatable, or comma-separated |
 | `--skip <id>` | Skip these checks. Repeatable, or comma-separated |
@@ -335,7 +335,7 @@ The severity is platform-dependent, and this distinction matters:
 - **On an unrecognised platform**, reported as **medium**, since whether it is a hole
   depends on whether your stack uses such a sentinel.
 
-A database counts as Corabase when it has the `cora` schema (`rebase` before 0.40, where a fix spells `rebase.uid()`). The `cora_user` role
+A database counts as Corabase when it has the `cora` schema, where its SQL helpers live (`rebase` before 0.40, where a fix spells `rebase.uid()`). The `cora_user` role
 does not decide it, because roles belong to the whole server, and a server that hosts a
 Corabase app may hold other databases.
 

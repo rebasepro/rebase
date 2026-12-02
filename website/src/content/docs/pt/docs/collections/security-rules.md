@@ -1,5 +1,5 @@
 ---
-sourceHash: e35e6e614f4d81cc
+sourceHash: d45abce3c626dc3e
 title: Segurança a nível de linha
 sidebar_label: Segurança a nível de linha
 description: "Cada tabela declara sua postura de rls — admin-only, inherit ou uma lista de regras — e o Corabase a compila em políticas de row-level security do Postgres. Formatos de regra, condições abreviadas, defaultRls e o que falha em modo fechado."
@@ -331,7 +331,9 @@ export const tasks = defineTable("tasks", {
 Antes da 0.40 essas funções viviam no schema `rebase`, e `rebase.uid()` e as demais
 continuam funcionando: o SQL direto de uma regra é reescrito para `cora.*` na compilação, e
 um banco de dados movido para a 0.40 mantém `rebase` como schema de compatibilidade com
-wrappers, para o SQL escrito fora das suas tabelas. Veja
+wrappers, para o SQL escrito fora das suas tabelas. Numa regra, uma tabela se chama
+`corabase.<table>` (as tabelas do framework, e as suas declaradas no schema dele);
+`cora.<table>` e `rebase.<table>` são reescritos para esse nome. Veja
 [Atualizar da 0.39 para a 0.40](/docs/upgrading/0-39-to-0-40/).
 
 O SQL puro é aplicado exclusivamente pelo Postgres: o CMS não tem como avaliá-lo.

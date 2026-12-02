@@ -1,5 +1,5 @@
 ---
-sourceHash: 0a03080282c7230d
+sourceHash: 3fc905d7cbca2f1d
 title: Copias de seguridad y restauración
 sidebar_label: Copias de seguridad
 description: "Realice, programe, liste y restaure copias de seguridad de la base de datos con pg_dump — qué contiene una copia de seguridad, el archivo de roles que la acompaña y lo único que no cubre: sus archivos subidos."
@@ -92,10 +92,10 @@ binario `pg_dumpall` específico.
 
 ### Qué contiene
 
-Toda la base de datos, incluido el esquema `cora`. Ese esquema contiene cada
-cuenta de usuario y el resto de la autenticación, claves de API, historial de registros, la cola de tareas,
-registros de cron y las funciones que invocan sus políticas RLS y los disparadores de captura de cambios.
-Un dump sin él no tiene usuarios y no se puede restaurar en una base de datos vacía
+<span class="since-badge" data-since="0.42">Desde 0.42</span> Toda la base de datos, incluidos los esquemas `corabase` y `cora` de Corabase. El primero contiene cada
+cuenta de usuario y el resto de la autenticación, claves de API, historial de registros, la cola de tareas
+y los registros de cron; el segundo, las funciones que invocan sus políticas RLS y los disparadores de captura de cambios.
+Un dump sin ellos no tiene usuarios y no se puede restaurar en una base de datos vacía
 de ninguna manera: las tablas que contiene tienen políticas que llaman a funciones
 que no están presentes.
 
@@ -242,7 +242,7 @@ la restauración reemplaza lo que contiene la copia de seguridad en una sola tra
 esquema que la copia crea por completo (por ejemplo, `rebase`), y cada tabla que la copia
 crea en un esquema que no le pertenece (`public`), con `CASCADE`, y luego restaura el
 dump dentro de la misma transacción. Antes de pedir confirmación, enumera qué elementos se eliminarán que la
-copia de seguridad no contiene, como `cora.atlas_schema_revisions` de
+copia de seguridad no contiene, como `corabase.atlas_schema_revisions` de
 `cora db migrate`, una función, tipo o secuencia en un esquema reemplazado, o una
 vista o clave foránea en otra parte que haga referencia a una de las tablas de la copia. Una restauración que se detenga en cualquier punto se revierte y se indica
 que la base de datos conserva lo que tenía antes. Ejecuta el dump a través de `psql`, que
@@ -302,7 +302,7 @@ Lo que indica sobre la tarea:
   tarea en Tareas programadas, y reanudarla allí la vuelve a activar.
 - Un trabajo que el programador haya rechazado por un horario, zona horaria o tiempo de espera no válido,
   se reporta con el motivo. Nunca se ejecutará hasta que se corrija su archivo cron.
-- Cuando el historial de ejecuciones en `cora.cron_logs` no se puede leer, el panel lo
+- Cuando el historial de ejecuciones en `corabase.cron_logs` no se puede leer, el panel lo
   indica así, en lugar de señalar que la copia de seguridad aún no se ha ejecutado.
 
 La lista la lee el proceso del servidor que responde a `GET /api/admin/backups`,

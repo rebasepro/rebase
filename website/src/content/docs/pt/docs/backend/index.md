@@ -1,5 +1,5 @@
 ---
-sourceHash: 62db436d94913fe8
+sourceHash: cbae67b3573f79e9
 title: Visão Geral do Backend
 sidebar_label: Backend
 description: O backend do Corabase fornece um servidor completo com API REST, autenticação, armazenamento, WebSocket em tempo real e histórico de entidades — tudo inicializado com uma única chamada de função.
@@ -269,7 +269,7 @@ Cinco dessas opções passam facilmente despercebidas e alteram comportamentos q
 | `compression` | `true` | gzip/deflate nas respostas da API, negociado a partir de `Accept-Encoding`. Corpos já comprimidos, transmitidos por streaming e marcados com `no-transform` não são alterados, assim como corpos abaixo de 1 KB (o processamento do gzip custa mais do que economiza nesse caso), portanto é seguro manter ativado — uma lista grande em JSON normalmente é reduzida em cerca de 20x. Defina como `false` quando o nginx, Cloudflare ou outro proxy à frente já fizer compressão, evitando processamento duplicado. Variável de ambiente: `CORABASE_COMPRESSION`. |
 | `maxBodySize` | `10485760` (10MB) | Limite máximo para corpos de requisição nas rotas da API; `0` desativa. Uploads de armazenamento utilizam o `maxFileSize` próprio da configuração de armazenamento (50MB), que prevalece para essas rotas. Variável de ambiente: `CORABASE_MAX_BODY_SIZE`. |
 | `csrf` | desativado | **Opcional (Opt-in).** Uma API BaaS é consumida por aplicativos móveis, SPAs em outros domínios e ferramentas CLI, nenhum dos quais envia um `Origin` que uma lista fixa aceitaria — portanto, isso não fica ativado por padrão. Ative definindo as origens usadas pelos seus clientes web no navegador. Sem formato por variável de ambiente: requer ejeção (eject) para configurar. |
-| `cronPersistence` | `true` | Define se os logs de execução são gravados em `cora.cron_logs`. `false` mantém as tarefas em execução e o histórico apenas em memória, que o painel do Studio perde após a reinicialização. |
+| `cronPersistence` | `true` | Define se os logs de execução são gravados em `corabase.cron_logs`. `false` mantém as tarefas em execução e o histórico apenas em memória, que o painel do Studio perde após a reinicialização. |
 | `schemaEditor` | ativado fora de produção, quando `schemaDir` estiver configurado | Força a ativação ou desativação das rotas do editor de schema. O editor reescreve os *arquivos-fonte* de `backend/schema`, necessitando de um diretório para gravação — e um bundle compilado não tem diretório, razão pela qual ele nunca está presente em produção. |
 
 O restante de `CorabaseBackendConfig` é documentado em sua própria página (`auth`,

@@ -1,5 +1,5 @@
 ---
-sourceHash: e80ba805c4d3cf3f
+sourceHash: ae35545b31a49092
 title: Cron entre instâncias
 sidebar_label: Cron entre instâncias
 description: "Como os cron jobs se comportam com mais de um processo de servidor: uma execução por slot, um slot perdido por reinicialização, uma pausa que todas as réplicas respeitam e execuções que nunca se sobrepõem."
@@ -10,7 +10,7 @@ todas as réplicas por padrão, ou apenas o worker em um
 [deployment dividido](/docs/deployment/split-processes/). Cada um desses processos
 arma os mesmos timers, e o banco de dados é o que os impede de interferir uns nos
 outros — uma reivindicação (claim) por `(job, slot)`, para que um slot seja executado uma vez; uma recuperação (catch-up) para um slot que
-uma reinicialização descartou; e uma linha por job em `cora.cron_job_state`, mantendo a
+uma reinicialização descartou; e uma linha por job em `corabase.cron_job_state`, mantendo a
 pausa que todas as réplicas leem e o lease que uma execução retém enquanto roda.
 
 As tabelas estão listadas sob o
@@ -57,7 +57,7 @@ Uma execução recuperada é uma entrada normal em `cron_logs` (`manual` é `fal
 ## Pausando um job em todos os processos
 
 Uma pausa é armazenada
-em `cora.cron_job_state`, e não na memória do processo que a atendeu, portanto
+em `corabase.cron_job_state`, e não na memória do processo que a atendeu, portanto
 ela alcança todas as réplicas — e, em um [deployment dividido](/docs/deployment/split-processes/),
 o worker, quando a requisição foi atendida por um processo `api` que não executa timers.
 Ela também sobrevive a reinicializações e novos deploys: um job pausado no Studio permanece pausado.
@@ -102,7 +102,7 @@ Para garantir a estabilidade ao executar operações com uso intenso de recursos
 - **Sobreposições Agendadas**: Se o tick agendado de um job disparar enquanto a execução anterior ainda estiver em andamento, o agendador pula o tick e agenda imediatamente a próxima execução candidata.
 - **Colisões de Disparos Manuais**: Se um operador disparar manualmente um job em execução por meio do Corabase Studio ou da REST API, a requisição responde com `409` e o código `CRON_JOB_ALREADY_EXECUTING`, protegendo o worker ativo. `details.log` é a entrada de skip descrita abaixo.
 
-De qualquer forma, uma linha é gravada em `cora.cron_logs`, de modo que o skip fica no
+De qualquer forma, uma linha é gravada em `corabase.cron_logs`, de modo que o skip fica no
 histórico de execução e não apenas no log do processo:
 
 ```json
@@ -120,7 +120,7 @@ e esse é um padrão que você só pode identificar se os skips forem registrado
 
 O bloqueio funciona
 entre processos, não apenas dentro de um. Toda execução — agendada, manual ou um
-catch-up — adquire um **run lease** em `cora.cron_job_state` antes que seu handler
+catch-up — adquire um **run lease** em `corabase.cron_job_state` antes que seu handler
 seja iniciado, e o libera quando a execução termina. Portanto, um disparo manual a partir do processo
 `api` enquanto o worker está executando o job responde com `409`, e um slot que
 vence enquanto uma execução manual mantém o lease em outro processo é ignorado (skipped). A linha de

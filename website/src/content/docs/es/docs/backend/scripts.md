@@ -1,5 +1,5 @@
 ---
-sourceHash: 78b2d66e65921eb5
+sourceHash: 3f714e860e690f24
 title: Scripts y la Consola
 sidebar_label: Scripts y la Consola
 description: Abra los datos de un proyecto desde un script, una prueba o un REPL con openCorabase, o desde la terminal con cora console. Sin servidor, sin cambios en el esquema.
@@ -291,7 +291,7 @@ el `uid` del usuario bajo `withAuth`. Las escrituras desde `cora console` se
 registran de la misma manera.
 
 `openCorabase` no crea nada en lo que registrar. Si ningún backend con historial
-se ha iniciado en la base de datos, la tabla `cora.entity_history` no
+se ha iniciado en la base de datos, la tabla `corabase.entity_history` no
 existirá. En ese caso, una escritura en una tabla con historial se rechazará
 con [`HISTORY_UNAVAILABLE`](/docs/backend/errors/#data-queries-and-writes)
 antes de que se ejecute cualquiera de sus hooks, y el mensaje indicará qué es

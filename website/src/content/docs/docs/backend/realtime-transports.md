@@ -194,7 +194,7 @@ A channel that broadcasts large messages often is still cheaper with a retention
 
 ### Presence is shared state, not just fan-out
 
-`presence_state` has to answer "who is in this channel?" for the whole cluster, which per-instance memory cannot do. When a bus is active, Corabase keeps the roster in `cora.channel_presence` (created automatically) and answers roster requests from it.
+`presence_state` has to answer "who is in this channel?" for the whole cluster, which per-instance memory cannot do. When a bus is active, Corabase keeps the roster in `corabase.channel_presence` (created automatically) and answers roster requests from it.
 
 | Column        | Contents                                       |
 |---------------|------------------------------------------------|

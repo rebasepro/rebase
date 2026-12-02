@@ -1,5 +1,5 @@
 ---
-sourceHash: 90c849f11fd28639
+sourceHash: c3d6dfce89fca40a
 title: "Rezept: Webhook-Integration"
 sidebar_label: Webhooks
 description: Verwenden Sie Table Hooks, um Webhooks an externe Dienste zu senden, wenn sich Daten ändern, ohne die Transaktion des Schreibvorgangs offenzuhalten.
@@ -20,7 +20,7 @@ Daher gilt: Führen Sie niemals ein `await` für eine ausgehende HTTP-Anfrage in
 
 `WebhookDispatcher` wird aus `@corabase/server` exportiert. `enqueueEntityChange` kehrt sofort zurück – der POST-Request erfolgt erst, sobald der Schreibvorgang committet wurde, und niemals bei einem Rollback – und der Dispatcher validiert das Ziel, signiert die Payload, begrenzt jeden Versuch mit einer Frist (Deadline) und wiederholt fehlgeschlagene Versuche.
 
-Übergeben Sie ihm die Job-Queue des Backends, und jede Zustellung wird zu einer Zeile in `cora.jobs`: Sie übersteht ein Deployment oder einen Absturz, wird mit Backoff von dem Worker der Instanz wiederholt, die sie reserviert, und ein Empfänger, der einen Tag lang offline ist, kostet lediglich Zeilen, keinen Arbeitsspeicher. Aktivieren Sie die Queue mit `jobs: { enabled: true }` in `initializeCorabaseBackend` und binden Sie den Dispatcher ein, sobald dieses zurückgekehrt ist:
+Übergeben Sie ihm die Job-Queue des Backends, und jede Zustellung wird zu einer Zeile in `corabase.jobs`: Sie übersteht ein Deployment oder einen Absturz, wird mit Backoff von dem Worker der Instanz wiederholt, die sie reserviert, und ein Empfänger, der einen Tag lang offline ist, kostet lediglich Zeilen, keinen Arbeitsspeicher. Aktivieren Sie die Queue mit `jobs: { enabled: true }` in `initializeCorabaseBackend` und binden Sie den Dispatcher ein, sobald dieses zurückgekehrt ist:
 
 ```typescript
 import {
@@ -72,7 +72,7 @@ export function sendOrderWebhooks(backend: CorabaseBackendInstance): void {
 }
 ```
 
-Es wird nur die ID des Webhooks im Job gespeichert, sodass dessen Signaturgeheimnis (Secret) niemals in `cora.jobs` verbleibt. Ein Ziel, das der Dispatcher verweigert, oder ein Empfänger, der mit einem Redirect antwortet, wird nach einem einzigen Versuch mit der Begründung als Dead Letter behandelt; alles andere wird wie jeder andere Job wiederholt. Siehe [Durable Webhooks](/docs/backend/jobs#durable-webhooks).
+Es wird nur die ID des Webhooks im Job gespeichert, sodass dessen Signaturgeheimnis (Secret) niemals in `corabase.jobs` verbleibt. Ein Ziel, das der Dispatcher verweigert, oder ein Empfänger, der mit einem Redirect antwortet, wird nach einem einzigen Versuch mit der Begründung als Dead Letter behandelt; alles andere wird wie jeder andere Job wiederholt. Siehe [Durable Webhooks](/docs/backend/jobs#durable-webhooks).
 
 `setTableHooks` **ersetzt** die Hooks, die von der Tabelle `orders` deklariert wurden. Falls bereits Hooks vorhanden sind, behalten Sie diese bei: Übergeben Sie `composeTableHooks(declared, { afterSave })`, wobei `composeTableHooks` aus `@corabase/common` stammt und `declared` die eigenen `hooks` der Tabelle darstellen (`orders.config.hooks`). Siehe [Kombinieren von Hook-Sets](/docs/collections/callbacks/#combining-hook-sets).
 

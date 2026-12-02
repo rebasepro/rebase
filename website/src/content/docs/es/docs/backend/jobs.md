@@ -1,5 +1,5 @@
 ---
-sourceHash: b3bb3de6f99555dd
+sourceHash: 0bc27c913362c177
 title: Trabajos en segundo plano
 sidebar_label: Trabajos en segundo plano
 description: Una cola de trabajos duradera respaldada por Postgres — trabajo que sobrevive a un reinicio, se reintenta con backoff y conserva los fallos en lugar de descartarlos.
@@ -7,7 +7,7 @@ description: Una cola de trabajos duradera respaldada por Postgres — trabajo q
 
 ## Visión general
 
-Un trabajo es una fila en `cora.jobs`. Es reclamado por exactamente un worker,
+Un trabajo es una fila en `corabase.jobs`. Es reclamado por exactamente un worker,
 reintentado con un retraso creciente si su handler lanza un error, y se mantiene en
 la tabla cuando finalmente desiste para que alguien pueda inspeccionarlo.
 
@@ -117,7 +117,7 @@ ser el comportamiento por defecto.
 
 ```sql
 SELECT task, attempts, last_error, updated_at
-FROM cora.jobs WHERE status = 'failed'
+FROM corabase.jobs WHERE status = 'failed'
 ORDER BY updated_at DESC;
 ```
 
@@ -216,7 +216,7 @@ jobQueue?.register(WEBHOOK_DELIVERY_TASK, ctx => dispatcher.deliverQueuedJob(ctx
 ```
 
 Solo el **id** del webhook se almacena en el trabajo, nunca el webhook en sí; de lo
-contrario, su secreto de firma residiría en `cora.jobs` en texto no cifrado durante el tiempo que
+contrario, su secreto de firma residiría en `corabase.jobs` en texto no cifrado durante el tiempo que
 la retención conserve la fila, y un webhook editado entre el encolado y la
 entrega debe procesarse con su estado actual. Al pasar `ctx` como segundo argumento,
 cada intento envía su propio `X-Webhook-Attempt`; todos los intentos de una misma entrega envían

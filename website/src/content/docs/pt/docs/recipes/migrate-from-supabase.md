@@ -1,5 +1,5 @@
 ---
-sourceHash: c4f6a3df4e60932a
+sourceHash: f0176df33e571c44
 title: "Receita: Migrando do Supabase"
 sidebar_label: Migrando do Supabase
 description: "Mova um projeto Supabase para o Corabase: faça a introspecção do esquema, aplique os objetos SQL que não são tabelas, copie os dados mantendo os IDs de usuário, porte as edge functions e faça o deploy, tudo a partir da CLI."
@@ -39,7 +39,7 @@ cora schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
 | uma política apenas `TO service_role` | descartada: o código do servidor é executado no próprio contexto do servidor |
 | índices simples | os `indexes` da tabela |
 
-Colunas de ID de usuário se tornam `text` porque `cora.users.id` e `cora.uid()` são
+Colunas de ID de usuário se tornam `text` porque `corabase.users.id` e `cora.uid()` são
 text: uma coluna `uuid` comparada com `cora.uid()` em uma política falha.
 
 A execução termina com uma lista do que **não** foi transferido (funções,
@@ -60,7 +60,7 @@ cora db push
 ## 3. Aplicar os objetos SQL
 
 Edite `backend/sql/_introspected-left-behind.sql` da mesma forma que as tabelas foram
-editadas: `auth.uid()` → `cora.uid()`, `auth.users` → `cora.users`, sem
+editadas: `auth.uid()` → `cora.uid()`, `auth.users` → `corabase.users`, sem
 `GRANT … TO anon, authenticated`. Funções que chamavam `pg_net` funcionam melhor como uma
 [função customizada](/docs/backend/custom-functions/). Torne cada instrução segura para
 ser executada novamente (`DROP TRIGGER IF EXISTS` antes de cada `CREATE TRIGGER`), renomeie
@@ -73,7 +73,7 @@ cora db push
 
 O `cora db push` aplica cada arquivo `.sql` em `backend/sql` em ordem alfabética de nome, após
 as tabelas e antes das políticas, e registra cada um por hash em
-`cora.sql_files`, para que um arquivo só seja executado novamente quando for modificado. Um deploy os
+`corabase.sql_files`, para que um arquivo só seja executado novamente quando for modificado. Um deploy os
 aplica da mesma forma (etapa 8).
 
 Uma função que o navegador chamava com `supabase.rpc('fn')` é declarada com

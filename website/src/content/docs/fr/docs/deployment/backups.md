@@ -1,5 +1,5 @@
 ---
-sourceHash: 0a03080282c7230d
+sourceHash: 3fc905d7cbca2f1d
 title: Sauvegardes et restauration
 sidebar_label: Sauvegardes
 description: Effectuez, planifiez, listez et restaurez des sauvegardes de base de données avec pg_dump — ce qu'une sauvegarde contient, le fichier de rôles associé, et le seul élément non couvert, vos fichiers téléversés.
@@ -92,10 +92,10 @@ binaire `pg_dumpall` spécifique.
 
 ### Ce qu'elle contient
 
-L'intégralité de la base de données, y compris le schéma `cora`. Ce schéma contient tous
-les comptes utilisateurs et le reste de l'authentification, les clés d'API, l'historique des enregistrements, la file d'attente des tâches,
-les logs des tâches cron, ainsi que les fonctions appelées par vos politiques RLS et vos triggers de capture de changements.
-Un dump sans ce schéma ne contient aucun utilisateur et ne peut pas du tout être restauré dans une base
+<span class="since-badge" data-since="0.42">Depuis 0.42</span> L'intégralité de la base de données, y compris les schémas `corabase` et `cora` de Corabase. Le premier contient tous
+les comptes utilisateurs et le reste de l'authentification, les clés d'API, l'historique des enregistrements, la file d'attente des tâches
+et les logs des tâches cron ; le second, les fonctions appelées par vos politiques RLS et vos triggers de capture de changements.
+Un dump sans ces schémas ne contient aucun utilisateur et ne peut pas du tout être restauré dans une base
 vide : les tables qu'il contient comportent des politiques appelant des fonctions
 qui en sont absentes.
 
@@ -242,7 +242,7 @@ la restauration remplace ce que contient la sauvegarde au sein d'une transaction
 schéma intégralement créé par la sauvegarde (comme `rebase`), ainsi que chaque table créée par la sauvegarde dans un schéma
 qu'elle ne crée pas elle-même (`public`), avec `CASCADE`, puis restaure le
 dump dans cette même transaction. Avant confirmation, elle liste les éléments supprimés qui ne sont
-pas contenus dans la sauvegarde, tels que `cora.atlas_schema_revisions` issu de
+pas contenus dans la sauvegarde, tels que `corabase.atlas_schema_revisions` issu de
 `cora db migrate`, une fonction, un type ou une séquence dans un schéma remplacé, ou une
 vue ou clé étrangère externe référençant l'une des tables de la sauvegarde. Une restauration interrompue à n'importe quelle étape est annulée (rollback), et confirme
 que la base de données conserve son état antérieur. Elle applique le dump via `psql`, qui
@@ -303,7 +303,7 @@ Détails fournis sur la tâche :
   tâche dans les Tâches planifiées ; la réactiver à cet endroit la remet en marche.
 - Une tâche rejetée par le planificateur en raison d'une fréquence, d'un fuseau horaire ou d'un délai d'expiration invalide
   est signalée avec la raison correspondante. Elle ne s'exécutera jamais tant que son fichier cron n'aura pas été corrigé.
-- Lorsque l'historique d'exécution dans `cora.cron_logs` est illisible, le panneau le
+- Lorsque l'historique d'exécution dans `corabase.cron_logs` est illisible, le panneau le
   signale explicitement, plutôt que d'indiquer que la sauvegarde n'a pas encore tourné.
 
 La liste est lue par le processus serveur répondant à `GET /api/admin/backups`,

@@ -1,5 +1,5 @@
 ---
-sourceHash: e655e231f7cb898d
+sourceHash: 98ecafb9cbc1c64f
 title: Ramificación de bases de datos
 sidebar_label: Branching
 description: Cree ramas de bases de datos aisladas para desarrollo, staging y pruebas utilizando CREATE DATABASE ... TEMPLATE de PostgreSQL — copias instantáneas de fidelidad total sin tiempo de inactividad.
@@ -73,12 +73,12 @@ No hay forma de evitar esto en PostgreSQL; `CREATE DATABASE ... TEMPLATE` es una
 
 ## Esquema de metadatos
 
-Las configuraciones de las ramas se almacenan en la base de datos predeterminada en la tabla `cora.branches`, que se aprovisiona durante la inicialización (bootstrapping):
+Las configuraciones de las ramas se almacenan en la base de datos predeterminada en la tabla `corabase.branches`, que se aprovisiona durante la inicialización (bootstrapping):
 
 ```sql
 CREATE SCHEMA IF NOT EXISTS cora;
 
-CREATE TABLE IF NOT EXISTS cora.branches (
+CREATE TABLE IF NOT EXISTS corabase.branches (
     name         TEXT PRIMARY KEY,              -- Branch name as given (letters, digits, underscores, hyphens)
     db_name      TEXT NOT NULL UNIQUE,          -- Actual PostgreSQL database name (prefixed with 'rb_')
     parent_db    TEXT NOT NULL,                 -- Source database cloned from
@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS cora.branches (
 );
 ```
 
-Un servidor que se ejecuta en una rama mantiene las ramas en la base de datos desde la que se copió la rama. La propia tabla `cora.branches` de la rama es solo una instantánea tomada antes de que se escribiera su fila. Por lo tanto, `cora dev` en un checkout [cambiado](#integración-con-la-cli) establece `CORABASE_BRANCH_PARENT_DATABASE` con la base de datos que nombra `.env`, y un servidor con esa variable lee y escribe el registro allí, y copia nuevas ramas desde ella por defecto. El panel Branches de Studio en una rama lista las ramas de la base de datos principal, incluida la actual, y una rama creada allí es una de las que muestra `cora db branch list`.
+Un servidor que se ejecuta en una rama mantiene las ramas en la base de datos desde la que se copió la rama. La propia tabla `corabase.branches` de la rama es solo una instantánea tomada antes de que se escribiera su fila. Por lo tanto, `cora dev` en un checkout [cambiado](#integración-con-la-cli) establece `CORABASE_BRANCH_PARENT_DATABASE` con la base de datos que nombra `.env`, y un servidor con esa variable lee y escribe el registro allí, y copia nuevas ramas desde ella por defecto. El panel Branches de Studio en una rama lista las ramas de la base de datos principal, incluida la actual, y una rama creada allí es una de las que muestra `cora db branch list`.
 
 ---
 
@@ -148,7 +148,7 @@ const info = await admin.getBranchInfo("feature_oauth");
 
 ### Eliminar una rama
 
-Elimina la base de datos de destino del servidor y limpia su registro en la tabla de metadatos `cora.branches`.
+Elimina la base de datos de destino del servidor y limpia su registro en la tabla de metadatos `corabase.branches`.
 
 ```typescript
 await admin.deleteBranch("feature_oauth");

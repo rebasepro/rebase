@@ -1,5 +1,5 @@
 ---
-sourceHash: 239d88428649dd18
+sourceHash: e7c946a225cd22a8
 title: Historique des entités
 sidebar_label: Historique des entités
 description: Suivez chaque modification apportée à vos entités avec une piste d'audit complète — qui a modifié quoi, quand, ainsi que l'entité complète avant/après.
@@ -65,7 +65,7 @@ Une vue ne peut pas suivre l'historique : elle n'est jamais écrite.
 
 ## Fonctionnement
 
-1. Le backend crée automatiquement une table `cora.entity_history`.
+1. Le backend crée automatiquement une table `corabase.entity_history`.
 2. À chaque création, mise à jour ou suppression, une entrée est enregistrée avec :
    - L'ID de l'entité et le slug de la table (dans `table_name`)
    - Les valeurs de l'entité après la modification (`values` ; pour une suppression, l'entité
@@ -220,7 +220,7 @@ chaque entité. Auparavant, l'historique d'une entité qui n'était plus jamais 
 toutes celles qui étaient supprimées — n'était pas purgé du tout. Ce balayage :
 
 - s'exécute sur une seule instance de la flotte par heure, sur les processus qui exécutent
-  les tâches planifiées (il revendique son créneau horaire dans `cora.cron_claims`, comme le
+  les tâches planifiées (il revendique son créneau horaire dans `corabase.cron_claims`, comme le
   fait une exécution cron), d'abord au démarrage du backend ;
 - supprime par lots de 5 000 entrées, une instruction chacune, jusqu'à ce qu'un lot renvoie
   moins d'éléments, en ignorant les entrées verrouillées par un autre balayage — ainsi, un premier balayage

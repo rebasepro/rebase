@@ -1,5 +1,5 @@
 ---
-sourceHash: a8616cf359e8bd07
+sourceHash: e374acd04649e3cf
 title: Authentifizierung
 sidebar_label: Authentifizierung
 description: Konfigurieren Sie JWT-Authentifizierung, OAuth-Provider, SMTP-E-Mail, Bot-Schutz und die Users-Tabelle im Corabase-Backend.
@@ -346,19 +346,19 @@ Die Registrierung sendet dem neuen Konto einen Verifizierungslink per E-Mail, un
 
 ## Automatisch erstellte Tabellen
 
-Beim ersten Start richtet Corabase automatisch das `cora`-Schema und die folgenden Tabellen in der Datenbank ein:
+<span class="since-badge" data-since="0.42">Seit 0.42</span> Beim ersten Start richtet Corabase automatisch das `corabase`-Schema und die folgenden Tabellen in der Datenbank ein:
 
-- **`cora.users`** — Benutzerkonten mit E-Mail, Passwort-Hash, Metadaten und einer `roles`-text[]-Spalte (Rollen werden als Inline-Text-Arrays gespeichert, um Abfragen zu optimieren und Joins zu vermeiden).
-- **`cora.user_identities`** — Die mit jedem Konto verknüpften OAuth-Identitäten, eine Zeile pro Provider-Identität.
-- **`cora.refresh_tokens`** — Langlebige Sessions mit gehashten Refresh-Tokens, User-Agents und IP-Adressen. Enthält einen Unique Index auf `token_hash`. Eine Anmeldung entspricht einer `session_id`, die von jedem daraus rotierten Token geteilt wird; es gibt keine Beschränkung pro Gerät, sodass zwei Browser hinter derselben IP zwei Sessions sind. Jeder Token einer Session enthält zudem sein Assurance-Level (`aal`) und die Anmeldemethode (`method`, die von `providerId` gemeldet wird).
-- **`cora.password_reset_tokens`** — Ablaufbare Einmaldaten für Passwort-Wiederherstellungsabläufe.
-- **`cora.magic_link_tokens`** — Ablaufbare Einmaldaten für Magic-Link-Anmeldungen.
-- **`cora.mfa_factors`** — Registrierte Multi-Faktor-Authentifizierungsmethoden (z. B. mit AES-256 verschlüsselte TOTP-Secrets).
-- **`cora.mfa_challenges`** — Verifizierungsprotokolle zur Nachverfolgung aktiver MFA-Verifizierungsversuche.
-- **`cora.recovery_codes`** — Gehashte Multi-Faktor-Backup-/Wiederherstellungscodes.
-- **`cora.app_config`** — Key-Value-Store für Systemkonfigurationen.
+- **`corabase.users`** — Benutzerkonten mit E-Mail, Passwort-Hash, Metadaten und einer `roles`-text[]-Spalte (Rollen werden als Inline-Text-Arrays gespeichert, um Abfragen zu optimieren und Joins zu vermeiden).
+- **`corabase.user_identities`** — Die mit jedem Konto verknüpften OAuth-Identitäten, eine Zeile pro Provider-Identität.
+- **`corabase.refresh_tokens`** — Langlebige Sessions mit gehashten Refresh-Tokens, User-Agents und IP-Adressen. Enthält einen Unique Index auf `token_hash`. Eine Anmeldung entspricht einer `session_id`, die von jedem daraus rotierten Token geteilt wird; es gibt keine Beschränkung pro Gerät, sodass zwei Browser hinter derselben IP zwei Sessions sind. Jeder Token einer Session enthält zudem sein Assurance-Level (`aal`) und die Anmeldemethode (`method`, die von `providerId` gemeldet wird).
+- **`corabase.password_reset_tokens`** — Ablaufbare Einmaldaten für Passwort-Wiederherstellungsabläufe.
+- **`corabase.magic_link_tokens`** — Ablaufbare Einmaldaten für Magic-Link-Anmeldungen.
+- **`corabase.mfa_factors`** — Registrierte Multi-Faktor-Authentifizierungsmethoden (z. B. mit AES-256 verschlüsselte TOTP-Secrets).
+- **`corabase.mfa_challenges`** — Verifizierungsprotokolle zur Nachverfolgung aktiver MFA-Verifizierungsversuche.
+- **`corabase.recovery_codes`** — Gehashte Multi-Faktor-Backup-/Wiederherstellungscodes.
+- **`corabase.app_config`** — Key-Value-Store für Systemkonfigurationen.
 
-Ablaufende Tokens — Reset-Links, Magic Links und E-Mail-Codes, Refresh-Tokens, MFA-Challenges — werden einmal pro Stunde nach ihrem Ablauf gelöscht. Der Bereinigungsprozess läuft auf den Prozessen, die die Timer verwalten (in einem aufgeteilten Deployment jede Rolle außer `functions`, es sei denn, `CORABASE_CRON_SCHEDULER=false` entfernt sie von der `api`) und auf einer Instanz der Flotte: Jede Stunde wird in `cora.cron_claims` unter der Job-ID `corabase:auth:expired-tokens` beansprucht, ähnlich wie ein Cron-Slot. Bei `cronPersistence: false` existiert keine Claims-Tabelle, und jede dieser Instanzen führt die Bereinigung durch. Ein abgelaufenes Token wird bei der Vorlage abgewiesen, unabhängig davon, ob die Bereinigung bereits gelaufen ist; die Bereinigung verhindert lediglich das unbegrenzte Anwachsen der Tabellen.
+Ablaufende Tokens — Reset-Links, Magic Links und E-Mail-Codes, Refresh-Tokens, MFA-Challenges — werden einmal pro Stunde nach ihrem Ablauf gelöscht. Der Bereinigungsprozess läuft auf den Prozessen, die die Timer verwalten (in einem aufgeteilten Deployment jede Rolle außer `functions`, es sei denn, `CORABASE_CRON_SCHEDULER=false` entfernt sie von der `api`) und auf einer Instanz der Flotte: Jede Stunde wird in `corabase.cron_claims` unter der Job-ID `corabase:auth:expired-tokens` beansprucht, ähnlich wie ein Cron-Slot. Bei `cronPersistence: false` existiert keine Claims-Tabelle, und jede dieser Instanzen führt die Bereinigung durch. Ein abgelaufenes Token wird bei der Vorlage abgewiesen, unabhängig davon, ob die Bereinigung bereits gelaufen ist; die Bereinigung verhindert lediglich das unbegrenzte Anwachsen der Tabellen.
 
 ## Bootstrapping des ersten Benutzers
 

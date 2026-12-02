@@ -1,5 +1,5 @@
 ---
-sourceHash: c0532969a0e52f15
+sourceHash: 750fe536810ddc47
 title: Push-Benachrichtigungen
 sidebar_label: Push-Benachrichtigungen
 description: Web Push an die Browser Ihrer Benutzer – Chrome, Firefox, Edge und Safari auf iPhone, iPad und Mac – gesendet aus Funktionen und Cron-Jobs mit corabase.push.
@@ -43,7 +43,7 @@ await initializeCorabaseBackend({
 });
 ```
 
-Dadurch wird die Tabelle `cora.push_subscriptions` beim Systemstart erstellt und
+Dadurch wird die Tabelle `corabase.push_subscriptions` beim Systemstart erstellt und
 die Routen unter `/api/push` bereitgestellt.
 
 ### Schlüssel
@@ -277,7 +277,7 @@ export default defineCron({
 ```
 
 Wenn ein Browser das Abonnement beendet oder dessen Push-Dienst es verwirft, wird sein Datensatz in
-`cora.push_subscriptions` entfernt, und `sendToSubscriptions` überspringt eine ID, die
+`corabase.push_subscriptions` entfernt, und `sendToSubscriptions` überspringt eine ID, die
 nicht mehr existiert. Ihr eigener Datensatz bleibt erhalten, bis Sie ihn löschen. Vergleichen Sie Ihre Daten beim
 Aufräumen mit `subscriptionsOf(userId)`.
 
@@ -318,7 +318,7 @@ await initializeCorabaseBackend({
 
 ## Die Tabelle
 
-`cora.push_subscriptions` enthält eine Zeile pro Browser: `id` (ein Hash des
+`corabase.push_subscriptions` enthält eine Zeile pro Browser: `id` (ein Hash des
 Endpunkts), `user_id`, `endpoint`, die Schlüssel `p256dh` und `auth` des Browsers, `lang`,
 `user_agent`, `created_at`, `updated_at` und `last_sent_at`.
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 18a642ed9601b7a6
+sourceHash: fb337c333f8ef2c8
 title: Exécution sur une base de données existante ou partagée
 sidebar_label: Base de données existante ou partagée
 description: Exécutez Corabase sur une base de données PostgreSQL dont il n'est pas propriétaire — un cluster partagé avec d'autres applications, un second projet Corabase, Supabase ou une base de données verrouillée par un DBA — avec les paramètres rls, cora doctor --database et cora db request-role migrate.
@@ -131,7 +131,7 @@ paramètre qui n'est pas à sa valeur par défaut. Un paramètre qui vous délè
 tâche, tel que `grants: "none"`, précise une fois de quelle tâche il s'agit.
 
 Le premier démarrage avec provisionnement enregistre le ou les rôles de requête
-dans `cora.schema_meta`. Un démarrage ultérieur configuré avec un rôle
+dans `corabase.schema_meta`. Un démarrage ultérieur configuré avec un rôle
 différent refusera de se lancer et indiquera la commande permettant de migrer la
 base de données, décrite ci-dessous. Sans cette vérification, l'ancien rôle
 conserverait ses privilèges tandis qu'un nouveau serait configuré à ses côtés.

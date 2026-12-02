@@ -1,5 +1,5 @@
 ---
-sourceHash: 62db436d94913fe8
+sourceHash: cbae67b3573f79e9
 title: Vue d'ensemble du backend
 sidebar_label: Backend
 description: Le backend Corabase fournit un serveur complet avec API REST, authentification, stockage, temps réel via WebSocket et historique des entités — le tout initialisé avec un simple appel de fonction.
@@ -237,7 +237,7 @@ Cinq d'entre elles passent facilement inaperçues et modifient des comportements
 | `compression` | `true` | gzip/deflate sur les réponses de l'API, négocié à partir de `Accept-Encoding`. Les corps déjà compressés, diffusés en continu (streamed) et avec `no-transform` ne sont pas modifiés, tout comme les corps inférieurs à 1 Ko (le coût de gzip y dépasse le gain réalisé), il est donc sûr de la laisser activée — un grand volume JSON diminue généralement d'environ 20 fois. Définissez à `false` lorsqu'un proxy en amont tel que nginx ou Cloudflare compresse déjà, pour éviter de payer le coût deux fois. Environnement : `CORABASE_COMPRESSION`. |
 | `maxBodySize` | `10485760` (10 Mo) | Plafond pour le corps des requêtes sur les routes d'API ; `0` le désactive. Les téléversements vers le stockage utilisent le `maxFileSize` propre à la configuration du stockage (50 Mo), qui prévaut pour ces routes. Environnement : `CORABASE_MAX_BODY_SIZE`. |
 | `csrf` | désactivé | **Activation explicite (opt-in).** Une API de BaaS est appelée par des applications mobiles, des SPA sur d'autres domaines et des outils CLI, dont aucun n'envoie un en-tête `Origin` qu'une liste fixe accepterait — cette option n'est donc pas activée par défaut. Activez-la avec les origines utilisées par vos clients navigateurs. Aucune forme sous variable d'environnement : éjectez pour la définir. |
-| `cronPersistence` | `true` | Détermine si les journaux d'exécution sont écrits dans `cora.cron_logs`. `false` maintient les tâches actives et l'historique en mémoire uniquement, que le panneau Studio perd alors au redémarrage. |
+| `cronPersistence` | `true` | Détermine si les journaux d'exécution sont écrits dans `corabase.cron_logs`. `false` maintient les tâches actives et l'historique en mémoire uniquement, que le panneau Studio perd alors au redémarrage. |
 | `schemaEditor` | activé hors production, quand `schemaDir` est défini | Force l'activation ou la désactivation des routes de l'éditeur de schéma. L'éditeur réécrit les *fichiers sources* de `backend/schema`, il a donc besoin d'un répertoire dans lequel écrire — et un bundle compilé n'en a pas, c'est pourquoi un déploiement ne l'a jamais. |
 
 Le reste de `CorabaseBackendConfig` est soit documenté sur sa propre page (`auth`, `storage`, `jobs`, `hooks`, `liveSchema`, `rlsAudit`, `schemaTables`), soit marqué `@internal` : `bootstrappers`, `provisioningDriverResult`, `provisionSchema`, `corsHandled`, `functionsSelection`, `functionsUpstream` et `runtimeVersion` sont renseignés par `bootFromBundle` à partir de l'environnement, et les transmettre manuellement revient à entrer en conflit avec le runtime sur la nature de ce processus.

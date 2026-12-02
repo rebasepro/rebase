@@ -1,5 +1,5 @@
 ---
-sourceHash: 05eba47e11534e9b
+sourceHash: ba6dd561196d82ce
 slug: pt/docs/rls-check
 title: rls-check
 description: Audite a segurança em nível de linha (RLS) em qualquer banco de dados PostgreSQL — Supabase, Neon, RDS ou seu próprio servidor. Somente leitura, sem necessidade de cadastro ou do Corabase.
@@ -59,7 +59,7 @@ ao `host` com a senha `pa@ss`. Codificá-los de qualquer forma nunca é errado.
 | `--html <path>` | Também grava um relatório HTML autocontido no caminho indicado. Um único arquivo, sem requisições de rede |
 | `--schema <name>` | Restringe a varredura a um schema. Repetível ou separado por vírgulas |
 | `--role <name>` | Trata essa role como uma que um chamador não confiável pode assumir, além de `anon`, `authenticated`, `web_anon` e `cora_user`. Repetível ou separado por vírgulas |
-| `--request-role <name>` | A role com a qual um aplicativo Corabase neste banco de dados executa requisições, no lugar de `cora_user` (a configuração `rls.requestRole`). Sem ela, as roles que o banco registrou em `cora.schema_meta` são usadas (com `rebase_user`, quando a 0.40 tirou as requisições dele), seguidas por `cora_user` e `rebase_user`. Repetível ou separado por vírgulas |
+| `--request-role <name>` | A role com a qual um aplicativo Corabase neste banco de dados executa requisições, no lugar de `cora_user` (a configuração `rls.requestRole`). Sem ela, as roles que o banco registrou em `corabase.schema_meta` são usadas (com `rebase_user`, quando a 0.40 tirou as requisições dele), seguidas por `cora_user` e `rebase_user`. Repetível ou separado por vírgulas |
 | `--fail-on <severity>` | Encerra com código 1 nesta severidade ou acima. Padrão `high`; `none` nunca falha |
 | `--only <id>` | Executa apenas estas verificações. Repetível ou separado por vírgulas |
 | `--skip <id>` | Pula estas verificações. Repetível ou separado por vírgulas |
@@ -335,7 +335,7 @@ A severidade depende da plataforma, e essa distinção é importante:
 - **Em uma plataforma não reconhecida**, reportado como **medium**, já que a existência da brecha
   depende de a sua stack utilizar ou não tal valor sentinela.
 
-Um banco de dados é considerado Corabase quando possui o schema `cora`, ou `rebase` antes da 0.40 — uma correção então escreve `rebase.uid()`. A role `cora_user`
+Um banco de dados é considerado Corabase quando possui o schema `cora`, onde ficam suas funções auxiliares de SQL, ou `rebase` antes da 0.40 — uma correção então escreve `rebase.uid()`. A role `cora_user`
 não determina isso, porque as roles pertencem ao servidor como um todo, e um servidor que hospeda
 uma aplicação Corabase pode conter outros bancos de dados.
 

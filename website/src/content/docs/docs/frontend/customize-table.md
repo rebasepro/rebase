@@ -444,7 +444,7 @@ the one before it:
    passed as `uiConfig`. It is a file in the frontend, edited by hand (or by
    your agent), so it is reviewed and deployed with it.
 4. **Workspace preferences**: what an admin saves on a deployment, in the
-   `cora.ui_preferences` table through
+   `corabase.ui_preferences` table through
    [`/api/admin/ui-config`](/docs/backend/endpoints/). Writing them needs
    `schema:write`.
 5. **User preferences**: one person's own column widths, view switches and

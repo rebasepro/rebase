@@ -1,5 +1,5 @@
 ---
-sourceHash: b631df6bbb6bcfe6
+sourceHash: e1aadb39559d9823
 title: "API des tâches cron"
 sidebar_label: "API des tâches cron"
 description: "Lister, déclencher, suspendre et reprendre les tâches cron via l'API REST, ou avec client.cron du SDK typé."
@@ -22,7 +22,7 @@ Voir [Rôles et portées](/docs/backend/roles-and-scopes/).
 | `GET` | `/api/admin/cron` | Lister toutes les tâches cron enregistrées |
 | `GET` | `/api/admin/cron/:id` | Obtenir le statut d'une tâche individuelle |
 | `POST` | `/api/admin/cron/:id/trigger` | Déclencher manuellement une tâche — `409` tant qu'elle est déjà en cours. `?async=1` répond `202` dès que l'exécution a démarré |
-| `GET` | `/api/admin/cron/:id/logs` | Obtenir l'historique d'exécution (`?limit=N`), sur les 30 derniers jours. `503` lorsque `cora.cron_logs` ne peut pas être lu, plutôt qu'un historique vide |
+| `GET` | `/api/admin/cron/:id/logs` | Obtenir l'historique d'exécution (`?limit=N`), sur les 30 derniers jours. `503` lorsque `corabase.cron_logs` ne peut pas être lu, plutôt qu'un historique vide |
 | `PUT` | `/api/admin/cron/:id` | Mettre en pause ou reprendre une tâche partout (`{ "enabled": false }`) ; `null` suit de nouveau le code |
 
 ### Exemple : Lister toutes les tâches

@@ -1,5 +1,5 @@
 ---
-sourceHash: 95d959d8becea7d5
+sourceHash: 14a896f7f08e82b8
 title: Tempo real entre instâncias
 sidebar_label: Tempo real entre instâncias
 description: "Como canais de broadcast e presença sobrevivem a mais de um processo de servidor: o barramento LISTEN/NOTIFY, o que cada instância possui e como escrever seu próprio transporte."
@@ -195,7 +195,7 @@ Um canal que transmite mensagens grandes com frequência continua mais barato co
 
 ### Presença é estado compartilhado, não apenas fan-out
 
-`presence_state` precisa responder "quem está neste canal?" para todo o cluster, o que a memória por instância não consegue fazer. Quando um barramento está ativo, o Corabase mantém a lista (roster) em `cora.channel_presence` (criada automaticamente) e responde às requisições de lista a partir dela.
+`presence_state` precisa responder "quem está neste canal?" para todo o cluster, o que a memória por instância não consegue fazer. Quando um barramento está ativo, o Corabase mantém a lista (roster) em `corabase.channel_presence` (criada automaticamente) e responde às requisições de lista a partir dela.
 
 | Coluna        | Conteúdo                                       |
 |---------------|------------------------------------------------|

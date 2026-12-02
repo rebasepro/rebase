@@ -1,5 +1,5 @@
 ---
-sourceHash: 95d959d8becea7d5
+sourceHash: 14a896f7f08e82b8
 title: Le temps réel entre instances
 sidebar_label: Temps réel entre instances
 description: "Comment les canaux de diffusion et la présence fonctionnent à travers plusieurs processus serveur : le bus LISTEN/NOTIFY, les responsabilités de chaque instance et l'écriture de votre propre transport."
@@ -195,7 +195,7 @@ Un canal qui diffuse souvent de gros messages reste moins coûteux avec une règ
 
 ### La présence est un état partagé, pas seulement une diffusion
 
-`presence_state` doit pouvoir répondre à "qui est dans ce canal ?" pour l'ensemble du cluster, ce que la mémoire par instance ne peut pas faire. Lorsqu'un bus est actif, Corabase conserve la liste des membres dans `cora.channel_presence` (créée automatiquement) et répond aux requêtes de présence à partir de celle-ci.
+`presence_state` doit pouvoir répondre à "qui est dans ce canal ?" pour l'ensemble du cluster, ce que la mémoire par instance ne peut pas faire. Lorsqu'un bus est actif, Corabase conserve la liste des membres dans `corabase.channel_presence` (créée automatiquement) et répond aux requêtes de présence à partir de celle-ci.
 
 | Colonne       | Contenu                                        |
 |---------------|------------------------------------------------|

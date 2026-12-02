@@ -1,5 +1,5 @@
 ---
-sourceHash: d2ee2226398604bd
+sourceHash: 27192fa60344ccf2
 title: Datenbank-Befehle
 sidebar_label: Datenbank-Befehle
 description: Die cora db-Befehle – push, generate und migrate, Backups und Wiederherstellungen, Abrufen einer Kopie, der Connection-String, die verwaltete Entwicklungsdatenbank und Branches.
@@ -44,7 +44,7 @@ Das SQL, das eine Tabellendeklaration nicht ausdrücken kann (Funktionen, Trigge
 Grants), gehört nach `backend/sql/*.sql`. Der Push wendet diese Dateien
 in alphabetischer Reihenfolge an, nach den Tabellen und Views und vor den Policies, sodass eine Policy
 eine von einer Datei definierte Funktion aufrufen kann. Jede Datei wird nach Name und Hash in
-`cora.sql_files` aufgezeichnet und nur dann erneut ausgeführt, wenn sie sich ändert, jeweils in einer eigenen Transaktion:
+`corabase.sql_files` aufgezeichnet und nur dann erneut ausgeführt, wenn sie sich ändert, jeweils in einer eigenen Transaktion:
 Eine fehlschlagende Datei wird zurückgerollt und bricht den Push ab. Schreiben Sie Dateien so, dass sie
 sicher erneut ausgeführt werden können (`CREATE OR REPLACE FUNCTION`, `DROP TRIGGER IF EXISTS` vor
 `CREATE TRIGGER`). Eine Datei, deren Name mit `_` beginnt, ist ein Entwurf und wird nicht
@@ -53,7 +53,7 @@ die angewendet werden würden.
 
 Ein Deploy wendet dieselben Dateien an: `cora build` übernimmt sie in das Bundle, und
 der Serverstart (Boot) führt jede neue oder geänderte Datei nach den Tabellen und Auth und
-vor den Policies aus, aufgezeichnet in derselben Tabelle `cora.sql_files`. Die Transaktion jeder Datei
+vor den Policies aus, aufgezeichnet in derselben Tabelle `corabase.sql_files`. Die Transaktion jeder Datei
 fordert zuerst ein Advisory Lock an, sodass mehrere gleichzeitig startende Instanzen oder ein Push
 während eines Deploys jede Datei nur einmal ausführen. Eine Datei darf bis zu 15 Minuten lang laufen. Eine Datei, die fehlschlägt, bricht den Boot ab und nennt den Dateinamen. `cora dev` wendet sie ebenfalls beim Boot an. Eine
 Anwendung, die ihr eigenes Backend baut, gibt das Verzeichnis über
@@ -279,31 +279,41 @@ Siehe [Running on an existing or shared database](/docs/deployment/existing-data
 
 ### `cora db schema-rename`
 
-Zieht eine Datenbank für sich allein vom Schema `rebase` (vor 0.40) nach `cora` um, oder zurück:
+<span class="since-badge" data-since="0.42">Seit 0.42</span> Bringt eine Datenbank für sich allein auf das aktuelle Layout – das Schema `rebase`
+(vor 0.40) nach `cora` und die Tabellen von `cora` nach `corabase` – oder zurück,
+ein Schritt pro Aufruf:
 
 ```bash
-cora db schema-rename [--revert] [--yes]
+cora db schema-rename [--revert] [--yes] [--database-url <url>]
 ```
 
-Ein provisionierender Boot, `cora db push` und `cora db migrate` erledigen den Umzug
-bereits, wenn sie einer Datenbank zum ersten Mal begegnen; dies ist derselbe Umzug für
-ein Deployment, dessen Server nicht provisionieren (`CORABASE_PROVISION=false`). Er
-benennt das Schema in einer Transaktion um und legt das Kompatibilitätsschema `rebase`
-an; zuvor prüft er, ob `cora_user` existiert oder angelegt werden kann, und verweigert
-mit dem auszuführenden SQL, wenn nicht – bevor irgendetwas geändert wird. Auf einer
-Datenbank, die schon auf `cora` ist, bringt er nur das Kompatibilitätsschema auf Stand.
+Ein provisionierender Boot, `cora db push` und `cora db migrate` erledigen die Umzüge
+bereits, wenn sie einer Datenbank zum ersten Mal begegnen; dies ist dasselbe für ein
+Deployment, dessen Server nicht provisionieren (`CORABASE_PROVISION=false`) oder deren
+Verbindungsrolle es nicht darf. Jeder Umzug läuft in einer Transaktion. Der Umzug
+`rebase` → `cora` legt das Kompatibilitätsschema `rebase` an, nachdem er geprüft hat,
+dass `cora_user` existiert oder angelegt werden kann. Der Tabellenumzug verschiebt jede
+Tabelle, View, Sequenz und jeden Typ nach `corabase`, schreibt die Funktionsrümpfe um,
+die sie als `cora.<table>` nannten, und hinterlässt pro Tabelle eine View `cora.<table>`.
+Darf die Rolle das nicht, verweigert er, bevor irgendetwas geändert wird, und gibt das SQL
+aus, das ein Eigentümer ausführen kann. Auf einer Datenbank, die schon auf dem aktuellen
+Layout ist, bringt er nur die Kompatibilitätsnamen auf Stand.
 
-`--revert` ist der Weg zurück, für ein Rollback auf 0.39: Er entfernt das
-Kompatibilitätsschema (verweigert und nennt es, wenn etwas Ihres davon abhängt),
-benennt `cora` in `rebase` um, senkt den Auth-Schema-Stempel auf 2 und stellt die
-Anfragerollen wieder her, die das vorherige Release aufgezeichnet hatte – in einer
-Transaktion. Stoppen Sie zuerst jeden 0.40-Server; einer, der danach startet, zieht die
-Datenbank wieder vorwärts. Auf einem Terminal fragt er zuerst; ohne Terminal verweigert
-er ohne `--yes`. Siehe [Upgrade von 0.39 auf 0.40](/docs/upgrading/0-39-to-0-40/).
+`--revert` ist der Weg zurück, ein Schritt pro Aufruf. Vom aktuellen Layout aus entfernt
+er die Views `cora.<table>` (verweigert und nennt sie, wenn etwas Ihres von einer davon
+abhängt), verschiebt die Tabellen zurück nach `cora`, schreibt die Funktionsrümpfe um,
+senkt den Auth-Schema-Stempel auf 3 und entfernt `corabase`: das Layout von 0.41. Erneut
+ausgeführt, für ein Rollback auf 0.39, entfernt er das Kompatibilitätsschema `rebase`,
+benennt `cora` in `rebase` um, senkt den Stempel auf 2 und stellt die Anfragerollen
+wieder her, die das vorherige Release aufgezeichnet hatte. Stoppen Sie zuerst jeden
+neueren Server; einer, der danach startet, zieht die Datenbank wieder vorwärts. Auf einem
+Terminal fragt er zuerst; ohne Terminal verweigert er ohne `--yes`. Siehe
+[Upgrade von 0.41 auf next](/docs/upgrading/0-41-to-next/) und
+[Upgrade von 0.39 auf 0.40](/docs/upgrading/0-39-to-0-40/).
 
 ### `cora db provision --print`
 
-Das SQL ausgeben, das die Request-Rolle(n) für diese Datenbank einrichtet, damit ein
+<span class="since-badge" data-since="0.42">Seit 0.42</span> Das SQL ausgeben, das die Request-Rolle(n) für diese Datenbank einrichtet, damit ein
 Datenbankadministrator es ausführen kann:
 
 ```bash
@@ -312,7 +322,7 @@ cora db provision --print > request-role.sql
 
 Für jede Request-Rolle gibt der Befehl die Anweisungen aus, die die Rolle erstellen, der
 Verbindungsrolle das Recht geben, zu ihr zu wechseln, und ihr unter der Standardeinstellung
-`grants: "schema"` Rechte für die Schemas `public` und `cora` gewähren. Die Rollen entsprechen
+`grants: "schema"` Rechte für die Schemas `public`, `corabase` und `cora` gewähren. Die Rollen entsprechen
 `CORABASE_RLS_REQUEST_ROLE`, wenn gesetzt, andernfalls denjenigen, die ein Boot in der Datenbank
 aufgezeichnet hat, andernfalls `cora_user`. Die Erklärung ist als SQL-Kommentare verfasst, sodass
 die Ausgabe direkt ausgeführt werden kann. Der Befehl liest die Verbindungsrolle und führt nichts weiter aus.
@@ -320,6 +330,8 @@ die Ausgabe direkt ausgeführt werden kann. Der Befehl liest die Verbindungsroll
 durch einen DBA oder über Infrastructure as Code erstellt werden.
 
 ### `cora db branch`
+
+<span class="since-badge" data-since="0.42">Seit 0.42</span>
 
 ```bash
 cora db branch create <name>
@@ -344,7 +356,7 @@ die ein bestimmtes Alter überschritten haben. Es fragt vor dem Löschen nach, e
 Ohne Terminal für Rückfragen (z. B. in CI) wird nichts entfernt, sondern zur Übergabe von
 `--yes` aufgefordert und mit Exit-Code 1 beendet.
 `list` und `info` lesen nur: Eine Datenbank, auf der kein Branch erstellt wurde, hat keinen, und
-sie erstellen dort auch kein `cora`-Schema.
+sie erstellen dort auch kein `corabase`-Schema.
 
 `diff` zeigt, was ein Branch gegenüber der Datenbank geändert hat, aus der er erstellt wurde:
 Hinzugefügte, gelöschte oder geänderte Tabellen, Spalten, Constraints, Indizes, Trigger, RLS-Policies, Enum-Typen,

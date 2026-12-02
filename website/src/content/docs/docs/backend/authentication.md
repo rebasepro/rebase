@@ -496,22 +496,22 @@ also proves. `requireEmailVerification` makes registration confirm-first. See
 
 ## Auto-Created Tables
 
-On first startup, Corabase automatically provisions the `cora` schema and the following tables in the database:
+<span class="since-badge" data-since="0.42">Since 0.42</span> On first startup, Corabase automatically provisions the `corabase` schema and the following tables in the database:
 
-- **`cora.users`** — User accounts with email, password hash, metadata, and a `roles` text[] column (roles are stored as inline text arrays to optimize queries and avoid joins).
-- **`cora.user_identities`** — The OAuth identities linked to each account, one row per provider identity.
-- **`cora.refresh_tokens`** — Long-lived sessions carrying hashed refresh tokens, user agents, and IP addresses. Includes a unique index on `token_hash`. One sign-in is one `session_id`, shared by every token rotated out of it; there is no per-device constraint, so two browsers behind one address are two sessions. Every token of a session also carries its assurance level (`aal`) and how it was signed in (`method`, which `providerId` reports).
-- **`cora.password_reset_tokens`** — Expirable single-use tokens for password recovery flows.
-- **`cora.magic_link_tokens`** — Expirable single-use tokens for magic-link sign-in.
-- **`cora.mfa_factors`** — Enrolled multi-factor authentication methods (e.g. TOTP secrets encrypted with AES-256).
-- **`cora.mfa_challenges`** — Verification logs tracking active MFA verification attempts.
-- **`cora.recovery_codes`** — Hashed multi-factor backup/recovery codes.
-- **`cora.app_config`** — Key-value store for system configurations.
+- **`corabase.users`** — User accounts with email, password hash, metadata, and a `roles` text[] column (roles are stored as inline text arrays to optimize queries and avoid joins).
+- **`corabase.user_identities`** — The OAuth identities linked to each account, one row per provider identity.
+- **`corabase.refresh_tokens`** — Long-lived sessions carrying hashed refresh tokens, user agents, and IP addresses. Includes a unique index on `token_hash`. One sign-in is one `session_id`, shared by every token rotated out of it; there is no per-device constraint, so two browsers behind one address are two sessions. Every token of a session also carries its assurance level (`aal`) and how it was signed in (`method`, which `providerId` reports).
+- **`corabase.password_reset_tokens`** — Expirable single-use tokens for password recovery flows.
+- **`corabase.magic_link_tokens`** — Expirable single-use tokens for magic-link sign-in.
+- **`corabase.mfa_factors`** — Enrolled multi-factor authentication methods (e.g. TOTP secrets encrypted with AES-256).
+- **`corabase.mfa_challenges`** — Verification logs tracking active MFA verification attempts.
+- **`corabase.recovery_codes`** — Hashed multi-factor backup/recovery codes.
+- **`corabase.app_config`** — Key-value store for system configurations.
 
 Tokens that expire — reset links, magic links and email codes, refresh tokens,
 MFA challenges — are deleted once an hour after they expire. The sweep runs on
 the processes that own the timers (every role but `functions` in a split deployment, unless `CORABASE_CRON_SCHEDULER=false` takes them off the `api`) and
-on one instance of the fleet: each hour is claimed in `cora.cron_claims`
+on one instance of the fleet: each hour is claimed in `corabase.cron_claims`
 under the job id `corabase:auth:expired-tokens`, as a cron slot is. With
 `cronPersistence: false` there is no claims table, and every such instance
 sweeps. An expired token is refused when presented whether or not the sweep has

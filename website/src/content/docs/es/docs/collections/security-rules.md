@@ -1,5 +1,5 @@
 ---
-sourceHash: e35e6e614f4d81cc
+sourceHash: d45abce3c626dc3e
 title: Seguridad a nivel de fila
 sidebar_label: Seguridad a nivel de fila
 description: "Cada tabla declara su postura de rls — admin-only, inherit o una lista de reglas — y Corabase la compila en políticas de seguridad a nivel de fila de Postgres. Formas de reglas, condiciones abreviadas, defaultRls y qué falla de forma cerrada."
@@ -324,7 +324,9 @@ export const tasks = defineTable("tasks", {
 Antes de 0.40 estas funciones vivían en el esquema `rebase`, y `rebase.uid()` y las demás
 siguen funcionando: el SQL directo de una regla se reescribe a `cora.*` al compilar, y una
 base de datos mudada a 0.40 conserva `rebase` como esquema de compatibilidad con
-envoltorios, para el SQL escrito fuera de tus tablas. Consulta
+envoltorios, para el SQL escrito fuera de tus tablas. En una regla, una tabla se nombra
+`corabase.<table>` (las tablas del framework, y las tuyas declaradas en su esquema);
+`cora.<table>` y `rebase.<table>` se reescriben a ese nombre. Consulta
 [Actualizar de 0.39 a 0.40](/docs/upgrading/0-39-to-0-40/).
 
 El SQL sin formato es aplicado únicamente por Postgres: el CMS no puede evaluarlo. Prefiere una

@@ -1,5 +1,5 @@
 ---
-sourceHash: c0532969a0e52f15
+sourceHash: 750fe536810ddc47
 title: Notificaciones push
 sidebar_label: Notificaciones push
 description: Web Push para los navegadores de tus usuarios — Chrome, Firefox, Edge y Safari en iPhone, iPad y Mac — enviado desde funciones y tareas cron con corabase.push.
@@ -43,7 +43,7 @@ await initializeCorabaseBackend({
 });
 ```
 
-Esto crea la tabla `cora.push_subscriptions` al arrancar y monta las
+Esto crea la tabla `corabase.push_subscriptions` al arrancar y monta las
 rutas bajo `/api/push`.
 
 ### Claves
@@ -277,7 +277,7 @@ export default defineCron({
 ```
 
 Cuando un navegador cancela la suscripción o su servicio push la descarta, su fila en
-`cora.push_subscriptions` se elimina, y `sendToSubscriptions` omite cualquier id que
+`corabase.push_subscriptions` se elimina, y `sendToSubscriptions` omite cualquier id que
 ya no exista. Tu propia fila permanece hasta que la elimines. Compáralo con
 `subscriptionsOf(userId)` cuando hagas limpieza.
 
@@ -318,7 +318,7 @@ await initializeCorabaseBackend({
 
 ## La tabla
 
-`cora.push_subscriptions` tiene una fila por navegador: `id` (un hash del
+`corabase.push_subscriptions` tiene una fila por navegador: `id` (un hash del
 endpoint), `user_id`, `endpoint`, las claves `p256dh` y `auth` del navegador, `lang`,
 `user_agent`, `created_at`, `updated_at` y `last_sent_at`.
 

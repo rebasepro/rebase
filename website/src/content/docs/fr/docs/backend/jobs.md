@@ -1,5 +1,5 @@
 ---
-sourceHash: b3bb3de6f99555dd
+sourceHash: 0bc27c913362c177
 title: Tâches en arrière-plan
 sidebar_label: Tâches en arrière-plan
 description: Une file d'attente de tâches durable basée sur Postgres — des traitements qui survivent à un redémarrage, réessayés avec backoff, avec conservation des échecs plutôt que leur abandon.
@@ -7,7 +7,7 @@ description: Une file d'attente de tâches durable basée sur Postgres — des t
 
 ## Vue d'ensemble
 
-Une tâche est une ligne dans `cora.jobs`. Elle est réservée par exactement un worker, réessayée avec un délai croissant si son gestionnaire lève une exception, et conservée dans la table lorsqu'elle abandonne définitivement afin que quelqu'un puisse l'examiner.
+Une tâche est une ligne dans `corabase.jobs`. Elle est réservée par exactement un worker, réessayée avec un délai croissant si son gestionnaire lève une exception, et conservée dans la table lorsqu'elle abandonne définitivement afin que quelqu'un puisse l'examiner.
 
 Il n'y a rien à installer et rien à exécuter en parallèle de Postgres. Une tâche mise en file d'attente au sein d'une transaction qui fait l'objet d'un rollback n'a jamais été mise en file d'attente.
 
@@ -78,7 +78,7 @@ Un gestionnaire échoue en levant une exception. Il n'y a pas de `return false` 
 
 ```sql
 SELECT task, attempts, last_error, updated_at
-FROM cora.jobs WHERE status = 'failed'
+FROM corabase.jobs WHERE status = 'failed'
 ORDER BY updated_at DESC;
 ```
 
@@ -145,7 +145,7 @@ dispatcher.setWebhooks(myWebhooks);
 jobQueue?.register(WEBHOOK_DELIVERY_TASK, ctx => dispatcher.deliverQueuedJob(ctx.payload as never, ctx));
 ```
 
-Seul l'**identifiant** du webhook est stocké sur la tâche, jamais le webhook lui-même — son secret de signature se trouverait sinon en clair dans `cora.jobs` tant que la durée de rétention conserve la ligne, et un webhook modifié entre la mise en file d'attente et l'envoi doit être expédié dans son état actuel. Passer `ctx` comme second argument permet à chaque tentative d'envoyer son propre `X-Webhook-Attempt` ; toutes les tentatives d'un même envoi transmettent le même `X-Webhook-Delivery`, permettant au récepteur de dédupliquer les relances.
+Seul l'**identifiant** du webhook est stocké sur la tâche, jamais le webhook lui-même — son secret de signature se trouverait sinon en clair dans `corabase.jobs` tant que la durée de rétention conserve la ligne, et un webhook modifié entre la mise en file d'attente et l'envoi doit être expédié dans son état actuel. Passer `ctx` comme second argument permet à chaque tentative d'envoyer son propre `X-Webhook-Attempt` ; toutes les tentatives d'un même envoi transmettent le même `X-Webhook-Delivery`, permettant au récepteur de dédupliquer les relances.
 
 Un envoi que le dispatcher refuse d'expédier (une destination loopback, link-local, privée ou non-`http(s)`), ou auquel le récepteur répond par une redirection, échouera de la même manière à chaque fois. Il est placé en dead-letter après une seule tentative, avec la cause indiquée dans `last_error`. Tout autre échec fait l'objet de nouvelles tentatives comme n'importe quelle tâche.
 

@@ -188,7 +188,7 @@ is there instead:
 - **Auth tables, or a column auth reads, missing:** the boot refuses and lists
   each one.
 - **The request role can reach a framework table** such as
-  `cora.refresh_tokens` or `cora.api_keys`: the boot refuses and prints the
+  `corabase.refresh_tokens` or `corabase.api_keys`: the boot refuses and prints the
   `REVOKE` to run. A provisioning boot takes those privileges away on its own.
   With provisioning off, nothing does.
 - **An optional table missing** (API keys, idempotency keys, cron claims,

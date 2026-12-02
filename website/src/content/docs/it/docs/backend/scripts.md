@@ -1,5 +1,5 @@
 ---
-sourceHash: 78b2d66e65921eb5
+sourceHash: 3f714e860e690f24
 title: Script e la console
 sidebar_label: Script e la console
 description: Apri i dati di un progetto da uno script, un test o un REPL con openCorabase, oppure dal terminale con cora console. Nessun server, nessuna modifica allo schema.
@@ -206,7 +206,7 @@ La stessa procedura funziona con Vitest o Jest.
 
 Una scrittura su una tabella con [`history: true`](/docs/backend/history/) registra la relativa voce nello stesso modo in cui farebbe una scrittura del server. La voce viene scritta nella transazione stessa della riga, quindi una scrittura per cui viene eseguito il rollback non lascia alcuna voce. Viene registrata con l'identità con cui è stata eseguita la scrittura: `service` per `dataAsAdmin`, l'`uid` dell'utente con `withAuth`. Le scritture da `cora console` vengono registrate nello stesso modo.
 
-`openCorabase` non crea alcuna struttura su cui registrare. Se sul database non è mai stato avviato alcun backend con la cronologia abilitata, la tabella `cora.entity_history` risulterà mancante. Una scrittura su una tabella con cronologia verrà quindi rifiutata con [`HISTORY_UNAVAILABLE`](/docs/backend/errors/#data-queries-and-writes) prima ancora che vengano eseguiti i suoi hook, e il messaggio indicherà ciò che manca. Le letture funzionano normalmente. Avvia il backend una volta con la cronologia attiva (cosa che `cora dev` fa) e le scritture andranno a buon fine.
+`openCorabase` non crea alcuna struttura su cui registrare. Se sul database non è mai stato avviato alcun backend con la cronologia abilitata, la tabella `corabase.entity_history` risulterà mancante. Una scrittura su una tabella con cronologia verrà quindi rifiutata con [`HISTORY_UNAVAILABLE`](/docs/backend/errors/#data-queries-and-writes) prima ancora che vengano eseguiti i suoi hook, e il messaggio indicherà ciò che manca. Le letture funzionano normalmente. Avvia il backend una volta con la cronologia attiva (cosa che `cora dev` fa) e le scritture andranno a buon fine.
 
 Le voci vengono registrate e mai eliminate automaticamente dallo script. La retention è un'impostazione del server che uno script non può vedere, quindi è il server a occuparsi della pulizia come di consueto: alla successiva scrittura dell'entità e durante la pulizia periodica oraria.
 

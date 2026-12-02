@@ -1,5 +1,5 @@
 ---
-sourceHash: 2cacb152c4e032c3
+sourceHash: e2830e1133505727
 title: Umgebung & Konfiguration
 sidebar_label: Konfiguration
 description: Alle Umgebungsvariablen und Konfigurationsoptionen für Corabase-Projekte.
@@ -254,7 +254,7 @@ Server-Image. Ein Projekt, bei dem ein Eject durchgeführt wurde, steuert diese 
 | `CORABASE_STUDIO_DIR` | Verzeichnis, das das vorgefertigte Admin-Panel enthält, das unter `/_studio` bereitgestellt wird. Standardmäßig `/studio` im Container-Image. | `/studio` |
 | `CORABASE_HISTORY` | Zeichnet den [Entitäts-Änderungsverlauf](/docs/backend/history) auf. | `true` |
 | `CORABASE_COMPRESSION` | Antworten mit gzip/brotli komprimieren. | `true` |
-| `CORABASE_PUSH` | `true` aktiviert [Push-Benachrichtigungen](/docs/backend/push-notifications/): die `/api/push`-Routen, die Tabelle `cora.push_subscriptions` und `corabase.push`. | `false` |
+| `CORABASE_PUSH` | `true` aktiviert [Push-Benachrichtigungen](/docs/backend/push-notifications/): die `/api/push`-Routen, die Tabelle `corabase.push_subscriptions` und `corabase.push`. | `false` |
 | `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` | Das VAPID-Schlüsselpaar, mit dem Push-Nachrichten signiert werden. Außerhalb der Produktion wird bei Fehlen ein Paar generiert und in `.corabase-dev-secrets.json` gespeichert; in der Produktion bleibt Push ohne diese Schlüssel deaktiviert. | — |
 | `CORABASE_VAPID_SUBJECT` | Eine `mailto:`-Adresse oder `https://`-URL, die von den Push-Diensten kontaktiert werden kann. Standardmäßig der Origin einer `https`-`CORABASE_PUBLIC_URL`. | — |
 | `CORABASE_MAX_BODY_SIZE` | Maximaler Request-Body, **in Bytes** (`10485760`, nicht `10MB` — ein Wert, der keine Zahl ist, verweigert den Start, anstatt das Limit stillschweigend aufzuheben). `0` deaktiviert das Limit. | `10485760` (10 MiB) |

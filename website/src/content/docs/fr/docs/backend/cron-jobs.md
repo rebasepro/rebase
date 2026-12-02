@@ -1,5 +1,5 @@
 ---
-sourceHash: e69081202e31eca4
+sourceHash: 9e5c806f15c1fb3e
 title: Tâches Cron
 sidebar_label: Tâches Cron
 description: Planifiez des tâches d'arrière-plan récurrentes avec le système de tâches cron intégré de Corabase. Définissez des tâches sous forme de fichiers TypeScript, surveillez-les dans Studio et gérez-les via l'API REST.
@@ -80,7 +80,7 @@ C'est tout. Corabase va :
 
 1. Scanner le répertoire à la recherche de fichiers `.ts` / `.js`
 2. Enregistrer chaque export par défaut comme une tâche cron
-3. Créer automatiquement les tables `cora.cron_logs`, `cora.cron_claims` et `cora.cron_job_state` dans PostgreSQL (si le pilote prend en charge SQL)
+3. Créer automatiquement les tables `corabase.cron_logs`, `corabase.cron_claims` et `corabase.cron_job_state` dans PostgreSQL (si le pilote prend en charge SQL)
 4. Démarrer le planificateur et initialiser les compteurs à partir des logs existants en base de données
 5. Monter les routes REST d'administration sur `/api/admin/cron`
 
@@ -308,7 +308,7 @@ Le tableau de bord s'actualise automatiquement toutes les 15 secondes.
 Le panneau affiche la même chose quel que soit le processus qui le sert. Une tâche qu'un autre processus est en train d'exécuter apparaît comme en cours d'exécution.
 Sur chaque processus disposant d'un store, le nombre d'exécutions, le nombre d'échecs et la dernière exécution sont lus depuis la base de données, où les exécutions de tous les processus sont comptabilisées. Les compteurs propres à un processus ne contiennent que les exécutions qu'il a lui-même effectuées : le rôle `api` aux côtés d'un worker n'exécute rien, et entre deux réplicas qui planifient tous les deux, aucun ne voit les créneaux réservés par l'autre. Ce n'est que lorsque la base de données ne peut pas être lue que la carte se rabat sur les compteurs propres à ce processus, avec un avertissement dans le log du serveur.
 
-Les compteurs sont cumulés depuis le début ; l'historique couvre les 30 derniers jours. La ligne de chaque exécution dans `cora.cron_logs` est supprimée 30 jours après son démarrage lors d'un nettoyage horaire, tandis que les compteurs d'exécutions et d'échecs continuent de la prendre en compte. Une exécution ignorée compte comme une exécution, comme cela a toujours été le cas : c'est une ligne de l'historique.
+Les compteurs sont cumulés depuis le début ; l'historique couvre les 30 derniers jours. La ligne de chaque exécution dans `corabase.cron_logs` est supprimée 30 jours après son démarrage lors d'un nettoyage horaire, tandis que les compteurs d'exécutions et d'échecs continuent de la prendre en compte. Une exécution ignorée compte comme une exécution, comme cela a toujours été le cas : c'est une ligne de l'historique.
 
 ## Validation de la planification et analyse AST
 
@@ -349,12 +349,12 @@ Chaque processus dont le planificateur est activé arme les mêmes timers ; la b
 
 ## Schéma de persistance en base de données
 
-Lorsque des adaptateurs de base de données prenant en charge SQL (par ex. PostgreSQL) sont actifs, Corabase provisionne la table `cora.cron_logs` :
+Lorsque des adaptateurs de base de données prenant en charge SQL (par ex. PostgreSQL) sont actifs, Corabase provisionne la table `corabase.cron_logs` :
 
 ```sql
 CREATE SCHEMA IF NOT EXISTS cora;
 
-CREATE TABLE IF NOT EXISTS cora.cron_logs (
+CREATE TABLE IF NOT EXISTS corabase.cron_logs (
     id           TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     job_id       TEXT NOT NULL,
     started_at   TIMESTAMPTZ NOT NULL,
@@ -367,13 +367,13 @@ CREATE TABLE IF NOT EXISTS cora.cron_logs (
     manual       BOOLEAN NOT NULL DEFAULT false        -- True if triggered from Studio/REST
 );
 
-ALTER TABLE cora.cron_logs ADD COLUMN IF NOT EXISTS counted BOOLEAN;  -- the run is in the counters below
+ALTER TABLE corabase.cron_logs ADD COLUMN IF NOT EXISTS counted BOOLEAN;  -- the run is in the counters below
 
-CREATE INDEX IF NOT EXISTS idx_cron_logs_job ON cora.cron_logs(job_id, started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_cron_logs_started ON cora.cron_logs(started_at);
-CREATE INDEX IF NOT EXISTS idx_cron_logs_uncounted ON cora.cron_logs(job_id, started_at DESC) WHERE counted IS NULL;
+CREATE INDEX IF NOT EXISTS idx_cron_logs_job ON corabase.cron_logs(job_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_cron_logs_started ON corabase.cron_logs(started_at);
+CREATE INDEX IF NOT EXISTS idx_cron_logs_uncounted ON corabase.cron_logs(job_id, started_at DESC) WHERE counted IS NULL;
 
-CREATE TABLE IF NOT EXISTS cora.cron_job_state (
+CREATE TABLE IF NOT EXISTS corabase.cron_job_state (
     job_id            TEXT PRIMARY KEY,
     enabled           BOOLEAN,       -- NULL: follow the job's own `enabled`
     updated_at        TIMESTAMPTZ,   -- when `enabled` was last set, and by whom

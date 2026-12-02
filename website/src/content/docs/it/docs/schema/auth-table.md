@@ -1,5 +1,5 @@
 ---
-sourceHash: c06ffab3347806f7
+sourceHash: e7d5f04505062ede
 title: La tabella utenti
 sidebar_label: Tabella utenti
 description: "defineAuthTable dichiara la tabella in cui auth memorizza gli utenti: le colonne necessarie ad auth, un criterio di auto-lettura, colonne di privilegio per soli amministratori e il modello di accesso — ruoli, ambiti dell'app, chiavi personali e hook del ciclo di vita dell'utente."
@@ -73,21 +73,21 @@ riferimento a ciascuna colonna di auth, dichiarata o meno.
 
 Dichiararne una è facoltativo. L'autenticazione integrata ha sempre esattamente
 una tabella utenti: in assenza di `defineAuthTable`, auth mantiene i suoi utenti
-in `cora.users` e il server serve quella tabella come tabella di auth. Gli
+in `corabase.users` e il server serve quella tabella come tabella di auth. Gli
 utenti sono quindi una collection nell'admin come qualsiasi altra tabella, con
 le azioni di una tabella utenti dichiarata, e solo gli admin possono leggerla o
 scriverla. Vale sia per un progetto che dichiara le sue tabelle sia per uno le
 cui tabelle vengono lette dal database.
 
 Se il progetto ha già una tabella chiamata `users` (in qualsiasi schema) che non
-è la sua tabella di auth, `cora.users` non viene servita come tabella e
+è la sua tabella di auth, `corabase.users` non viene servita come tabella e
 l'avvio lo segnala. L'accesso funziona comunque; dichiara tu la tabella utenti,
 con un altro slug, per gestire gli utenti come collection.
 
 Per aggiungere colonne, ruoli o hook, dichiarala: parti dal file
 `backend/schema/users.ts` dello scaffold oppure esegui
 `cora schema introspect --users` su un database che contiene già
-`cora.users`. Entrambi corrispondono alla tabella creata da auth (una chiave
+`corabase.users`. Entrambi corrispondono alla tabella creata da auth (una chiave
 `text` e tutte le colonne di auth), quindi `db push` non vi apporta modifiche e
 una migrazione generata con `db generate` la crea con `IF NOT EXISTS`.
 Dopodiché, aggiungi le tue colonne.

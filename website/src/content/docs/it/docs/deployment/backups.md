@@ -1,5 +1,5 @@
 ---
-sourceHash: 0a03080282c7230d
+sourceHash: 3fc905d7cbca2f1d
 title: Backup e ripristino
 sidebar_label: Backup
 description: Esegui, pianifica, elenca e ripristina i backup del database con pg_dump — cosa contiene un backup, il file dei ruoli associato e l'unico elemento non coperto, ovvero i file caricati.
@@ -92,10 +92,10 @@ binario specifico di `pg_dumpall`.
 
 ### Cosa contiene
 
-Tutto il database, compreso lo schema `cora`. Tale schema contiene ogni
-account utente e il resto dell'autenticazione, le chiavi API, la cronologia dei record, la coda dei job,
-i log dei cron e le funzioni richiamate dalle policy RLS e dai trigger di change-capture.
-Un dump privo di questo schema non contiene utenti e non può essere ripristinato affatto in un
+<span class="since-badge" data-since="0.42">Dalla 0.42</span> Tutto il database, compresi gli schemi `corabase` e `cora` di Corabase. Il primo contiene ogni
+account utente e il resto dell'autenticazione, le chiavi API, la cronologia dei record, la coda dei job
+e i log dei cron; il secondo le funzioni richiamate dalle policy RLS e dai trigger di change-capture.
+Un dump privo di questi schemi non contiene utenti e non può essere ripristinato affatto in un
 database vuoto: le tabelle che contiene hanno infatti policy che richiamano funzioni
 non presenti.
 
@@ -242,7 +242,7 @@ il ripristino sostituisce ciò che è contenuto nel backup all'interno di una si
 ciascuno schema creato integralmente dal backup (ad esempio `rebase`), e ogni tabella creata dal backup
 in uno schema non gestito interamente (come `public`), per poi ripristinare il
 dump nella stessa transazione. Prima di chiedere conferma, segnala tutto ciò che verrà eliminato e che non
-è contenuto nel backup, come ad esempio `cora.atlas_schema_revisions` generato da
+è contenuto nel backup, come ad esempio `corabase.atlas_schema_revisions` generato da
 `cora db migrate`, una funzione, un tipo o una sequenza in uno schema sostituito, oppure una
 vista o foreign key altrove che fa riferimento a una delle tabelle del backup. Un ripristino che si interrompe in qualsiasi momento viene annullato con un rollback, lasciando
 il database esattamente nello stato in cui si trovava in precedenza. Il dump viene eseguito tramite `psql`,
@@ -303,7 +303,7 @@ Cosa viene indicato a proposito del job:
   il job in Processi pianificati, e la sua ripresa da tale schermata lo riattiva.
 - Un job rifiutato dallo scheduler per pianificazione, fuso orario o timeout non valido
   viene riportato con la relativa motivazione. Non verrà mai eseguito finché il rispettivo file cron non sarà corretto.
-- Quando la cronologia delle esecuzioni in `cora.cron_logs` non è accessibile, il pannello lo segnala
+- Quando la cronologia delle esecuzioni in `corabase.cron_logs` non è accessibile, il pannello lo segnala
   chiaramente, anziché indicare che il backup non è ancora stato eseguito.
 
 L'elenco viene letto dal processo del server che risponde a `GET /api/admin/backups`,

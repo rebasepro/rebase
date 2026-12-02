@@ -1,5 +1,5 @@
 ---
-sourceHash: 0566eb7e2481737d
+sourceHash: cb87c680c18842a2
 title: Index des points de terminaison
 sidebar_label: Index des points de terminaison
 description: Toutes les routes HTTP montées par un backend Corabase — données, authentification, stockage, administration, méta — avec les conditions d'accès (gates) de chacune et la page associée.
@@ -161,9 +161,9 @@ Tout ce qui se trouve sous `/api/admin` nécessite un scope du plan d'administra
 | `POST` | `/api/admin/schema/reconcile/plan` | `schema:read` | Planifie l'assouplissement de `NOT NULL` et la suppression des colonnes non déclarées nommées dans `drop`, pour la [réconciliation de schéma](/docs/cli/schema/#cora-schema-reconcile) ; n'en applique jamais |
 | `POST` | `/api/admin/schema/reconcile/apply` | `schema:write` | Applique un plan de réconciliation, uniquement si son `digest` correspond au `confirm` envoyé |
 | `POST` | `/api/admin/schema/reload` | `schema:write` | Ré-inspecte PostgreSQL et recharge REST, Realtime, OpenAPI, les politiques de stockage, les webhooks, les rôles et les tâches planifiées à chaud, sans redémarrage |
-| `GET` | `/api/admin/db/tables` | `database:read` | Liste les tables PostgreSQL utilisateur avec colonnes, index, politiques RLS et surcharges `cora.table_meta` |
+| `GET` | `/api/admin/db/tables` | `database:read` | Liste les tables PostgreSQL utilisateur avec colonnes, index, politiques RLS et surcharges `corabase.table_meta` |
 | `POST` | `/api/admin/db/tables` | `database:write` | Crée une table PostgreSQL avec d'éventuelles politiques RLS et métadonnées initiales (`dryRun: true` prévisualise le SQL), puis recharge à chaud |
-| `PATCH` | `/api/admin/db/tables/:table` | `database:write` | Renomme une table, active/désactive le Row Level Security (`rlsEnabled`), ou met à jour les paramètres de surcharge API `cora.table_meta` (`meta` : seules les clés envoyées changent ; `null`, `[]` ou `{}` en efface une), puis recharge à chaud |
+| `PATCH` | `/api/admin/db/tables/:table` | `database:write` | Renomme une table, active/désactive le Row Level Security (`rlsEnabled`), ou met à jour les paramètres de surcharge API `corabase.table_meta` (`meta` : seules les clés envoyées changent ; `null`, `[]` ou `{}` en efface une), puis recharge à chaud |
 | `DELETE` | `/api/admin/db/tables/:table` | `database:write` | Supprime une table PostgreSQL (requiert `{ confirm: "<table>" }` sauf si `dryRun: true`) |
 | `POST` | `/api/admin/db/tables/:table/columns` | `database:write` | Ajoute une colonne à une table PostgreSQL et recharge à chaud |
 | `PATCH` | `/api/admin/db/tables/:table/columns/:column` | `database:write` | Modifie une colonne (renommage, type, possibilité de valeurs nulles, valeur par défaut) et recharge à chaud |
@@ -199,20 +199,20 @@ Tout ce qui se trouve sous `/api/admin` nécessite un scope du plan d'administra
 | `GET` | `/api/admin/db/catalog/extensions` | `database:read` | Extensions proposées par le serveur et celles qui sont installées |
 | `POST` | `/api/admin/db/catalog/extensions/:name` | `database:write` | Installe une extension (`CREATE EXTENSION`) |
 | `DELETE` | `/api/admin/db/catalog/extensions/:name` | `database:write` | Supprime une extension (`DROP EXTENSION`) |
-| `GET` | `/api/admin/storage/policies` | `database:read` | Liste les politiques de stockage déclaratives sans code issues de `cora.storage_policies` |
+| `GET` | `/api/admin/storage/policies` | `database:read` | Liste les politiques de stockage déclaratives sans code issues de `corabase.storage_policies` |
 | `POST` | `/api/admin/storage/policies` | `database:write` | Crée une politique d'accès au stockage déclarative |
 | `PATCH` | `/api/admin/storage/policies/:id` | `database:write` | Met à jour une politique d'accès au stockage déclarative |
 | `DELETE` | `/api/admin/storage/policies/:id` | `database:write` | Supprime une politique d'accès au stockage déclarative |
-| `GET` | `/api/admin/webhooks` | `database:read` | Liste les webhooks de base de données sans code issus de `cora.webhooks` |
+| `GET` | `/api/admin/webhooks` | `database:read` | Liste les webhooks de base de données sans code issus de `corabase.webhooks` |
 | `POST` | `/api/admin/webhooks` | `database:write` | Crée un webhook de base de données |
 | `PATCH` | `/api/admin/webhooks/:id` | `database:write` | Met à jour un webhook de base de données |
 | `DELETE` | `/api/admin/webhooks/:id` | `database:write` | Supprime un webhook de base de données |
 | `POST` | `/api/admin/webhooks/:id/test` | `database:write` | Envoie un test de distribution en direct vers un point de terminaison de webhook configuré |
-| `GET` | `/api/admin/roles` | `users:read` | Liste `admin`, les rôles déclarés dans le code et les rôles créés à l'exécution dans `cora.roles`, avec leurs scopes et leur origine |
+| `GET` | `/api/admin/roles` | `users:read` | Liste `admin`, les rôles déclarés dans le code et les rôles créés à l'exécution dans `corabase.roles`, avec leurs scopes et leur origine |
 | `POST` | `/api/admin/roles` | `users:write` | Crée ou met à jour un rôle défini à l'exécution. Refusé pour un rôle déclaré dans le code, un scope du plan de données ou inconnu, ou un scope non détenu par l'appelant |
 | `PUT` | `/api/admin/roles/:name` | `users:write` | Met à jour un rôle défini à l'exécution, selon les mêmes règles |
 | `DELETE` | `/api/admin/roles/:name` | `users:write` | Supprime un rôle défini à l'exécution dont l'appelant détient tous les scopes |
-| `GET` | `/api/admin/cron/jobs` | `cron:read` | Liste les tâches SQL/HTTP planifiées sans code issues de `cora.cron_jobs` |
+| `GET` | `/api/admin/cron/jobs` | `cron:read` | Liste les tâches SQL/HTTP planifiées sans code issues de `corabase.cron_jobs` |
 | `POST` | `/api/admin/cron/jobs` | `cron:write` | Crée une tâche cron SQL ou HTTP planifiée sans code. Une tâche SQL exécute son instruction avec la propre connexion du serveur, elle nécessite donc également `database:write` |
 | `PATCH` | `/api/admin/cron/jobs/:id` | `cron:write` | Met à jour une tâche cron planifiée sans code ; une tâche SQL, ou le devenant, nécessite également `database:write` |
 | `DELETE` | `/api/admin/cron/jobs/:id` | `cron:write` | Supprime une tâche cron planifiée sans code |
@@ -223,7 +223,7 @@ Tout ce qui se trouve sous `/api/admin` nécessite un scope du plan d'administra
 | `GET` | `/api/admin/schema-editor/unmapped-tables` | `schema:read` | Tables présentes dans la base de données et non déclarées par `backend/schema` : `{ tables: [{ schema, table, rlsEnabled, policies, unimportable? }] }` |
 | `GET` | `/api/admin/schema-editor/unmapped-tables/:schema/:table` | `schema:read` | Description de l'une d'elles : `{ table: { …, descriptor, rlsRaised?, notes } }`, pour « Importer une table existante ». `404` si inconnue ou déjà déclarée, `400 SCHEMA_EDIT_REFUSED` sans clé primaire |
 | `GET` | `/api/admin/ui-config` | session | Préférences d'interface de l'espace de travail par table, préférences propres à l'appelant, et indication si l'appelant peut modifier celles de l'espace de travail — voir [Personnaliser une table](/docs/frontend/customize-table/#customizations-ui-configjson-and-preferences) |
-| `PUT` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Fusionne un delta `UiTablePreferences` dans les préférences d'espace de travail d'une table (`replace` remplace). Écrit dans `frontend/src/cms/ui-config.json` si le serveur peut écrire dans la source du projet, sinon dans `cora.ui_preferences` |
+| `PUT` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Fusionne un delta `UiTablePreferences` dans les préférences d'espace de travail d'une table (`replace` remplace). Écrit dans `frontend/src/cms/ui-config.json` si le serveur peut écrire dans la source du projet, sinon dans `corabase.ui_preferences` |
 | `DELETE` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Supprime les préférences d'espace de travail d'une table |
 | `PUT` | `/api/admin/ui-config/user/:slug` | session (une personne) | Les préférences propres de l'appelant pour une table. Une clé d'API n'en a pas : `403 UI_PREFERENCES_NEED_A_PERSON` |
 | `DELETE` | `/api/admin/ui-config/user/:slug` | session (une personne) | Supprime les préférences propres de l'appelant pour une table |

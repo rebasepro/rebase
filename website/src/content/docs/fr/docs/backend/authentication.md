@@ -1,5 +1,5 @@
 ---
-sourceHash: a8616cf359e8bd07
+sourceHash: e374acd04649e3cf
 title: Authentification
 sidebar_label: Authentification
 description: Configurez l'authentification JWT, les fournisseurs OAuth, l'e-mail SMTP, la protection contre les bots et la table des utilisateurs sur le backend Corabase.
@@ -345,19 +345,19 @@ L'inscription envoie par e-mail un lien de vérification au nouveau compte, et l
 
 ## Tables créées automatiquement
 
-Lors du premier démarrage, Corabase provisionne automatiquement le schéma `cora` et les tables suivantes dans la base de données :
+<span class="since-badge" data-since="0.42">Depuis 0.42</span> Lors du premier démarrage, Corabase provisionne automatiquement le schéma `corabase` et les tables suivantes dans la base de données :
 
-- **`cora.users`** — Comptes utilisateurs avec e-mail, hachage du mot de passe, métadonnées et une colonne `roles` de type text[] (les rôles sont stockés sous forme de tableaux de chaînes inline pour optimiser les requêtes et éviter les jointures).
-- **`cora.user_identities`** — Les identités OAuth liées à chaque compte, une ligne par identité de fournisseur.
-- **`cora.refresh_tokens`** — Sessions de longue durée contenant les jetons de rafraîchissement hachés, les agents utilisateurs (user agents) et les adresses IP. Comporte un index unique sur `token_hash`. Une connexion correspond à un `session_id`, partagé par chaque jeton issu de sa rotation ; il n'y a pas de contrainte par appareil, donc deux navigateurs derrière une même adresse représentent deux sessions. Chaque jeton d'une session porte également son niveau d'assurance (`aal`) et la manière dont la connexion a été effectuée (`method`, signalée par `providerId`).
-- **`cora.password_reset_tokens`** — Jetons à usage unique avec expiration pour les flux de récupération de mot de passe.
-- **`cora.magic_link_tokens`** — Jetons à usage unique avec expiration pour la connexion par lien magique.
-- **`cora.mfa_factors`** — Méthodes d'authentification multifacteur enregistrées (ex. secrets TOTP chiffrés en AES-256).
-- **`cora.mfa_challenges`** — Journaux de vérification suivant les tentatives actives de vérification MFA.
-- **`cora.recovery_codes`** — Codes de secours/récupération multifacteur hachés.
-- **`cora.app_config`** — Magasin clé-valeur pour les configurations système.
+- **`corabase.users`** — Comptes utilisateurs avec e-mail, hachage du mot de passe, métadonnées et une colonne `roles` de type text[] (les rôles sont stockés sous forme de tableaux de chaînes inline pour optimiser les requêtes et éviter les jointures).
+- **`corabase.user_identities`** — Les identités OAuth liées à chaque compte, une ligne par identité de fournisseur.
+- **`corabase.refresh_tokens`** — Sessions de longue durée contenant les jetons de rafraîchissement hachés, les agents utilisateurs (user agents) et les adresses IP. Comporte un index unique sur `token_hash`. Une connexion correspond à un `session_id`, partagé par chaque jeton issu de sa rotation ; il n'y a pas de contrainte par appareil, donc deux navigateurs derrière une même adresse représentent deux sessions. Chaque jeton d'une session porte également son niveau d'assurance (`aal`) et la manière dont la connexion a été effectuée (`method`, signalée par `providerId`).
+- **`corabase.password_reset_tokens`** — Jetons à usage unique avec expiration pour les flux de récupération de mot de passe.
+- **`corabase.magic_link_tokens`** — Jetons à usage unique avec expiration pour la connexion par lien magique.
+- **`corabase.mfa_factors`** — Méthodes d'authentification multifacteur enregistrées (ex. secrets TOTP chiffrés en AES-256).
+- **`corabase.mfa_challenges`** — Journaux de vérification suivant les tentatives actives de vérification MFA.
+- **`corabase.recovery_codes`** — Codes de secours/récupération multifacteur hachés.
+- **`corabase.app_config`** — Magasin clé-valeur pour les configurations système.
 
-Les jetons qui expirent — liens de réinitialisation, liens magiques et codes par e-mail, jetons de rafraîchissement, challenges MFA — sont supprimés une fois par heure après leur expiration. Ce nettoyage s'exécute sur les processus détenteurs des timers (chaque rôle sauf `functions` dans un déploiement scindé, à moins que `CORABASE_CRON_SCHEDULER=false` ne les retire de `api`) et sur une seule instance du parc : chaque heure est revendiquée dans `cora.cron_claims` sous l'identifiant de tâche `corabase:auth:expired-tokens`, comme pour un créneau cron. Avec `cronPersistence: false`, il n'y a pas de table de revendications, et chaque instance de ce type effectue le nettoyage. Un jeton expiré est rejeté lors de sa présentation, que le nettoyage ait tourné ou non ; le nettoyage sert uniquement à empêcher les tables de grossir.
+Les jetons qui expirent — liens de réinitialisation, liens magiques et codes par e-mail, jetons de rafraîchissement, challenges MFA — sont supprimés une fois par heure après leur expiration. Ce nettoyage s'exécute sur les processus détenteurs des timers (chaque rôle sauf `functions` dans un déploiement scindé, à moins que `CORABASE_CRON_SCHEDULER=false` ne les retire de `api`) et sur une seule instance du parc : chaque heure est revendiquée dans `corabase.cron_claims` sous l'identifiant de tâche `corabase:auth:expired-tokens`, comme pour un créneau cron. Avec `cronPersistence: false`, il n'y a pas de table de revendications, et chaque instance de ce type effectue le nettoyage. Un jeton expiré est rejeté lors de sa présentation, que le nettoyage ait tourné ou non ; le nettoyage sert uniquement à empêcher les tables de grossir.
 
 ## Amorçage du premier utilisateur (Bootstrap)
 

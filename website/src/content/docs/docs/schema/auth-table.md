@@ -69,20 +69,20 @@ the users table itself may also name every auth column, declared or not.
 ## Without a users table
 
 Declaring one is optional. Built-in auth always has exactly one users table:
-with no `defineAuthTable`, auth keeps its users in `cora.users` and the
+with no `defineAuthTable`, auth keeps its users in `corabase.users` and the
 server serves that table as the auth table. Users are then a collection in the
 admin like any other table, with the actions a declared users table gets, and
 only admins can read or write it. This holds for a project that declares its
 tables and for one whose tables are read from the database.
 
 If the project already has a table called `users` (in any schema) that is not
-its auth table, `cora.users` is not served as a table, and the boot says so.
+its auth table, `corabase.users` is not served as a table, and the boot says so.
 Sign-in still works; declare the users table yourself, under another slug, to
 manage users as a collection.
 
 To add columns, roles or hooks, declare it: start from the scaffold's
 `backend/schema/users.ts`, or run `cora schema introspect --users` against a
-database that already has `cora.users`. Both match the table auth creates (a
+database that already has `corabase.users`. Both match the table auth creates (a
 `text` key and every auth column), so `db push` changes nothing in it, and a
 migration from `db generate` creates it with `IF NOT EXISTS`. Then add your own
 columns.

@@ -1,5 +1,5 @@
 ---
-sourceHash: e655e231f7cb898d
+sourceHash: 98ecafb9cbc1c64f
 title: Datenbank-Branching
 sidebar_label: Branching
 description: Erstellen Sie isolierte Datenbank-Branches für Entwicklung, Staging und Tests mithilfe von PostgreSQLs CREATE DATABASE ... TEMPLATE – sofortige, originalgetreue Kopien ohne Ausfallzeiten.
@@ -73,12 +73,12 @@ In PostgreSQL selbst gibt es keinen Weg daran vorbei; `CREATE DATABASE ... TEMPL
 
 ## Metadaten-Schema
 
-Branch-Konfigurationen werden in der Standarddatenbank in der Tabelle `cora.branches` gespeichert, die während des Bootstrappings bereitgestellt wird:
+Branch-Konfigurationen werden in der Standarddatenbank in der Tabelle `corabase.branches` gespeichert, die während des Bootstrappings bereitgestellt wird:
 
 ```sql
 CREATE SCHEMA IF NOT EXISTS cora;
 
-CREATE TABLE IF NOT EXISTS cora.branches (
+CREATE TABLE IF NOT EXISTS corabase.branches (
     name         TEXT PRIMARY KEY,              -- Branch name as given (letters, digits, underscores, hyphens)
     db_name      TEXT NOT NULL UNIQUE,          -- Actual PostgreSQL database name (prefixed with 'rb_')
     parent_db    TEXT NOT NULL,                 -- Source database cloned from
@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS cora.branches (
 );
 ```
 
-Ein Server, der auf einem Branch läuft, verwaltet Branches in der Datenbank, aus der der Branch kopiert wurde. Das eigene `cora.branches` des Branches ist lediglich ein Snapshot, der erstellt wurde, bevor seine Zeile geschrieben wurde. Daher setzt `cora dev` bei einem [umgeschalteten](#cli-integration) Checkout `CORABASE_BRANCH_PARENT_DATABASE` auf die Datenbank, die in `.env` angegeben ist. Ein Server mit dieser Variablen liest und schreibt die Registry dort und kopiert neue Branches standardmäßig von dort. Der Branches-Bereich von Studio listet auf einem Branch die Branches der Hauptdatenbank auf, einschließlich des aktuellen, und ein dort erstellter Branch wird von `cora db branch list` angezeigt.
+Ein Server, der auf einem Branch läuft, verwaltet Branches in der Datenbank, aus der der Branch kopiert wurde. Das eigene `corabase.branches` des Branches ist lediglich ein Snapshot, der erstellt wurde, bevor seine Zeile geschrieben wurde. Daher setzt `cora dev` bei einem [umgeschalteten](#cli-integration) Checkout `CORABASE_BRANCH_PARENT_DATABASE` auf die Datenbank, die in `.env` angegeben ist. Ein Server mit dieser Variablen liest und schreibt die Registry dort und kopiert neue Branches standardmäßig von dort. Der Branches-Bereich von Studio listet auf einem Branch die Branches der Hauptdatenbank auf, einschließlich des aktuellen, und ein dort erstellter Branch wird von `cora db branch list` angezeigt.
 
 ---
 
@@ -148,7 +148,7 @@ const info = await admin.getBranchInfo("feature_oauth");
 
 ### Einen Branch löschen
 
-Löscht (droppt) die Zieldatenbank vom Server und bereinigt deren Eintrag in der Metadaten-Tabelle `cora.branches`.
+Löscht (droppt) die Zieldatenbank vom Server und bereinigt deren Eintrag in der Metadaten-Tabelle `corabase.branches`.
 
 ```typescript
 await admin.deleteBranch("feature_oauth");

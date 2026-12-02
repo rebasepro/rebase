@@ -1,5 +1,5 @@
 ---
-sourceHash: 0a03080282c7230d
+sourceHash: 3fc905d7cbca2f1d
 title: Backups e restauração
 sidebar_label: Backups
 description: Crie, agende, liste e restaure backups de banco de dados com pg_dump — o que um backup contém, o arquivo de roles que o acompanha e a única coisa que ele não cobre, seus arquivos enviados.
@@ -91,10 +91,10 @@ binário `pg_dumpall` específico.
 
 ### O que está incluído
 
-Todo o banco de dados, incluindo o schema `cora`. Esse schema contém todas as
-contas de usuário e o restante da autenticação, chaves de API, histórico de registros, a fila de jobs,
-logs de cron e as funções que suas políticas RLS e triggers de captura de alterações
-chamam. Um dump sem ele não contém usuários e não pode ser restaurado de forma alguma em um banco de
+<span class="since-badge" data-since="0.42">A partir do 0.42</span> Todo o banco de dados, incluindo os schemas `corabase` e `cora` do Corabase. O primeiro contém todas as
+contas de usuário e o restante da autenticação, chaves de API, histórico de registros, a fila de jobs
+e os logs de cron; o segundo, as funções que suas políticas RLS e triggers de captura de alterações
+chamam. Um dump sem eles não contém usuários e não pode ser restaurado de forma alguma em um banco de
 dados vazio: as tabelas que ele contém possuem políticas que chamam funções
 que ele não possui.
 
@@ -237,7 +237,7 @@ Com `--clean`, a restauração substitui o conteúdo mantido pelo backup em uma 
 schema que o backup cria (por exemplo, `rebase`) e cada tabela que o backup
 cria em um schema que ele não recria por inteiro (`public`), com `CASCADE`, e em seguida restaura o
 dump na mesma transação. Antes de pedir confirmação, ela lista o que será removido que o
-backup não contém, como `cora.atlas_schema_revisions` de
+backup não contém, como `corabase.atlas_schema_revisions` de
 `cora db migrate`, uma função, tipo ou sequência em um schema substituído, ou uma
 view ou chave estrangeira em outro local que faça referência a uma das tabelas do backup. Uma restauração que falhe em qualquer ponto sofre rollback, e é informado que
 o banco de dados mantém o estado que tinha antes. Ela executa o dump por meio do `psql`, que
@@ -298,7 +298,7 @@ O que ele exibe sobre o job:
   job em Tarefas agendadas, e retomá-lo por lá o ativa novamente.
 - Um job que o agendador recusou, por agendamento inválido, fuso horário ou timeout,
   é reportado com o motivo. Ele nunca é executado até que seu arquivo de cron seja corrigido.
-- Quando o histórico de execução em `cora.cron_logs` não puder ser lido, o painel informa
+- Quando o histórico de execução em `corabase.cron_logs` não puder ser lido, o painel informa
   isso, em vez de dizer que o backup ainda não foi executado.
 
 A lista é lida pelo processo do servidor que responde a `GET /api/admin/backups`,

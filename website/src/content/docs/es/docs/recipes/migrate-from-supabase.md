@@ -1,5 +1,5 @@
 ---
-sourceHash: c4f6a3df4e60932a
+sourceHash: f0176df33e571c44
 title: "Receta: Migración desde Supabase"
 sidebar_label: Migración desde Supabase
 description: "Mueve un proyecto de Supabase a Corabase: introspecciona el esquema, aplica los objetos SQL que no son tablas, copia los datos manteniendo los ID de usuario, migra las edge functions y despliega, todo desde la CLI."
@@ -31,7 +31,7 @@ cora schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
 | una política únicamente `TO service_role` | descartada: el código del servidor se ejecuta en el propio contexto del servidor |
 | índices simples | los `indexes` de la tabla |
 
-Las columnas de ID de usuario se convierten en `text` porque `cora.users.id` y `cora.uid()` son de tipo texto: una columna `uuid` comparada con `cora.uid()` en una política fallará.
+Las columnas de ID de usuario se convierten en `text` porque `corabase.users.id` y `cora.uid()` son de tipo texto: una columna `uuid` comparada con `cora.uid()` en una política fallará.
 
 La ejecución finaliza con una lista de lo que **no** se transfirió (funciones, disparadores, extensiones, restricciones CHECK, otros índices, claves foráneas compuestas) y escribe el SQL de cada uno en `backend/sql/_introspected-left-behind.sql`, un borrador que `cora db push` no aplicará hasta que le cambies el nombre.
 
@@ -45,14 +45,14 @@ cora db push
 
 ## 3. Aplicar los objetos SQL
 
-Edita `backend/sql/_introspected-left-behind.sql` del mismo modo en que se editaron las tablas: `auth.uid()` → `cora.uid()`, `auth.users` → `cora.users`, sin `GRANT … TO anon, authenticated`. Las funciones que llamaban a `pg_net` funcionan mejor como una [función personalizada](/docs/backend/custom-functions/). Asegúrate de que cada instrucción sea segura de volver a ejecutar (`DROP TRIGGER IF EXISTS` antes de cada `CREATE TRIGGER`), luego renombra el archivo eliminando el `_` inicial y haz push:
+Edita `backend/sql/_introspected-left-behind.sql` del mismo modo en que se editaron las tablas: `auth.uid()` → `cora.uid()`, `auth.users` → `corabase.users`, sin `GRANT … TO anon, authenticated`. Las funciones que llamaban a `pg_net` funcionan mejor como una [función personalizada](/docs/backend/custom-functions/). Asegúrate de que cada instrucción sea segura de volver a ejecutar (`DROP TRIGGER IF EXISTS` antes de cada `CREATE TRIGGER`), luego renombra el archivo eliminando el `_` inicial y haz push:
 
 ```bash
 mv backend/sql/_introspected-left-behind.sql backend/sql/introspected.sql
 cora db push
 ```
 
-`cora db push` aplica cada archivo `.sql` de `backend/sql` en orden alfabético, después de las tablas y antes de las políticas, y registra cada uno mediante su hash en `cora.sql_files`, de modo que un archivo solo se vuelve a ejecutar si cambia. Un despliegue los aplica de la misma manera (paso 8).
+`cora db push` aplica cada archivo `.sql` de `backend/sql` en orden alfabético, después de las tablas y antes de las políticas, y registra cada uno mediante su hash en `corabase.sql_files`, de modo que un archivo solo se vuelve a ejecutar si cambia. Un despliegue los aplica de la misma manera (paso 8).
 
 Una función que el navegador llamaba con `supabase.rpc('fn')` se declara con [`defineRpc`](/docs/backend/rpc/), junto a las tablas. Luego se expone en `POST /api/rpc/<name>` y se ejecuta como el invocador bajo seguridad a nivel de fila, de modo que una función `SECURITY DEFINER` se comporta igual que en Supabase:
 

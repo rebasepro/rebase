@@ -1,5 +1,5 @@
 ---
-sourceHash: 613a99e6d6b09cdb
+sourceHash: 9204c470efb3c493
 title: Auto-hospedagem
 sidebar_label: Auto-hospedagem
 description: Execute o Corabase em qualquer lugar com a imagem oficial de runtime e o bundle do seu projeto — Docker Compose, Fly, Railway ou uma VPS comum.
@@ -187,7 +187,7 @@ apenas lê o que já existe:
 - **Tabelas de autenticação ou colunas lidas pela autenticação ausentes:** a inicialização é recusada e
   cada item é listado.
 - **A role da requisição tem acesso a uma tabela do framework**, como
-  `cora.refresh_tokens` ou `cora.api_keys`: a inicialização é recusada e exibe o
+  `corabase.refresh_tokens` ou `corabase.api_keys`: a inicialização é recusada e exibe o
   `REVOKE` a ser executado. Uma inicialização com provisionamento ativado revoga esses privilégios por conta própria.
   Com o provisionamento desativado, nada faz isso.
 - **Uma tabela opcional ausente** (chaves de API, chaves de idempotência, reivindicações de cron,

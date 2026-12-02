@@ -1,5 +1,5 @@
 ---
-sourceHash: 0aa1643da63441ed
+sourceHash: 11f429dc28e480eb
 title: Geräte-Anmeldung
 sidebar_label: Geräte-Anmeldung
 description: "Ermöglichen Sie einem Terminal oder einem anderen Gerät ohne Browser die Anmeldung über einen Browser: ein kurzer Code, ein Link und die Bestätigung durch einen angemeldeten Benutzer. RFC 8628 Device Authorization Grant, wie er von cora cloud login verwendet wird."
@@ -66,7 +66,7 @@ Was für Sicherheit sorgt:
   kann nur über eine `aal2`-Sitzung bestätigen, und die Sitzung des Geräts erhält
   dieselbe Stufe wie die Sitzung, die sie bestätigt hat.
 - **Zehn Minuten, einmalig entschieden, einmalig ausgegeben.** Der Geräte-Code wird
-  gehasht in `cora.auth_device_logins` gespeichert, gesperrt für die RLS-Rolle.
+  gehasht in `corabase.auth_device_logins` gespeichert, gesperrt für die RLS-Rolle.
 - **Eine Bestätigung endet mit den Sitzungen des Kontos.** Bis das Gerät sie
   abholt, ist eine Bestätigung ein Credential. Ein globales Abmelden (überall
   abmelden), eine Passwortänderung oder ein -reset sowie der erste Nachweis einer

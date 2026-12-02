@@ -1,5 +1,5 @@
 ---
-sourceHash: e35e6e614f4d81cc
+sourceHash: d45abce3c626dc3e
 title: Sécurité au niveau des lignes
 sidebar_label: Sécurité au niveau des lignes
 description: "Chaque table déclare sa posture rls — admin-only, inherit ou une liste de règles — et Corabase la compile en politiques de sécurité au niveau des lignes Postgres. Formes de règles, conditions raccourcies, defaultRls et verrouillage par défaut."
@@ -348,7 +348,9 @@ export const tasks = defineTable("tasks", {
 Avant la 0.40, ces fonctions vivaient dans le schéma `rebase`, et `rebase.uid()` et ses
 sœurs fonctionnent toujours : le SQL brut d'une règle est réécrit en `cora.*` à la
 compilation, et une base passée à la 0.40 garde `rebase` comme schéma de compatibilité
-fait d'enveloppes, pour le SQL écrit en dehors de vos tables. Voir
+fait d'enveloppes, pour le SQL écrit en dehors de vos tables. Dans une règle, une table se nomme
+`corabase.<table>` (les tables du framework, et les vôtres déclarées dans son schéma) ;
+`cora.<table>` et `rebase.<table>` sont réécrits vers ce nom. Voir
 [Passer de la 0.39 à la 0.40](/docs/upgrading/0-39-to-0-40/).
 
 Le SQL brut est appliqué uniquement par Postgres : le CMS ne peut pas l'évaluer.

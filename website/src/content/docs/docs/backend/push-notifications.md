@@ -42,7 +42,7 @@ await initializeCorabaseBackend({
 });
 ```
 
-That creates the `cora.push_subscriptions` table at boot and mounts the
+That creates the `corabase.push_subscriptions` table at boot and mounts the
 routes under `/api/push`.
 
 ### Keys
@@ -276,7 +276,7 @@ export default defineCron({
 ```
 
 When a browser unsubscribes or its push service drops it, its row in
-`cora.push_subscriptions` goes, and `sendToSubscriptions` skips an id it no
+`corabase.push_subscriptions` goes, and `sendToSubscriptions` skips an id it no
 longer has. Your own row stays until you remove it. Compare against
 `subscriptionsOf(userId)` when you tidy up.
 
@@ -317,7 +317,7 @@ await initializeCorabaseBackend({
 
 ## The table
 
-`cora.push_subscriptions` has one row per browser: `id` (a hash of the
+`corabase.push_subscriptions` has one row per browser: `id` (a hash of the
 endpoint), `user_id`, `endpoint`, the browser's `p256dh` and `auth` keys, `lang`,
 `user_agent`, `created_at`, `updated_at` and `last_sent_at`.
 

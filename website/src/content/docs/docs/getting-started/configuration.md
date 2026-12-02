@@ -254,7 +254,7 @@ image. A project that has ejected owns these decisions in its own code instead.
 | `CORABASE_STUDIO_DIR` | Directory containing the prebuilt admin panel served at `/_studio`. Defaults to `/studio` in the container image. | `/studio` |
 | `CORABASE_HISTORY` | Record [entity change history](/docs/backend/history). | `true` |
 | `CORABASE_COMPRESSION` | gzip/brotli responses. | `true` |
-| `CORABASE_PUSH` | `true` turns on [push notifications](/docs/backend/push-notifications/): the `/api/push` routes, the `cora.push_subscriptions` table and `corabase.push`. | `false` |
+| `CORABASE_PUSH` | `true` turns on [push notifications](/docs/backend/push-notifications/): the `/api/push` routes, the `corabase.push_subscriptions` table and `corabase.push`. | `false` |
 | `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` | The VAPID key pair push messages are signed with. Outside production a pair is generated and kept in `.corabase-dev-secrets.json` when unset; in production push stays off without them. | — |
 | `CORABASE_VAPID_SUBJECT` | A `mailto:` address or `https://` URL the push services can contact. Defaults to the origin of an `https` `CORABASE_PUBLIC_URL`. | — |
 | `CORABASE_MAX_BODY_SIZE` | Maximum request body, **in bytes** (`10485760`, not `10MB` — a value that is not a number refuses to boot rather than silently removing the limit). `0` turns the limit off. | `10485760` (10 MiB) |

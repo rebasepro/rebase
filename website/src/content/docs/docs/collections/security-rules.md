@@ -323,7 +323,8 @@ export const tasks = defineTable("tasks", {
 Before 0.40 these lived in the `rebase` schema, and `rebase.uid()` and its siblings still
 work: raw SQL in a rule is rewritten to `cora.*` when it compiles, and a database moved
 to 0.40 keeps `rebase` as a compatibility schema of wrappers, for SQL written outside your
-tables. See [Upgrading 0.39 → 0.40](/docs/upgrading/0-39-to-0-40/).
+tables. A table is named `corabase.<table>` in a rule (the framework's tables, and yours
+declared in its schema); `cora.<table>` and `rebase.<table>` are rewritten to it. See [Upgrading 0.39 → 0.40](/docs/upgrading/0-39-to-0-40/).
 
 Raw SQL is enforced by Postgres alone: the CMS cannot evaluate it. Prefer a
 shorthand or a structured condition wherever one can say the same thing.

@@ -1,5 +1,5 @@
 ---
-sourceHash: e67486f824f18b3f
+sourceHash: 80a3357a148e53b8
 title: Realtime & WebSocket
 sidebar_label: Realtime
 description: Echtzeit-Datensynchronisierung, Broadcast-Kanäle und Presence-Tracking über WebSocket.
@@ -411,12 +411,12 @@ Ein Kanal wird von demjenigen erstellt, der ihn benennt. Wenn ein Client seine e
 
 ### Speicherung
 
-Aufbewahrte Kanäle verwenden zwei Tabellen im Schema `cora`, die beim Start automatisch angelegt werden, sobald mindestens eine Regel konfiguriert ist:
+<span class="since-badge" data-since="0.42">Seit 0.42</span> Aufbewahrte Kanäle verwenden zwei Tabellen im Schema `corabase`, die beim Start automatisch angelegt werden, sobald mindestens eine Regel konfiguriert ist:
 
 | Tabelle                   | Inhalt                                                          |
 |---------------------------|-----------------------------------------------------------------|
-| `cora.channel_messages` | Die aufbewahrten Nachrichten, indiziert nach `(channel, seq)`   |
-| `cora.channel_cursors`  | Die höchste pro Kanal vergebene Sequenznummer                   |
+| `corabase.channel_messages` | Die aufbewahrten Nachrichten, indiziert nach `(channel, seq)`   |
+| `corabase.channel_cursors`  | Die höchste pro Kanal vergebene Sequenznummer                   |
 
 Das Bereinigen (Pruning) erfolgt beim Eintreffen von Nachrichten, gedrosselt pro Kanal, sodass die Kosten eher der verstrichenen Zeit als dem Schreibvolumen folgen. Es werden ausschließlich Zeilen aus `channel_messages` entfernt – Cursor werden unbegrenzt aufbewahrt (sie belegen eine kleine Zeile pro Kanal), da ein Neustart der Kanal-Sequenz die Bedeutung des gespeicherten Wiederaufsetzpunkts eines Clients verändern würde.
 

@@ -43,7 +43,7 @@ The SQL a table declaration cannot say (functions, triggers, CHECK
 constraints, grants) goes in `backend/sql/*.sql`. The push applies those files
 in name order, after the tables and views and before the policies, so a policy
 may call a function a file defines. Each file is recorded by name and hash in
-`cora.sql_files` and runs again only when it changes, in its own transaction:
+`corabase.sql_files` and runs again only when it changes, in its own transaction:
 a file that fails is rolled back and stops the push. Write files that are safe
 to run again (`CREATE OR REPLACE FUNCTION`, `DROP TRIGGER IF EXISTS` before
 `CREATE TRIGGER`). A file whose name starts with `_` is a draft and is not
@@ -52,7 +52,7 @@ would apply.
 
 A deploy applies the same files: `cora build` carries them in the bundle, and
 the server's boot runs each new or changed one after the tables and auth and
-before the policies, recorded in the same `cora.sql_files`. Each file's
+before the policies, recorded in the same `corabase.sql_files`. Each file's
 transaction takes one advisory lock first, so several instances starting
 together, or a push during a deploy, run each file once. A file may run for
 15 minutes. A file that fails stops the boot and names the file. `cora dev` applies them at boot too. An
@@ -279,31 +279,39 @@ database. See [Running on an existing or shared database](/docs/deployment/exist
 
 ### `cora db schema-rename`
 
-Move a database from the pre-0.40 `rebase` schema to `cora` on its own, or back:
+<span class="since-badge" data-since="0.42">Since 0.42</span> Bring a database to the current layout on its own — the pre-0.40 `rebase`
+schema to `cora`, and the tables from `cora` to `corabase` — or back, one step
+per run:
 
 ```bash
-cora db schema-rename [--revert] [--yes]
+cora db schema-rename [--revert] [--yes] [--database-url <url>]
 ```
 
-A provisioning boot, `cora db push` and `cora db migrate` already make the move the
-first time they meet a database; this is the same move for a deployment whose
-servers do not provision (`CORABASE_PROVISION=false`). It renames the schema in
-one transaction and builds the `rebase` compatibility schema; it first checks that
-`cora_user` exists or can be created, and refuses with the SQL to run when it
-cannot, before changing anything. On a database already on `cora` it only brings
-the compatibility schema up to date.
+A provisioning boot, `cora db push` and `cora db migrate` already make the moves
+the first time they meet a database; this is the same thing for a deployment
+whose servers do not provision (`CORABASE_PROVISION=false`), or whose connection
+role may not. Each move runs in one transaction. The `rebase` → `cora` move
+builds the `rebase` compatibility schema, after checking that `cora_user` exists
+or can be created. The table move moves every table, view, sequence and type to
+`corabase`, rewrites the function bodies that named them as `cora.<table>`, and
+leaves a view `cora.<table>` per table. When the role may not do it, it refuses
+before changing anything and prints the SQL for an owner to run. On a database
+already on the current layout it only brings the compatibility names up to date.
 
-`--revert` is the way back, for a rollback to 0.39: it drops the compatibility
-schema (refused, naming them, if anything of yours depends on it), renames `cora`
-to `rebase`, lowers the auth schema stamp to 2 and puts back the request roles the
-previous release recorded, in one transaction. Stop every 0.40 server first — one
-started afterwards moves the database forward again. On a terminal it asks first;
-with no terminal it refuses without `--yes`. See
-[Upgrading 0.39 → 0.40](/docs/upgrading/0-39-to-0-40/).
+`--revert` is the way back, one step per run. From the current layout it drops
+the `cora.<table>` views (refused, naming them, if anything of yours depends on
+one), moves the tables back to `cora`, rewrites the function bodies, lowers the
+auth schema stamp to 3 and drops `corabase`: the layout of 0.41. Run again, for
+a rollback to 0.39, it drops the `rebase` compatibility schema, renames `cora` to
+`rebase`, lowers the stamp to 2 and puts back the request roles the previous
+release recorded. Stop every newer server first — one started afterwards moves
+the database forward again. On a terminal it asks first; with no terminal it
+refuses without `--yes`. See [Upgrading 0.41 → next](/docs/upgrading/0-41-to-next/)
+and [Upgrading 0.39 → 0.40](/docs/upgrading/0-39-to-0-40/).
 
 ### `cora db provision --print`
 
-Print the SQL that sets up the request role(s) for this database, for a
+<span class="since-badge" data-since="0.42">Since 0.42</span> Print the SQL that sets up the request role(s) for this database, for a
 database administrator to run:
 
 ```bash
@@ -312,7 +320,7 @@ cora db provision --print > request-role.sql
 
 For each request role it prints the statements that create the role, give the
 connection role the right to switch to it, and, under the default
-`grants: "schema"`, grant it the `public` and `cora` schemas. The roles are
+`grants: "schema"`, grant it the `public`, `corabase` and `cora` schemas. The roles are
 `CORABASE_RLS_REQUEST_ROLE` when it is set, else the ones a boot recorded in the
 database, else `cora_user`. The explanation is written as SQL comments, so
 the output runs as it is. It reads the connection role and runs nothing else.
@@ -320,6 +328,8 @@ the output runs as it is. It reads the connection role and runs nothing else.
 are created by a DBA or by infrastructure code.
 
 ### `cora db branch`
+
+<span class="since-badge" data-since="0.42">Since 0.42</span>
 
 ```bash
 cora db branch create <name>
@@ -344,7 +354,7 @@ past an age you name. It asks before removing anything unless you pass `--yes`.
 With no terminal to ask on, such as in CI, it removes nothing, says to
 pass `--yes`, and exits 1.
 `list` and `info` only read: a database no branch was made on has none, and
-they create no `cora` schema there.
+they create no `corabase` schema there.
 
 `diff` shows what a branch changed against the database it was made from:
 tables, columns, constraints, indexes, triggers, RLS policies, enum types,

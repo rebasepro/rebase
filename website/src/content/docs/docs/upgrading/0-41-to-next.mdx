@@ -2,7 +2,7 @@
 slug: docs/upgrading/0-41-to-next
 title: Upgrading 0.41 to the next release
 sidebar_label: 0.41 → next
-description: The breaking changes the next release carries for an app on 0.41 — rls-check's JSON output, the metric names, the MCP tool names, classifyTable and the built-in adapter id say corabase, and the runtime image is corabase/server.
+description: The breaking changes the next release carries for an app on 0.41 — the framework's tables move to the corabase schema, rls-check's JSON output, the metric names, the MCP tool names, classifyTable and the built-in adapter id say corabase, and the runtime image is corabase/server.
 ---
 
 # Upgrading 0.41 → next
@@ -129,3 +129,83 @@ being taken.
 
 **What to do:** compare against `"corabase-builtin"`, or accept both while you
 run mixed versions.
+
+## 153. The framework's tables are in the corabase schema
+
+**Who this hits:** SQL of your own that changes a framework table, or a table
+your project declares in the framework's schema (`schema: "cora"`, or
+`schema: "rebase"` from before 0.40), by name: a migration file, a psql script,
+a `backend/sql` file run outside Corabase, an infrastructure tool.
+
+**What changed:** the tables live in a schema named `corabase`; the SQL helper
+API stays in `cora`. `cora.uid()`, `cora.roles()`, `cora.jwt()`, the RLS
+helpers and the roles (`cora_user`, `cora_admin`) are unchanged, and so is
+every policy that calls them. The first provisioning boot of this release (or
+`cora db push`, `cora db migrate`) moves every table, view, sequence and type
+from `cora` to `corabase` with `ALTER … SET SCHEMA`, in one transaction under
+an advisory lock. Rows, policies, triggers, foreign keys and grants follow the
+tables, because Postgres records them by object, not by name. Function bodies
+are text, so the move rewrites every SQL or plpgsql function that names a moved
+table as `cora.<table>`, wherever it lives, when the connection role owns it.
+A database still on `rebase` makes both moves at once.
+
+Each moved table leaves a view of the same name in `cora`: `cora.users` still
+reads and writes, under the table's own policies (the view is
+`security_invoker`), and so do `rebase.users` and its siblings on a database
+that came from 0.39. A table declared `schema: "cora"` reads as `corabase`, and
+Corabase rewrites `cora.<table>` to `corabase.<table>` in rule SQL, in
+`backend/sql` files and in the SQL your code runs through `corabase.sql()` or
+`getSql(c)`, with a warning naming each statement.
+
+**The symptom you would see:** DDL against the old name fails, because it is a
+view now:
+
+```
+ERROR:  "users" is a view
+```
+
+from `ALTER TABLE cora.users …`, `CREATE INDEX … ON cora.<table>`,
+`TRUNCATE cora.<table>` or `CREATE TRIGGER … ON cora.<table>`. A
+sequence named by string (`nextval('cora.jobs_id_seq')`) has no view and stops
+resolving. Reads and writes through `cora.<table>` keep working, and the boot
+warns, once per start, about each view, policy or function of yours that is
+bound to one of the compatibility views.
+
+**What to do:** name `corabase.<table>` in SQL that changes a table, and in
+everything else when you next touch it; the `cora.<table>` views are deprecated
+and a later release removes them. Change `schema: "cora"` to
+`schema: "corabase"` in `backend/schema/` and run `cora schema generate`. Keep
+`cora.` for the helper functions.
+
+During a rolling deploy a process of 0.41 keeps serving through the views:
+sign-in, reads and writes all work. Its realtime change events for tables that
+moved stop matching until it is replaced (events now name the `corabase`
+schema), and a 0.41 process that restarts after the move refuses to boot. Roll
+the new release out in one go.
+
+If the connection role may not create the `corabase` schema, or does not own
+something that has to move, the boot refuses before changing anything and
+prints the SQL for an owner to run; `cora db schema-rename --database-url
+<owner>` does the same. To go back to 0.41, stop the new release and run
+`cora db schema-rename --revert`: it moves the tables back to `cora` (run it
+again to go on back to `rebase`, for 0.39).
+
+## 154. A bundle built with 0.41 or earlier is refused by this release's image
+
+**Who this hits:** a project deployed as a bundle (Corabase Cloud's managed
+runtime, or `corabase-server` with a built bundle) that has not been rebuilt
+against this release.
+
+**What changed:** the bundle carries its own `@corabase/server-postgres`, and
+one of 0.41 or earlier keeps the tables in `cora` while this runtime looks for
+them in `corabase`. The runtime refuses such a driver before it opens a
+connection, rather than serving empty tables beside the real ones.
+
+**The symptom you would see:** the boot stops with
+
+```
+The database driver @corabase/server-postgres 0.41.0 keeps Corabase's tables in the "cora" schema, and this runtime keeps them in "corabase". Nothing was opened.
+```
+
+**What to do:** rebuild and redeploy the project (`cora build`, or a deploy from
+source). The new build's first boot moves the tables.

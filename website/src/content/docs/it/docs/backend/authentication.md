@@ -1,5 +1,5 @@
 ---
-sourceHash: a8616cf359e8bd07
+sourceHash: e374acd04649e3cf
 title: Autenticazione
 sidebar_label: Autenticazione
 description: Configura l'autenticazione JWT, i provider OAuth, le email SMTP, la protezione dai bot e la tabella degli utenti sul backend di Corabase.
@@ -492,22 +492,22 @@ avvenga solo dopo la conferma. Consulta [Verifica dell'email](/docs/backend/emai
 
 ## Tabelle create automaticamente
 
-Al primo avvio, Corabase crea automaticamente lo schema `cora` e le seguenti tabelle all'interno del database:
+<span class="since-badge" data-since="0.42">Dalla 0.42</span> Al primo avvio, Corabase crea automaticamente lo schema `corabase` e le seguenti tabelle all'interno del database:
 
-- **`cora.users`** — Account utente con email, hash della password, metadati e una colonna `roles` di tipo text[] (i ruoli sono memorizzati come array di testo inline per ottimizzare le query evitando join).
-- **`cora.user_identities`** — Le identità OAuth collegate a ciascun account, con una riga per ogni identità del provider.
-- **`cora.refresh_tokens`** — Sessioni persistenti contenenti l'hash dei refresh token, user agent e indirizzi IP. Include un indice univoco su `token_hash`. A ogni login corrisponde un `session_id`, condiviso da tutti i token generati per rotazione da esso; non essendovi vincoli per dispositivo, due browser differenti associati al medesimo IP costituiscono due sessioni separate. Ciascun token include il livello di garanzia (`aal`) e il metodo impiegato per l'accesso (`method`, restituito da `providerId`).
-- **`cora.password_reset_tokens`** — Token monouso a scadenza impiegati nei flussi di recupero password.
-- **`cora.magic_link_tokens`** — Token monouso a scadenza per l'accesso tramite magic link.
-- **`cora.mfa_factors`** — Metodi di autenticazione a più fattori registrati (es. segreti TOTP cifrati con AES-256).
-- **`cora.mfa_challenges`** — Log di verifica per il tracciamento dei tentativi di autenticazione MFA attivi.
-- **`cora.recovery_codes`** — Codici di backup/recupero multi-fattore salvati in formato hash.
-- **`cora.app_config`** — Tabella chiave-valore per le configurazioni di sistema.
+- **`corabase.users`** — Account utente con email, hash della password, metadati e una colonna `roles` di tipo text[] (i ruoli sono memorizzati come array di testo inline per ottimizzare le query evitando join).
+- **`corabase.user_identities`** — Le identità OAuth collegate a ciascun account, con una riga per ogni identità del provider.
+- **`corabase.refresh_tokens`** — Sessioni persistenti contenenti l'hash dei refresh token, user agent e indirizzi IP. Include un indice univoco su `token_hash`. A ogni login corrisponde un `session_id`, condiviso da tutti i token generati per rotazione da esso; non essendovi vincoli per dispositivo, due browser differenti associati al medesimo IP costituiscono due sessioni separate. Ciascun token include il livello di garanzia (`aal`) e il metodo impiegato per l'accesso (`method`, restituito da `providerId`).
+- **`corabase.password_reset_tokens`** — Token monouso a scadenza impiegati nei flussi di recupero password.
+- **`corabase.magic_link_tokens`** — Token monouso a scadenza per l'accesso tramite magic link.
+- **`corabase.mfa_factors`** — Metodi di autenticazione a più fattori registrati (es. segreti TOTP cifrati con AES-256).
+- **`corabase.mfa_challenges`** — Log di verifica per il tracciamento dei tentativi di autenticazione MFA attivi.
+- **`corabase.recovery_codes`** — Codici di backup/recupero multi-fattore salvati in formato hash.
+- **`corabase.app_config`** — Tabella chiave-valore per le configurazioni di sistema.
 
 I token soggetti a scadenza — link di reset, magic link, codici email, refresh token,
 challenge MFA — vengono rimossi una volta all'ora a seguito del loro termine di validità. La pulizia viene eseguita
 dai processi responsabili della gestione dei timer (tutti i ruoli ad eccezione di `functions` nelle architetture distribuite, salvo che `CORABASE_CRON_SCHEDULER=false` non li escluda da `api`) e
-su una singola istanza del pool: ciascuna finestra oraria viene acquisita nella tabella `cora.cron_claims`
+su una singola istanza del pool: ciascuna finestra oraria viene acquisita nella tabella `corabase.cron_claims`
 con l'identificativo di job `corabase:auth:expired-tokens`, analogamente a un task cron. In presenza di
 `cronPersistence: false` la tabella delle acquisizioni non viene utilizzata, determinando l'esecuzione della pulizia
 su ciascuna istanza idonea. Qualsiasi token scaduto viene rigettato al momento dell'utilizzo a prescindere dall'avvenuta

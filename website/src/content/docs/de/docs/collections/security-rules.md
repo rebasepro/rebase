@@ -1,5 +1,5 @@
 ---
-sourceHash: e35e6e614f4d81cc
+sourceHash: d45abce3c626dc3e
 title: Row-Level-Security
 sidebar_label: Row-Level-Security
 description: "Jede Tabelle deklariert ihre RLS-Grundhaltung – admin-only, inherit oder eine Liste von Regeln – und Corabase kompiliert sie zu Postgres-Row-Level-Security-Policies. Regelformen, Kurzschreibweisen für Bedingungen, defaultRls und was fail-closed ist."
@@ -254,7 +254,9 @@ export const tasks = defineTable("tasks", {
 Vor 0.40 lagen diese Funktionen im Schema `rebase`, und `rebase.uid()` und seine
 Geschwister funktionieren weiter: Raw-SQL in einer Regel wird beim Kompilieren auf `cora.*`
 umgeschrieben, und eine auf 0.40 umgezogene Datenbank behält `rebase` als
-Kompatibilitätsschema mit Wrappern, für SQL, das außerhalb Ihrer Tabellen steht. Siehe
+Kompatibilitätsschema mit Wrappern, für SQL, das außerhalb Ihrer Tabellen steht. Eine Tabelle heißt in einer Regel
+`corabase.<table>` (die Tabellen des Frameworks und Ihre, die in seinem Schema deklariert
+sind); `cora.<table>` und `rebase.<table>` werden darauf umgeschrieben. Siehe
 [Upgrade von 0.39 auf 0.40](/docs/upgrading/0-39-to-0-40/).
 
 Reines SQL wird allein von Postgres durchgesetzt: Das CMS kann es nicht auswerten. Bevorzugen Sie die Kurzschreibweise oder eine strukturierte Bedingung, wo immer sich dasselbe ausdrücken lässt.

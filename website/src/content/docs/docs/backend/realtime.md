@@ -411,12 +411,12 @@ A channel is created by whoever names it. If a client could choose its own histo
 
 ### Storage
 
-Retained channels use two tables in the `cora` schema, created automatically on startup when at least one rule is configured:
+<span class="since-badge" data-since="0.42">Since 0.42</span> Retained channels use two tables in the `corabase` schema, created automatically on startup when at least one rule is configured:
 
 | Table                     | Contents                                                        |
 |---------------------------|-----------------------------------------------------------------|
-| `cora.channel_messages` | The retained messages, keyed by `(channel, seq)`                 |
-| `cora.channel_cursors`  | The highest sequence issued per channel                          |
+| `corabase.channel_messages` | The retained messages, keyed by `(channel, seq)`                 |
+| `corabase.channel_cursors`  | The highest sequence issued per channel                          |
 
 Pruning happens as messages arrive, throttled per channel so cost tracks elapsed time rather than write volume. It only ever removes rows from `channel_messages` — cursors are kept indefinitely (they are one small row per channel), because restarting a channel's sequence would change what a client's saved resume point means.
 

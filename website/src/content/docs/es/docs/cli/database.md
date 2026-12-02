@@ -1,5 +1,5 @@
 ---
-sourceHash: d2ee2226398604bd
+sourceHash: 27192fa60344ccf2
 title: Comandos de Base de Datos
 sidebar_label: Comandos de Base de Datos
 description: Los comandos cora db — push, generate y migrate, copias de seguridad y restauraciones, obtención de copias, la cadena de conexión, la base de datos de desarrollo administrada y ramas.
@@ -44,7 +44,7 @@ El SQL que una declaración de tabla no puede expresar (funciones, disparadores,
 restricciones CHECK, permisos) se ubica en `backend/sql/*.sql`. El comando push aplica
 estos archivos por orden de nombre, después de las tablas y vistas y antes de las
 políticas, de modo que una política pueda llamar a una función que defina un archivo.
-Cada archivo se registra por nombre y hash en `cora.sql_files` y se vuelve a ejecutar
+Cada archivo se registra por nombre y hash en `corabase.sql_files` y se vuelve a ejecutar
 solo cuando cambia, dentro de su propia transacción: si un archivo falla, se revierte y
 detiene el push. Escriba archivos que sean seguros de volver a ejecutar (`CREATE OR REPLACE FUNCTION`,
 `DROP TRIGGER IF EXISTS` antes de `CREATE TRIGGER`). Un archivo cuyo nombre comience
@@ -53,7 +53,7 @@ haya hecho. `--dry-run` lista los archivos que aplicaría.
 
 Un despliegue aplica los mismos archivos: `cora build` los incluye en el bundle, y
 el arranque del servidor ejecuta cada archivo nuevo o modificado después de las tablas
-y la autenticación y antes de las políticas, registrado en el mismo `cora.sql_files`.
+y la autenticación y antes de las políticas, registrado en el mismo `corabase.sql_files`.
 La transacción de cada archivo adquiere primero un bloqueo consultivo (advisory lock),
 de modo que varias instancias que se inicien juntas, o un push durante un despliegue,
 ejecuten cada archivo una sola vez. Un archivo puede ejecutarse hasta por 15 minutos. Un
@@ -280,31 +280,39 @@ base de datos. Consulte [Running on an existing or shared database](/docs/deploy
 
 ### `cora db schema-rename`
 
-Muda una base de datos por sí sola del esquema `rebase` (anterior a la 0.40) a `cora`, o de vuelta:
+<span class="since-badge" data-since="0.42">Desde 0.42</span> Lleva por sí sola una base de datos a la estructura actual —el esquema `rebase`
+(anterior a la 0.40) a `cora`, y las tablas de `cora` a `corabase`— o de vuelta, un
+paso por ejecución:
 
 ```bash
-cora db schema-rename [--revert] [--yes]
+cora db schema-rename [--revert] [--yes] [--database-url <url>]
 ```
 
-Un arranque que aprovisiona, `cora db push` y `cora db migrate` ya hacen la mudanza la
-primera vez que encuentran una base de datos; este es el mismo cambio para un despliegue
-cuyos servidores no aprovisionan (`CORABASE_PROVISION=false`). Renombra el esquema en una
-transacción y crea el esquema de compatibilidad `rebase`; antes comprueba que `cora_user`
-existe o puede crearse, y se niega imprimiendo el SQL que hay que ejecutar cuando no es así,
-antes de cambiar nada. En una base de datos que ya está en `cora` solo pone al día el
-esquema de compatibilidad.
+Un arranque que aprovisiona, `cora db push` y `cora db migrate` ya hacen las mudanzas la
+primera vez que encuentran una base de datos; esto es lo mismo para un despliegue cuyos
+servidores no aprovisionan (`CORABASE_PROVISION=false`), o cuyo rol de conexión no puede
+hacerlo. Cada mudanza se ejecuta en una transacción. La mudanza `rebase` → `cora` crea el
+esquema de compatibilidad `rebase`, tras comprobar que `cora_user` existe o puede crearse.
+La mudanza de las tablas mueve cada tabla, vista, secuencia y tipo a `corabase`, reescribe
+los cuerpos de las funciones que las nombraban como `cora.<table>` y deja una vista
+`cora.<table>` por tabla. Cuando el rol no puede hacerlo, se niega antes de cambiar nada e
+imprime el SQL para que lo ejecute un propietario. En una base de datos que ya está en la
+estructura actual solo pone al día los nombres de compatibilidad.
 
-`--revert` es el camino de vuelta, para volver a la 0.39: elimina el esquema de
-compatibilidad (se niega, y los nombra, si algo tuyo depende de él), renombra `cora` a
-`rebase`, baja el sello del esquema de autenticación a 2 y restaura los roles de solicitud
-que registró la versión anterior, en una transacción. Detén antes todos los servidores
-0.40: uno que arranque después vuelve a mudar la base de datos hacia delante. En una
-terminal pregunta primero; sin terminal se niega sin `--yes`. Consulta
+`--revert` es el camino de vuelta, un paso por ejecución. Desde la estructura actual elimina
+las vistas `cora.<table>` (se niega, y las nombra, si algo tuyo depende de una de ellas),
+devuelve las tablas a `cora`, reescribe los cuerpos de las funciones, baja el sello del
+esquema de autenticación a 3 y elimina `corabase`: la estructura de la 0.41. Ejecutado otra
+vez, para volver a la 0.39, elimina el esquema de compatibilidad `rebase`, renombra `cora` a
+`rebase`, baja el sello a 2 y restaura los roles de solicitud que registró la versión
+anterior. Detén antes todos los servidores más nuevos: uno que arranque después vuelve a
+mudar la base de datos hacia delante. En una terminal pregunta primero; sin terminal se niega
+sin `--yes`. Consulta [Actualizar de 0.41 a next](/docs/upgrading/0-41-to-next/) y
 [Actualizar de 0.39 a 0.40](/docs/upgrading/0-39-to-0-40/).
 
 ### `cora db provision --print`
 
-Imprime el SQL que configura el rol o roles de solicitud para esta base de datos, para
+<span class="since-badge" data-since="0.42">Desde 0.42</span> Imprime el SQL que configura el rol o roles de solicitud para esta base de datos, para
 que lo ejecute un administrador de bases de datos:
 
 ```bash
@@ -313,7 +321,7 @@ cora db provision --print > request-role.sql
 
 Para cada rol de solicitud, imprime las sentencias que crean el rol, otorgan al rol de
 conexión el derecho de cambiar a él y, bajo la opción predeterminada `grants: "schema"`,
-le conceden acceso a los esquemas `public` y `cora`. Los roles corresponden a
+le conceden acceso a los esquemas `public`, `corabase` y `cora`. Los roles corresponden a
 `CORABASE_RLS_REQUEST_ROLE` cuando está configurado, o bien a los que un arranque registró
 en la base de datos, o en su defecto a `cora_user`. La explicación está redactada como
 comentarios SQL, por lo que la salida puede ejecutarse directamente. Lee el rol de
@@ -322,6 +330,8 @@ conexión y no ejecuta nada más. `--print` es obligatorio. Combínelo con
 código de infraestructura.
 
 ### `cora db branch`
+
+<span class="since-badge" data-since="0.42">Desde 0.42</span>
 
 ```bash
 cora db branch create <name>
@@ -347,7 +357,7 @@ superen la antigüedad especificada. Solicita confirmación antes de eliminar na
 que pase `--yes`. Sin una terminal para preguntar, como en entornos de CI, no elimina
 nada, indica que se pase `--yes` y finaliza con código 1.
 `list` e `info` son de solo lectura: una base de datos sobre la que no se creó ninguna
-rama no tendrá ninguna, y no crean ningún esquema `cora` allí.
+rama no tendrá ninguna, y no crean ningún esquema `corabase` allí.
 
 `diff` muestra qué cambió en una rama con respecto a la base de datos a partir de la
 cual se creó: tablas, columnas, restricciones, índices, disparadores, políticas RLS,

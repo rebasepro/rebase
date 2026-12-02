@@ -1,5 +1,5 @@
 ---
-sourceHash: 05eba47e11534e9b
+sourceHash: ba6dd561196d82ce
 slug: de/docs/rls-check
 title: rls-check
 description: Überprüfen Sie Row-Level Security auf jeder PostgreSQL-Datenbank – Supabase, Neon, RDS oder Ihrem eigenen Server. Schreibgeschützt, keine Registrierung, kein Corabase erforderlich.
@@ -59,7 +59,7 @@ Passworts auszugeben, lehnt `rls-check` die Zeichenfolge ab und meldet dies.
 | `--html <path>` | Schreibt zusätzlich einen in sich geschlossenen HTML-Bericht an diesen Pfad. Eine einzelne Datei, keine Netzwerkanfragen |
 | `--schema <name>` | Beschränkt den Scan auf ein Schema. Wiederholbar oder kommagetrennt |
 | `--role <name>` | Behandelt diese Rolle als eine, unter der ein nicht vertrauenswürdiger Aufrufer ankommt, zusätzlich zu `anon`, `authenticated`, `web_anon` und `cora_user`. Wiederholbar oder kommagetrennt |
-| `--request-role <name>` | Die Rolle, unter der eine Corabase-App auf dieser Datenbank Anfragen ausführt, anstelle von `cora_user` (die Einstellung `rls.requestRole`). Ohne diese Angabe werden die Rollen verwendet, die die Datenbank in `cora.schema_meta` aufgezeichnet hat (mit `rebase_user`, wenn 0.40 die Anfragen davon wegbewegt hat), danach `cora_user` und `rebase_user`. Wiederholbar oder kommagetrennt |
+| `--request-role <name>` | Die Rolle, unter der eine Corabase-App auf dieser Datenbank Anfragen ausführt, anstelle von `cora_user` (die Einstellung `rls.requestRole`). Ohne diese Angabe werden die Rollen verwendet, die die Datenbank in `corabase.schema_meta` aufgezeichnet hat (mit `rebase_user`, wenn 0.40 die Anfragen davon wegbewegt hat), danach `cora_user` und `rebase_user`. Wiederholbar oder kommagetrennt |
 | `--fail-on <severity>` | Beendet mit Exit-Code 1 ab diesem Schweregrad oder höher. Standard ist `high`; `none` schlägt nie fehl |
 | `--only <id>` | Führt nur diese Prüfungen aus. Wiederholbar oder kommagetrennt |
 | `--skip <id>` | Überspringt diese Prüfungen. Wiederholbar oder kommagetrennt |
@@ -352,7 +352,7 @@ Der Schweregrad ist plattformabhängig, und diese Unterscheidung ist wichtig:
 - **Auf einer nicht erkannten Plattform** wird dies als **mittel** gemeldet, da die Frage, ob es sich
   um eine Lücke handelt, davon abhängt, ob Ihr Stack einen solchen Sentinel verwendet.
 
-Eine Datenbank gilt als Corabase-Datenbank, wenn sie das `cora`-Schema besitzt, oder vor 0.40 das `rebase`-Schema – ein Fix schreibt dann `rebase.uid()`. Die Rolle `cora_user`
+Eine Datenbank gilt als Corabase-Datenbank, wenn sie das `cora`-Schema besitzt, in dem ihre SQL-Hilfsfunktionen liegen, oder vor 0.40 das `rebase`-Schema – ein Fix schreibt dann `rebase.uid()`. Die Rolle `cora_user`
 entscheidet dies nicht, da Rollen dem gesamten Server gehören und ein Server, der eine Corabase-App hostet,
 auch andere Datenbanken enthalten kann.
 

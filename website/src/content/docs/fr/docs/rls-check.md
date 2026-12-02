@@ -1,5 +1,5 @@
 ---
-sourceHash: 05eba47e11534e9b
+sourceHash: ba6dd561196d82ce
 slug: fr/docs/rls-check
 title: rls-check
 description: Auditez la sécurité au niveau des lignes (RLS) sur n'importe quelle base PostgreSQL — Supabase, Neon, RDS ou votre propre serveur. En lecture seule, sans inscription, sans Corabase requis.
@@ -59,7 +59,7 @@ de mot de passe, `rls-check` rejette la chaîne et le signale.
 | `--html <path>` | Génère également un rapport HTML autonome à cet emplacement. Un seul fichier, aucune requête réseau |
 | `--schema <name>` | Limite l'analyse à un schéma. Répétable ou séparé par des virgules |
 | `--role <name>` | Considère ce rôle comme un rôle avec lequel arrive un appelant non approuvé, en plus de `anon`, `authenticated`, `web_anon` et `cora_user`. Répétable ou séparé par des virgules |
-| `--request-role <name>` | Le rôle sous lequel une application Corabase exécute les requêtes sur cette base, à la place de `cora_user` (le paramètre `rls.requestRole`). Sans cette option, les rôles enregistrés dans `cora.schema_meta` sont utilisés (avec `rebase_user`, quand la 0.40 en a éloigné les requêtes), puis `cora_user` et `rebase_user`. Répétable ou séparé par des virgules |
+| `--request-role <name>` | Le rôle sous lequel une application Corabase exécute les requêtes sur cette base, à la place de `cora_user` (le paramètre `rls.requestRole`). Sans cette option, les rôles enregistrés dans `corabase.schema_meta` sont utilisés (avec `rebase_user`, quand la 0.40 en a éloigné les requêtes), puis `cora_user` et `rebase_user`. Répétable ou séparé par des virgules |
 | `--fail-on <severity>` | Renvoie le code de sortie 1 à partir de cette sévérité. Valeur par défaut : `high` ; `none` n'échoue jamais |
 | `--only <id>` | Exécute uniquement ces vérifications. Répétable ou séparé par des virgules |
 | `--skip <id>` | Ignore ces vérifications. Répétable ou séparé par des virgules |
@@ -334,7 +334,7 @@ La sévérité varie selon la plateforme, et cette distinction est essentielle :
 - **Sur une plateforme non reconnue**, classé en **medium**, la présence d'une brèche dépendant du fait
   que votre infrastructure utilise ou non une telle sentinelle.
 
-Une base est considérée comme Corabase lorsqu'elle comporte le schéma `cora`, ou `rebase` avant la 0.40 — un correctif écrit alors `rebase.uid()`. Le rôle `cora_user`
+Une base est considérée comme Corabase lorsqu'elle comporte le schéma `cora`, où vivent ses fonctions SQL utilitaires, ou `rebase` avant la 0.40 — un correctif écrit alors `rebase.uid()`. Le rôle `cora_user`
 ne suffit pas à trancher, car les rôles sont transversaux au serveur, et un serveur hébergeant une
 application Corabase peut contenir d'autres bases de données.
 

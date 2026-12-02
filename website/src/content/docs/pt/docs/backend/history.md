@@ -1,5 +1,5 @@
 ---
-sourceHash: 239d88428649dd18
+sourceHash: e7c946a225cd22a8
 title: Histórico de Entidades
 sidebar_label: Histórico de Entidades
 description: Rastreie cada alteração em suas entidades com uma trilha de auditoria completa — quem alterou o quê, quando e a entidade completa antes/depois.
@@ -65,7 +65,7 @@ Uma view não pode rastrear histórico: ela nunca é gravada.
 
 ## Como Funciona
 
-1. O backend cria uma tabela `cora.entity_history` automaticamente.
+1. O backend cria uma tabela `corabase.entity_history` automaticamente.
 2. A cada criação, atualização ou exclusão, uma entrada é registrada com:
    - ID da entidade e o slug da tabela (em `table_name`)
    - Os valores da entidade após a alteração (`values`; para uma exclusão, a entidade
@@ -222,7 +222,7 @@ entidades. Antes disso, o histórico de uma entidade que nunca mais era gravada 
 todas as excluídas — não era limpo. A varredura:
 
 - roda em uma instância da frota por hora, nos processos que executam os
-  jobs agendados (ela reivindica sua hora em `cora.cron_claims`, como faz uma execução de cron),
+  jobs agendados (ela reivindica sua hora em `corabase.cron_claims`, como faz uma execução de cron),
   pela primeira vez quando o backend inicializa;
 - exclui em lotes de 5.000 entradas, uma instrução cada, até que um lote retorne
   com menos registros, ignorando entradas retidas por outra varredura — portanto, uma primeira varredura sobre um

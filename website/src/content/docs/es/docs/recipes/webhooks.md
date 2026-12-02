@@ -1,5 +1,5 @@
 ---
-sourceHash: 90c849f11fd28639
+sourceHash: c3d6dfce89fca40a
 title: "Receta: Integración de webhooks"
 sidebar_label: Webhooks
 description: Usa hooks de tabla para enviar webhooks a servicios externos cuando cambien los datos, sin mantener abierta la transacción de escritura.
@@ -20,7 +20,7 @@ Por lo tanto: nunca uses `await` con una petición HTTP saliente en un hook. Pon
 
 `WebhookDispatcher` se exporta desde `@corabase/server`. `enqueueEntityChange` retorna inmediatamente —el POST se realiza una vez que la escritura se confirma (commit), nunca para una que se revierte— y el dispatcher valida el destino, firma el payload, limita cada intento con un tiempo límite y reintenta los fallos.
 
-Proporciónale la cola de trabajos (job queue) del backend y cada entrega se convertirá en una fila en `cora.jobs`: sobrevive a un despliegue o a una caída, se reintenta con backoff por el worker de cualquier instancia que lo reclame, y un receptor que esté caído durante un día cuesta filas, no memoria. Activa la cola con `jobs: { enabled: true }` en `initializeCorabaseBackend`, y conecta el dispatcher una vez que haya retornado:
+Proporciónale la cola de trabajos (job queue) del backend y cada entrega se convertirá en una fila en `corabase.jobs`: sobrevive a un despliegue o a una caída, se reintenta con backoff por el worker de cualquier instancia que lo reclame, y un receptor que esté caído durante un día cuesta filas, no memoria. Activa la cola con `jobs: { enabled: true }` en `initializeCorabaseBackend`, y conecta el dispatcher una vez que haya retornado:
 
 ```typescript
 import {
@@ -72,7 +72,7 @@ export function sendOrderWebhooks(backend: CorabaseBackendInstance): void {
 }
 ```
 
-Solo el id del webhook se almacena en el trabajo, por lo que su secreto de firma nunca se guarda en `cora.jobs`. Un destino que el dispatcher rechace, o un receptor que responda con una redirección, se envía a dead-letter tras un intento junto con el motivo; cualquier otra cosa se reintenta como cualquier trabajo. Consulta [Webhooks duraderos](/docs/backend/jobs#durable-webhooks).
+Solo el id del webhook se almacena en el trabajo, por lo que su secreto de firma nunca se guarda en `corabase.jobs`. Un destino que el dispatcher rechace, o un receptor que responda con una redirección, se envía a dead-letter tras un intento junto con el motivo; cualquier otra cosa se reintenta como cualquier trabajo. Consulta [Webhooks duraderos](/docs/backend/jobs#durable-webhooks).
 
 `setTableHooks` **reemplaza** los hooks que declara la tabla `orders`. Si declara alguno, consérvalos: pasa `composeTableHooks(declared, { afterSave })`, con `composeTableHooks` de `@corabase/common` y `declared` como los propios `hooks` de la tabla (`orders.config.hooks`). Consulta [Combinar conjuntos de hooks](/docs/collections/callbacks/#combining-hook-sets).
 

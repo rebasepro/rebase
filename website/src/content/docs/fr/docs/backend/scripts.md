@@ -1,5 +1,5 @@
 ---
-sourceHash: 78b2d66e65921eb5
+sourceHash: 3f714e860e690f24
 title: Scripts et la console
 sidebar_label: Scripts et la console
 description: Ouvrez les données d'un projet depuis un script, un test ou un REPL avec openCorabase, ou depuis le terminal avec cora console. Aucun serveur, aucune modification de schéma.
@@ -300,7 +300,7 @@ enregistrées de la même façon.
 
 `openCorabase` ne crée aucune structure pour ces enregistrements. Si aucun backend
 avec historique n'a démarré sur la base de données, la table
-`cora.entity_history` est absente. Une écriture sur une table avec historique
+`corabase.entity_history` est absente. Une écriture sur une table avec historique
 est alors refusée avec l'erreur
 [`HISTORY_UNAVAILABLE`](/docs/backend/errors/#data-queries-and-writes) avant
 même que l'un de ses hooks ne s'exécute, et le message précise ce qui manque.

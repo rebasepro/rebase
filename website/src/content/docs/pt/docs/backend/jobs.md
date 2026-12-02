@@ -1,5 +1,5 @@
 ---
-sourceHash: b3bb3de6f99555dd
+sourceHash: 0bc27c913362c177
 title: Jobs em Segundo Plano
 sidebar_label: Jobs em Segundo Plano
 description: Uma fila de jobs durável, baseada em Postgres — trabalho que sobrevive a reinicializações, com novas tentativas com backoff e falhas mantidas em vez de descartadas.
@@ -7,7 +7,7 @@ description: Uma fila de jobs durável, baseada em Postgres — trabalho que sob
 
 ## Visão Geral
 
-Um job é uma linha em `cora.jobs`. Ele é reivindicado por exatamente um worker, repetido com um intervalo crescente se o seu handler lançar um erro, e mantido na tabela quando finalmente desiste para que alguém possa analisá-lo.
+Um job é uma linha em `corabase.jobs`. Ele é reivindicado por exatamente um worker, repetido com um intervalo crescente se o seu handler lançar um erro, e mantido na tabela quando finalmente desiste para que alguém possa analisá-lo.
 
 Não há nada para instalar e nada para executar junto com o Postgres. Um job enfileirado dentro de uma transação que sofre rollback nunca foi enfileirado.
 
@@ -78,7 +78,7 @@ Um handler falha ao lançar um erro. Não existe `return false` — um booleano 
 
 ```sql
 SELECT task, attempts, last_error, updated_at
-FROM cora.jobs WHERE status = 'failed'
+FROM corabase.jobs WHERE status = 'failed'
 ORDER BY updated_at DESC;
 ```
 
@@ -145,7 +145,7 @@ dispatcher.setWebhooks(myWebhooks);
 jobQueue?.register(WEBHOOK_DELIVERY_TASK, ctx => dispatcher.deliverQueuedJob(ctx.payload as never, ctx));
 ```
 
-Apenas o **id** do webhook é armazenado no job, nunca o webhook em si — caso contrário, seu segredo de assinatura ficaria exposto em texto simples em `cora.jobs` pelo tempo em que a retenção mantiver a linha, além de que um webhook editado entre o enfileiramento e a entrega deve ser enviado com as informações atuais. Passar `ctx` como segundo argumento faz com que cada tentativa envie seu próprio `X-Webhook-Attempt`; todas as tentativas de uma mesma entrega enviam o mesmo `X-Webhook-Delivery`, permitindo que o destinatário faça a desduplicação das novas tentativas.
+Apenas o **id** do webhook é armazenado no job, nunca o webhook em si — caso contrário, seu segredo de assinatura ficaria exposto em texto simples em `corabase.jobs` pelo tempo em que a retenção mantiver a linha, além de que um webhook editado entre o enfileiramento e a entrega deve ser enviado com as informações atuais. Passar `ctx` como segundo argumento faz com que cada tentativa envie seu próprio `X-Webhook-Attempt`; todas as tentativas de uma mesma entrega enviam o mesmo `X-Webhook-Delivery`, permitindo que o destinatário faça a desduplicação das novas tentativas.
 
 Uma entrega que o dispatcher recusa enviar (um destino loopback, link-local, privado ou que não seja `http(s)`), ou uma na qual o destinatário responde com um redirecionamento, falha da mesma maneira todas as vezes. Ela é movida para dead-letter após uma tentativa, com o motivo registrado em `last_error`. Qualquer outra falha passa por novas tentativas como qualquer outro job.
 

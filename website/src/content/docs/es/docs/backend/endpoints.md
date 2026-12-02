@@ -1,5 +1,5 @@
 ---
-sourceHash: 0566eb7e2481737d
+sourceHash: cb87c680c18842a2
 title: Índice de endpoints
 sidebar_label: Índice de endpoints
 description: Cada ruta HTTP que monta un backend de Corabase — datos, autenticación, almacenamiento, administración, meta — con el control de acceso en cada una y la página que la explica.
@@ -182,9 +182,9 @@ clave con alcance limitado a una tabla no accede a nada de esto. Consulta [Roles
 | `POST` | `/api/admin/schema/reconcile/plan` | `schema:read` | Planifica relajar restricciones `NOT NULL` y eliminar las columnas no declaradas nombradas en `drop`, para [reconciliación de esquema](/docs/cli/schema/#cora-schema-reconcile); nunca aplica ninguno |
 | `POST` | `/api/admin/schema/reconcile/apply` | `schema:write` | Aplica un plan de reconciliación, únicamente si su `digest` coincide con el `confirm` enviado |
 | `POST` | `/api/admin/schema/reload` | `schema:write` | Reintrospecciona PostgreSQL y recarga REST, Realtime, OpenAPI, políticas de almacenamiento, webhooks, roles y trabajos programados en el lugar sin necesidad de reiniciar |
-| `GET` | `/api/admin/db/tables` | `database:read` | Lista las tablas de PostgreSQL del usuario con columnas, índices, políticas RLS y superposiciones `cora.table_meta` |
+| `GET` | `/api/admin/db/tables` | `database:read` | Lista las tablas de PostgreSQL del usuario con columnas, índices, políticas RLS y superposiciones `corabase.table_meta` |
 | `POST` | `/api/admin/db/tables` | `database:write` | Crea una tabla de PostgreSQL con políticas RLS y metadatos iniciales opcionales (`dryRun: true` previsualiza el SQL), luego recarga en vivo |
-| `PATCH` | `/api/admin/db/tables/:table` | `database:write` | Renombra una tabla, alterna Row Level Security (`rlsEnabled`) o actualiza la configuración de superposición de API `cora.table_meta` (`meta`: solo cambian las claves enviadas; `null`, `[]` o `{}` limpia un valor), luego recarga en vivo |
+| `PATCH` | `/api/admin/db/tables/:table` | `database:write` | Renombra una tabla, alterna Row Level Security (`rlsEnabled`) o actualiza la configuración de superposición de API `corabase.table_meta` (`meta`: solo cambian las claves enviadas; `null`, `[]` o `{}` limpia un valor), luego recarga en vivo |
 | `DELETE` | `/api/admin/db/tables/:table` | `database:write` | Elimina una tabla de PostgreSQL (requiere `{ confirm: "<table>" }` a menos que sea `dryRun: true`) |
 | `POST` | `/api/admin/db/tables/:table/columns` | `database:write` | Añade una columna a una tabla de PostgreSQL y recarga en vivo |
 | `PATCH` | `/api/admin/db/tables/:table/columns/:column` | `database:write` | Modifica una columna (nombre, tipo, nulabilidad, valor por defecto) y recarga en vivo |
@@ -220,20 +220,20 @@ clave con alcance limitado a una tabla no accede a nada de esto. Consulta [Roles
 | `GET` | `/api/admin/db/catalog/extensions` | `database:read` | Extensiones que ofrece el servidor y cuáles están instaladas |
 | `POST` | `/api/admin/db/catalog/extensions/:name` | `database:write` | Instala una extensión (`CREATE EXTENSION`) |
 | `DELETE` | `/api/admin/db/catalog/extensions/:name` | `database:write` | Elimina una extensión (`DROP EXTENSION`) |
-| `GET` | `/api/admin/storage/policies` | `database:read` | Lista las políticas declarativas de almacenamiento sin código de `cora.storage_policies` |
+| `GET` | `/api/admin/storage/policies` | `database:read` | Lista las políticas declarativas de almacenamiento sin código de `corabase.storage_policies` |
 | `POST` | `/api/admin/storage/policies` | `database:write` | Crea una política declarativa de acceso al almacenamiento |
 | `PATCH` | `/api/admin/storage/policies/:id` | `database:write` | Actualiza una política declarativa de acceso al almacenamiento |
 | `DELETE` | `/api/admin/storage/policies/:id` | `database:write` | Elimina una política declarativa de acceso al almacenamiento |
-| `GET` | `/api/admin/webhooks` | `database:read` | Lista los webhooks de base de datos sin código de `cora.webhooks` |
+| `GET` | `/api/admin/webhooks` | `database:read` | Lista los webhooks de base de datos sin código de `corabase.webhooks` |
 | `POST` | `/api/admin/webhooks` | `database:write` | Crea un webhook de base de datos |
 | `PATCH` | `/api/admin/webhooks/:id` | `database:write` | Actualiza un webhook de base de datos |
 | `DELETE` | `/api/admin/webhooks/:id` | `database:write` | Elimina un webhook de base de datos |
 | `POST` | `/api/admin/webhooks/:id/test` | `database:write` | Envía una entrega de prueba en vivo a un endpoint de webhook configurado |
-| `GET` | `/api/admin/roles` | `users:read` | Lista `admin`, los roles declarados en código y los roles creados en tiempo de ejecución en `cora.roles`, con sus scopes y de dónde proviene cada uno |
+| `GET` | `/api/admin/roles` | `users:read` | Lista `admin`, los roles declarados en código y los roles creados en tiempo de ejecución en `corabase.roles`, con sus scopes y de dónde proviene cada uno |
 | `POST` | `/api/admin/roles` | `users:write` | Crea o actualiza un rol creado en tiempo de ejecución. Se rechaza para un rol declarado en código, un scope del plano de datos o desconocido, o un scope que el emisor no posea |
 | `PUT` | `/api/admin/roles/:name` | `users:write` | Actualiza un rol creado en tiempo de ejecución, bajo las mismas reglas |
 | `DELETE` | `/api/admin/roles/:name` | `users:write` | Elimina un rol creado en tiempo de ejecución del cual el emisor posee todos los scopes |
-| `GET` | `/api/admin/cron/jobs` | `cron:read` | Lista los trabajos cron programados de SQL/HTTP sin código de `cora.cron_jobs` |
+| `GET` | `/api/admin/cron/jobs` | `cron:read` | Lista los trabajos cron programados de SQL/HTTP sin código de `corabase.cron_jobs` |
 | `POST` | `/api/admin/cron/jobs` | `cron:write` | Crea un trabajo cron programado de SQL o HTTP sin código. Un trabajo de SQL ejecuta su sentencia como la propia conexión del servidor, por lo que también requiere `database:write` |
 | `PATCH` | `/api/admin/cron/jobs/:id` | `cron:write` | Actualiza un trabajo cron programado sin código; un trabajo SQL, o uno que pase a serlo, también requiere `database:write` |
 | `DELETE` | `/api/admin/cron/jobs/:id` | `cron:write` | Elimina un trabajo cron programado sin código |
@@ -244,7 +244,7 @@ clave con alcance limitado a una tabla no accede a nada de esto. Consulta [Roles
 | `GET` | `/api/admin/schema-editor/unmapped-tables` | `schema:read` | Tablas que tiene la base de datos y que `backend/schema` no declara: `{ tables: [{ schema, table, rlsEnabled, policies, unimportable? }] }` |
 | `GET` | `/api/admin/schema-editor/unmapped-tables/:schema/:table` | `schema:read` | Una de ellas descrita: `{ table: { …, descriptor, rlsRaised?, notes } }`, para "Importar una tabla existente". `404` cuando es desconocida o ya está declarada, `400 SCHEMA_EDIT_REFUSED` si no tiene clave primaria |
 | `GET` | `/api/admin/ui-config` | session | Las preferencias de interfaz de usuario del espacio de trabajo por tabla, las propias del emisor y si el emisor puede modificar las del espacio de trabajo — consulta [Personalizar una tabla](/docs/frontend/customize-table/#customizations-ui-configjson-and-preferences) |
-| `PUT` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Fusiona un delta `UiTablePreferences` en las preferencias de espacio de trabajo de una tabla (`replace` reemplaza). Escrito en `frontend/src/cms/ui-config.json` donde el servidor pueda escribir en el código fuente del proyecto, de lo contrario en `cora.ui_preferences` |
+| `PUT` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Fusiona un delta `UiTablePreferences` en las preferencias de espacio de trabajo de una tabla (`replace` reemplaza). Escrito en `frontend/src/cms/ui-config.json` donde el servidor pueda escribir en el código fuente del proyecto, de lo contrario en `corabase.ui_preferences` |
 | `DELETE` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Elimina las preferencias de espacio de trabajo de una tabla |
 | `PUT` | `/api/admin/ui-config/user/:slug` | session (una persona) | Las preferencias propias del emisor para una tabla. Una API key no tiene ninguna: `403 UI_PREFERENCES_NEED_A_PERSON` |
 | `DELETE` | `/api/admin/ui-config/user/:slug` | session (una persona) | Elimina las preferencias propias del emisor para una tabla |

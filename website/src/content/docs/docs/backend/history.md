@@ -64,7 +64,7 @@ A view cannot track history: it is never written.
 
 ## How It Works
 
-1. The backend creates a `cora.entity_history` table automatically.
+1. The backend creates a `corabase.entity_history` table automatically.
 2. On every create, update, or delete, an entry is recorded with:
    - Entity ID, and the table's slug (in `table_name`)
    - The entity's values after the change (`values`; for a delete, the entity
@@ -222,7 +222,7 @@ entity. Before this, the history of an entity that was never written again —
 every deleted one — was not pruned at all. The sweep:
 
 - runs on one instance of the fleet per hour, on the processes that run the
-  scheduled jobs (it claims its hour in `cora.cron_claims`, as a cron run
+  scheduled jobs (it claims its hour in `corabase.cron_claims`, as a cron run
   does), first when the backend starts;
 - deletes in batches of 5,000 entries, one statement each, until a batch comes
   back short, skipping entries another sweep holds — so a first sweep over a

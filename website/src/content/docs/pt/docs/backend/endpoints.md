@@ -1,5 +1,5 @@
 ---
-sourceHash: 0566eb7e2481737d
+sourceHash: cb87c680c18842a2
 title: Índice de endpoints
 sidebar_label: Índice de endpoints
 description: Cada rota HTTP que um backend Corabase monta — dados, autenticação, armazenamento, administração, meta — com o controle de acesso de cada uma e a página que a explica.
@@ -182,9 +182,9 @@ para uma tabela não acessa nada disso. Consulte [Papéis e escopos](/docs/backe
 | `POST` | `/api/admin/schema/reconcile/plan` | `schema:read` | Planeja o relaxamento de `NOT NULL` e a remoção das colunas não declaradas listadas em `drop`, para [reconciliação de schema](/docs/cli/schema/#cora-schema-reconcile); nunca aplica nenhuma |
 | `POST` | `/api/admin/schema/reconcile/apply` | `schema:write` | Aplica um plano de reconciliação, apenas se seu `digest` for o `confirm` enviado |
 | `POST` | `/api/admin/schema/reload` | `schema:write` | Faz uma nova introspecção do PostgreSQL e recarrega REST, Realtime, OpenAPI, políticas de armazenamento, webhooks, papéis e tarefas agendadas em tempo de execução sem reiniciar |
-| `GET` | `/api/admin/db/tables` | `database:read` | Lista tabelas de usuário do PostgreSQL com colunas, índices, políticas RLS e sobreposições `cora.table_meta` |
+| `GET` | `/api/admin/db/tables` | `database:read` | Lista tabelas de usuário do PostgreSQL com colunas, índices, políticas RLS e sobreposições `corabase.table_meta` |
 | `POST` | `/api/admin/db/tables` | `database:write` | Cria uma tabela PostgreSQL com políticas RLS iniciais opcionais e metadados (`dryRun: true` visualiza o SQL), recarregando em seguida em tempo real |
-| `PATCH` | `/api/admin/db/tables/:table` | `database:write` | Renomeia uma tabela, alterna o Row Level Security (`rlsEnabled`) ou atualiza as configurações de sobreposição da API em `cora.table_meta` (`meta`: apenas as chaves enviadas mudam; `null`, `[]` ou `{}` limpa uma chave), recarregando em seguida em tempo real |
+| `PATCH` | `/api/admin/db/tables/:table` | `database:write` | Renomeia uma tabela, alterna o Row Level Security (`rlsEnabled`) ou atualiza as configurações de sobreposição da API em `corabase.table_meta` (`meta`: apenas as chaves enviadas mudam; `null`, `[]` ou `{}` limpa uma chave), recarregando em seguida em tempo real |
 | `DELETE` | `/api/admin/db/tables/:table` | `database:write` | Remove uma tabela PostgreSQL (requer `{ confirm: "<table>" }`, a menos que `dryRun: true`) |
 | `POST` | `/api/admin/db/tables/:table/columns` | `database:write` | Adiciona uma coluna a uma tabela PostgreSQL e recarrega em tempo real |
 | `PATCH` | `/api/admin/db/tables/:table/columns/:column` | `database:write` | Altera uma coluna (renomeação, tipo, nulidade, valor padrão) e recarrega em tempo real |
@@ -220,20 +220,20 @@ para uma tabela não acessa nada disso. Consulte [Papéis e escopos](/docs/backe
 | `GET` | `/api/admin/db/catalog/extensions` | `database:read` | Extensões oferecidas pelo servidor e quais estão instaladas |
 | `POST` | `/api/admin/db/catalog/extensions/:name` | `database:write` | Instala uma extensão (`CREATE EXTENSION`) |
 | `DELETE` | `/api/admin/db/catalog/extensions/:name` | `database:write` | Remove uma extensão (`DROP EXTENSION`) |
-| `GET` | `/api/admin/storage/policies` | `database:read` | Lista políticas de armazenamento declarativas sem código de `cora.storage_policies` |
+| `GET` | `/api/admin/storage/policies` | `database:read` | Lista políticas de armazenamento declarativas sem código de `corabase.storage_policies` |
 | `POST` | `/api/admin/storage/policies` | `database:write` | Cria uma política declarativa de acesso ao armazenamento |
 | `PATCH` | `/api/admin/storage/policies/:id` | `database:write` | Atualiza uma política declarativa de acesso ao armazenamento |
 | `DELETE` | `/api/admin/storage/policies/:id` | `database:write` | Exclui uma política declarativa de acesso ao armazenamento |
-| `GET` | `/api/admin/webhooks` | `database:read` | Lista webhooks de banco de dados sem código de `cora.webhooks` |
+| `GET` | `/api/admin/webhooks` | `database:read` | Lista webhooks de banco de dados sem código de `corabase.webhooks` |
 | `POST` | `/api/admin/webhooks` | `database:write` | Cria um webhook de banco de dados |
 | `PATCH` | `/api/admin/webhooks/:id` | `database:write` | Atualiza um webhook de banco de dados |
 | `DELETE` | `/api/admin/webhooks/:id` | `database:write` | Exclui um webhook de banco de dados |
 | `POST` | `/api/admin/webhooks/:id/test` | `database:write` | Envia um disparo de teste real para um endpoint de webhook configurado |
-| `GET` | `/api/admin/roles` | `users:read` | Lista `admin`, os papéis declarados no código e os papéis criados em tempo de execução em `cora.roles`, com seus escopos e a origem de cada um |
+| `GET` | `/api/admin/roles` | `users:read` | Lista `admin`, os papéis declarados no código e os papéis criados em tempo de execução em `corabase.roles`, com seus escopos e a origem de cada um |
 | `POST` | `/api/admin/roles` | `users:write` | Cria ou atualiza um papel em tempo de execução. Recusado para papéis declarados no código, escopos do plano de dados ou desconhecidos, ou escopos que o chamador não possui |
 | `PUT` | `/api/admin/roles/:name` | `users:write` | Atualiza um papel criado em tempo de execução, sob as mesmas regras |
 | `DELETE` | `/api/admin/roles/:name` | `users:write` | Exclui um papel criado em tempo de execução sobre o qual o chamador possui todos os escopos |
-| `GET` | `/api/admin/cron/jobs` | `cron:read` | Lista tarefas SQL/HTTP agendadas sem código de `cora.cron_jobs` |
+| `GET` | `/api/admin/cron/jobs` | `cron:read` | Lista tarefas SQL/HTTP agendadas sem código de `corabase.cron_jobs` |
 | `POST` | `/api/admin/cron/jobs` | `cron:write` | Cria uma tarefa cron agendada SQL ou HTTP sem código. Uma tarefa SQL executa sua instrução como a própria conexão do servidor, portanto também requer `database:write` |
 | `PATCH` | `/api/admin/cron/jobs/:id` | `cron:write` | Atualiza uma tarefa cron agendada sem código; uma tarefa SQL, ou uma que passe a sê-la, também requer `database:write` |
 | `DELETE` | `/api/admin/cron/jobs/:id` | `cron:write` | Exclui uma tarefa cron agendada sem código |
@@ -244,7 +244,7 @@ para uma tabela não acessa nada disso. Consulte [Papéis e escopos](/docs/backe
 | `GET` | `/api/admin/schema-editor/unmapped-tables` | `schema:read` | Tabelas presentes no banco de dados e que `backend/schema` não declara: `{ tables: [{ schema, table, rlsEnabled, policies, unimportable? }] }` |
 | `GET` | `/api/admin/schema-editor/unmapped-tables/:schema/:table` | `schema:read` | Descrição de uma delas: `{ table: { …, descriptor, rlsRaised?, notes } }`, para "Importar uma tabela existente". `404` se for desconhecida ou já declarada, `400 SCHEMA_EDIT_REFUSED` sem uma chave primária |
 | `GET` | `/api/admin/ui-config` | session | As preferências de interface do workspace por tabela, as preferências do próprio chamador e se o chamador pode gravar as do workspace — consulte [Personalizando uma tabela](/docs/frontend/customize-table/#customizations-ui-configjson-and-preferences) |
-| `PUT` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Mescla um delta `UiTablePreferences` nas preferências do workspace de uma tabela (`replace` substitui). Gravado em `frontend/src/cms/ui-config.json` onde o servidor tiver permissão para gravar no código-fonte do projeto, caso contrário em `cora.ui_preferences` |
+| `PUT` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Mescla um delta `UiTablePreferences` nas preferências do workspace de uma tabela (`replace` substitui). Gravado em `frontend/src/cms/ui-config.json` onde o servidor tiver permissão para gravar no código-fonte do projeto, caso contrário em `corabase.ui_preferences` |
 | `DELETE` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Remove as preferências de workspace de uma tabela |
 | `PUT` | `/api/admin/ui-config/user/:slug` | session (uma pessoa) | Preferências do próprio chamador para uma tabela. Uma chave de API não possui nenhuma: `403 UI_PREFERENCES_NEED_A_PERSON` |
 | `DELETE` | `/api/admin/ui-config/user/:slug` | session (uma pessoa) | Remove as preferências do próprio chamador para uma tabela |

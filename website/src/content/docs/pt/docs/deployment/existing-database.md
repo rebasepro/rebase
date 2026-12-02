@@ -1,5 +1,5 @@
 ---
-sourceHash: 18a642ed9601b7a6
+sourceHash: fb337c333f8ef2c8
 title: Executando em um banco de dados existente ou compartilhado
 sidebar_label: Banco de dados existente ou compartilhado
 description: Execute o Corabase em um banco de dados PostgreSQL que ele não possui — um cluster compartilhado com outros aplicativos, um segundo projeto Corabase, Supabase ou um banco de dados bloqueado por um DBA — com as configurações de rls, cora doctor --database e cora db request-role migrate.
@@ -121,7 +121,7 @@ transfere uma tarefa para você, como `grants: "none"`, indica uma vez qual é
 essa tarefa.
 
 A primeira inicialização com provisionamento registra a(s) role(s) de requisição
-em `cora.schema_meta`. Uma inicialização posterior configurada com uma role
+em `corabase.schema_meta`. Uma inicialização posterior configurada com uma role
 diferente se recusa a iniciar e indica o comando para migrar o banco de dados,
 abaixo. Sem essa verificação, a role antiga manteria suas concessões enquanto
 uma nova estaria configurada ao lado dela.

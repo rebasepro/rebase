@@ -1,5 +1,5 @@
 ---
-sourceHash: 05eba47e11534e9b
+sourceHash: ba6dd561196d82ce
 slug: it/docs/rls-check
 title: rls-check
 description: Esegui l'audit della row-level security su qualsiasi database PostgreSQL — Supabase, Neon, RDS o il tuo server. Sola lettura, nessuna registrazione, Corabase non richiesto.
@@ -59,7 +59,7 @@ all'host `host` con la password `pa@ss`. Codificarli comunque non è mai sbaglia
 | `--html <path>` | Scrive anche un report HTML autonomo nel percorso specificato. Un unico file, nessuna richiesta di rete |
 | `--schema <name>` | Limita la scansione a uno schema. Ripetibile o separato da virgole |
 | `--role <name>` | Tratta questo ruolo come un ruolo con cui può presentarsi un chiamante non attendibile, oltre ad `anon`, `authenticated`, `web_anon` e `cora_user`. Ripetibile o separato da virgole |
-| `--request-role <name>` | Il ruolo con cui un'app Corabase su questo database esegue le richieste, invece di `cora_user` (l'impostazione `rls.requestRole`). In assenza di questo flag, vengono usati i ruoli registrati dal database in `cora.schema_meta` (con `rebase_user`, quando la 0.40 ha spostato le richieste da quel ruolo), poi `cora_user` e `rebase_user`. Ripetibile o separato da virgole |
+| `--request-role <name>` | Il ruolo con cui un'app Corabase su questo database esegue le richieste, invece di `cora_user` (l'impostazione `rls.requestRole`). In assenza di questo flag, vengono usati i ruoli registrati dal database in `corabase.schema_meta` (con `rebase_user`, quando la 0.40 ha spostato le richieste da quel ruolo), poi `cora_user` e `rebase_user`. Ripetibile o separato da virgole |
 | `--fail-on <severity>` | Termina con exit code 1 a questo livello di gravità o superiore. Predefinito `high`; `none` non fallisce mai |
 | `--only <id>` | Esegue solo questi controlli. Ripetibile o separato da virgole |
 | `--skip <id>` | Salta questi controlli. Ripetibile o separato da virgole |
@@ -332,7 +332,7 @@ La gravità dipende dalla piattaforma e la distinzione è importante:
 - **Su una piattaforma non riconosciuta**, viene segnalata come **medium**, poiché l'effettiva presenza di
   una vulnerabilità dipende dall'uso o meno di una tale sentinella nel tuo stack.
 
-Un database viene considerato Corabase quando contiene lo schema `cora`, o `rebase` prima della 0.40 — una correzione scrive allora `rebase.uid()`. La presenza del ruolo
+Un database viene considerato Corabase quando contiene lo schema `cora`, dove vivono le sue funzioni SQL di supporto, o `rebase` prima della 0.40 — una correzione scrive allora `rebase.uid()`. La presenza del ruolo
 `cora_user` non è determinante, poiché i ruoli appartengono all'intero server e un'istanza che ospita
 un'applicazione Corabase può contenere altri database.
 

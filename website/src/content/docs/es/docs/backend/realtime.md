@@ -1,5 +1,5 @@
 ---
-sourceHash: e67486f824f18b3f
+sourceHash: 80a3357a148e53b8
 title: Realtime y WebSocket
 sidebar_label: Realtime
 description: Sincronización de datos en tiempo real, canales de difusión y seguimiento de presencia mediante WebSocket.
@@ -315,12 +315,12 @@ Un canal es creado por quienquiera que le dé un nombre. Si un cliente pudiera e
 
 ### Almacenamiento
 
-Los canales retenidos utilizan dos tablas en el esquema `cora`, creadas automáticamente al iniciar cuando se configura al menos una regla:
+<span class="since-badge" data-since="0.42">Desde 0.42</span> Los canales retenidos utilizan dos tablas en el esquema `corabase`, creadas automáticamente al iniciar cuando se configura al menos una regla:
 
 | Tabla | Contenido |
 |---------------------------|-----------------------------------------------------------------|
-| `cora.channel_messages` | Los mensajes retenidos, indexados por `(channel, seq)` |
-| `cora.channel_cursors` | La secuencia más alta emitida por canal |
+| `corabase.channel_messages` | Los mensajes retenidos, indexados por `(channel, seq)` |
+| `corabase.channel_cursors` | La secuencia más alta emitida por canal |
 
 La depuración ocurre a medida que llegan los mensajes, regulada por canal para que el costo dependa del tiempo transcurrido y no del volumen de escrituras. Solo elimina filas de `channel_messages`: los cursores se conservan indefinidamente (ocupan una pequeña fila por canal), porque reiniciar la secuencia de un canal alteraría el significado del punto de reanudación guardado por un cliente.
 

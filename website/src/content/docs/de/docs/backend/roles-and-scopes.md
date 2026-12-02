@@ -1,5 +1,5 @@
 ---
-sourceHash: d12e94b49d94daa9
+sourceHash: 1811e5c2aa5b3f0f
 title: Rollen und Scopes
 sidebar_label: Rollen und Scopes
 description: "Was ein Aufrufer tun darf: die Datenebene, die jede Person besitzt, die Admin-Ebene, die durch Rollen gewährt wird, die Scopes, die eine App für sich selbst deklariert, und wie jedes Credential sie trägt."
@@ -155,7 +155,7 @@ const { roles } = await client.admin.listRoles();
 ## Zur Laufzeit erstellte Rollen
 
 Neben den im Code deklarierten Rollen kann ein Projekt mit eingebauter
-Authentifizierung Rollen in seiner Datenbank halten, in `cora.roles`: erstellt
+Authentifizierung Rollen in seiner Datenbank halten, in `corabase.roles`: erstellt
 im Roles-Tool des Studios oder mit `POST /api/admin/roles`. Jede ist ein
 Name mit den Scopes, die sie gewährt, und eine kann die Rolle sein, die jede
 neue Registrierung erhält.

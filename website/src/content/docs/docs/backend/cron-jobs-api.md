@@ -21,7 +21,7 @@ See [Roles and scopes](/docs/backend/roles-and-scopes/).
 | `GET` | `/api/admin/cron` | List all registered cron jobs |
 | `GET` | `/api/admin/cron/:id` | Get a single job's status |
 | `POST` | `/api/admin/cron/:id/trigger` | Manually trigger a job — `409` while it is already running. `?async=1` answers `202` once the run has started |
-| `GET` | `/api/admin/cron/:id/logs` | Get execution history (`?limit=N`), the last 30 days of it. `503` when `cora.cron_logs` cannot be read, rather than an empty history |
+| `GET` | `/api/admin/cron/:id/logs` | Get execution history (`?limit=N`), the last 30 days of it. `503` when `corabase.cron_logs` cannot be read, rather than an empty history |
 | `PUT` | `/api/admin/cron/:id` | Pause or resume a job everywhere (`{ "enabled": false }`); `null` follows the code again |
 
 ### Example: List All Jobs

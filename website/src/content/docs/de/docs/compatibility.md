@@ -1,5 +1,5 @@
 ---
-sourceHash: 7d103ff60e2b3504
+sourceHash: 4c2a92eba6433210
 slug: de/docs/compatibility
 title: Kompatibilität
 description: Was Corabase über Versionen hinweg verspricht und was nicht – die sechs versionierten Verträge, wie jeder einzelne fehlschlägt und was sich in einem Minor-Release noch ändern kann.
@@ -138,7 +138,7 @@ grep -n "AUTH_SCHEMA_VERSION =" packages/server-postgres/src/auth/schema-version
 | 1 | `corabase`-Bereich in `corabase.json` | Projekt des Benutzers | CLI beim Build | Projekt gibt an, welche Runtimes es akzeptiert |
 | 2 | `BUNDLE_FORMAT_VERSION` | `packages/types/src/types/project_manifest.ts` | `packages/server/src/boot/bundle.ts` | **abwärtskompatibel**, wo das Layout es erlaubt — Format 3 weist die Formate 1 und 2 ab |
 | 3 | `RUNTIME_CONTRACT_VERSION` | dieselbe Datei | dieselbe Datei | **exakte Übereinstimmung, in beide Richtungen** |
-| 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | beim Booten, gegen `cora.schema_meta` | **nur vorwärtskompatibel** — neue Runtime migriert alte Datenbanken |
+| 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | beim Booten, gegen `corabase.schema_meta` | **nur vorwärtskompatibel** — neue Runtime migriert alte Datenbanken |
 | 5 | `manifest.schemaVersion` | ausgegeben von `cora build` | vom SDK als `x-corabase-schema` gesendet, sofern konfiguriert | informativ — identifiziert, gegen welches Schema ein Client gebaut wurde |
 | 6 | Abgeleitete Datenbank-Bezeichner | `contracts/derived-names.txt` | `pnpm check:derived-names` | **eingefroren** — ein Name, den ein Release einmal erzeugt hat, wird niemals neu abgeleitet |
 
@@ -204,7 +204,7 @@ abgelehnt, mit dem Hinweis, es mit `cora build` neu zu bauen.
 
 ### 4 — `AUTH_SCHEMA_VERSION` (aktuell 2)
 
-Wird in `cora.schema_meta` eingetragen und beim Booten verglichen. Eine Runtime
+Wird in `corabase.schema_meta` eingetragen und beim Booten verglichen. Eine Runtime
 **verweigert den Start** gegen eine Datenbank, die von einer neueren
 Framework-Version migriert wurde, anstatt auf einer Datenstruktur zu operieren, die
 sie nicht versteht – bei einem Rolling Deploy ist das der Unterschied zwischen der
@@ -381,7 +381,7 @@ nicht am Ende zwei verschiedene Schemata aufweisen.
 
 ## Was *nicht* eingefroren ist
 
-Klar und deutlich formuliert, damit niemand ein Versprechen hineininterpretiert,
+<span class="since-badge" data-since="0.42">Seit 0.42</span> Klar und deutlich formuliert, damit niemand ein Versprechen hineininterpretiert,
 das nie gegeben wurde:
 
 - Die bereitgestellte TypeScript-API — `defineTable` und `customizeTable`,
@@ -397,7 +397,9 @@ das nie gegeben wurde:
   seine Export-Liste genau deshalb kuratiert ist, damit ein interner Export nicht
   versehentlich öffentlich werden kann.
 - Das Datenbankschema *Ihrer* Tabellen. Das gehört Ihnen; Corabase besitzt nur das
-  `cora`-Schema, daneben `rebase`, sobald eine Datenbank von diesem Namen
+  `corabase`-Schema (seine Tabellen) und das `cora`-Schema (seine
+  SQL-Hilfsfunktionen und die Views, durch die `cora.<table>` weiter antwortet),
+  daneben `rebase`, sobald eine Datenbank von diesem Namen
   umgezogen ist (0.40) – das Kompatibilitätsschema mit den alten Namen –, und bei
   einer vor 0.13 bereitgestellten Datenbank das alte `auth`-Schema, bis das Booten
   dieses ablöst.

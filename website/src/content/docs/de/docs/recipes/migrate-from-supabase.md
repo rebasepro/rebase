@@ -1,5 +1,5 @@
 ---
-sourceHash: c4f6a3df4e60932a
+sourceHash: f0176df33e571c44
 title: "Rezept: Migration von Supabase"
 sidebar_label: Migration von Supabase
 description: "Ein Supabase-Projekt zu Corabase migrieren: Schema introspektieren, SQL-Objekte anwenden, die keine Tabellen sind, Daten unter Beibehaltung der Benutzer-IDs kopieren, Edge Functions portieren und deployen – alles über das CLI."
@@ -39,7 +39,7 @@ cora schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
 | a policy only `TO service_role` | Verworfen: Servercode läuft im eigenen Kontext des Servers |
 | plain indexes | Die `indexes` der Tabelle |
 
-Benutzer-ID-Spalten werden zu `text`, da `cora.users.id` und `cora.uid()`
+Benutzer-ID-Spalten werden zu `text`, da `corabase.users.id` und `cora.uid()`
 Text sind: Der Vergleich einer `uuid`-Spalte mit `cora.uid()` in einer Policy schlägt fehl.
 
 Der Durchlauf endet mit einer Liste dessen, was **nicht** übernommen wurde (Funktionen,
@@ -60,7 +60,7 @@ cora db push
 ## 3. SQL-Objekte anwenden
 
 Bearbeiten Sie `backend/sql/_introspected-left-behind.sql` so, wie die Tabellen
-bearbeitet wurden: `auth.uid()` → `cora.uid()`, `auth.users` → `cora.users`, kein
+bearbeitet wurden: `auth.uid()` → `cora.uid()`, `auth.users` → `corabase.users`, kein
 `GRANT … TO anon, authenticated`. Funktionen, die `pg_net` aufgerufen haben, eignen sich besser als
 [benutzerdefinierte Funktion](/docs/backend/custom-functions/). Stellen Sie sicher, dass jede Anweisung
 erneut ausgeführt werden kann (`DROP TRIGGER IF EXISTS` vor jedem `CREATE TRIGGER`), benennen Sie
@@ -73,7 +73,7 @@ cora db push
 
 `cora db push` wendet jede `.sql`-Datei in `backend/sql` in alphabetischer Reihenfolge nach
 den Tabellen und vor den Policies an und erfasst jede Datei per Hash in
-`cora.sql_files`, sodass eine Datei nur dann erneut ausgeführt wird, wenn sie sich ändert. Ein Deployment wendet
+`corabase.sql_files`, sodass eine Datei nur dann erneut ausgeführt wird, wenn sie sich ändert. Ein Deployment wendet
 sie auf dieselbe Weise an (Schritt 8).
 
 Eine Funktion, die der Browser mit `supabase.rpc('fn')` aufgerufen hat, wird mit
