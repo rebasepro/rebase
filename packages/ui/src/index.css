@@ -63,33 +63,6 @@ svg.lucide:not(.stroke-keep):not([width="8"]):not([width="9"]):not([width="10"])
     background-size: 16px 16px;
 }
 
-/* Continuous (G2) corners: a superellipse whose curvature eases in from the
-   straight edge instead of jumping to 1/r where a circular arc starts. Opt in
-   with the class next to a radius utility; `Button` and the square
-   `IconButton` carry it.
-
-   A squircle at the same radius reads square (its corner bites only 0.16r
-   into the diagonal against a circle's 0.29r), so the class also scales the
-   `md` and `lg` steps by 1.8 for the element: the corner keeps the weight the
-   radius ladder gave it and the curve simply starts further along the edge.
-   The scaled values are computed on :root, where `--radius-*` is the ladder's,
-   and inherited — setting `--radius-lg` from itself on the element would be a
-   cycle. A browser without `corner-shape` keeps the plain round corner at the
-   ladder's radius. Never put it on a `rounded-full` element: it turns a circle
-   into a squircle. */
-:root {
-    --radius-md-continuous: calc(var(--radius-md) * 1.8);
-    --radius-lg-continuous: calc(var(--radius-lg) * 1.8);
-}
-
-@supports (corner-shape: squircle) {
-    .continuous-corners {
-        corner-shape: squircle;
-        --radius-md: var(--radius-md-continuous);
-        --radius-lg: var(--radius-lg-continuous);
-    }
-}
-
 /* Optical ladder: weight comes down as size comes down, tracking tightens as
    size goes up. Seven consecutive levels of semibold was a Rubik-era setting,
    and holding 600 all the way down to text-sm made every heading shout equally
