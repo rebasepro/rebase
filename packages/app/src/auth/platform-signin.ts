@@ -1,13 +1,20 @@
 /**
  * The token a platform's console hands the admin panel to sign a project's
- * owner in: `<admin>#rebase_platform_signin=rpt_…`.
+ * owner in: `<admin>#corabase_platform_signin=rpt_…`.
  *
  * In the fragment, never the query string, so it reaches no server log, no
  * proxy and no `Referer`. The panel takes it out of the address bar before it
  * spends it (`POST /auth/platform-signin`), so a reload, a bookmark or a
  * shared link never carries it.
  */
-export const PLATFORM_SIGNIN_FRAGMENT = "rebase_platform_signin";
+export const PLATFORM_SIGNIN_FRAGMENT = "corabase_platform_signin";
+
+/**
+ * {@link PLATFORM_SIGNIN_FRAGMENT} before the rename to Corabase, which a
+ * console from before it still writes. Read the same way, and taken out of the
+ * address with it.
+ */
+export const LEGACY_PLATFORM_SIGNIN_FRAGMENT = "rebase_platform_signin";
 
 /**
  * Take the token out of the address, once per page load.
@@ -17,10 +24,11 @@ export const PLATFORM_SIGNIN_FRAGMENT = "rebase_platform_signin";
  */
 export function takePlatformSignInToken(win: Pick<Window, "location" | "history"> = window): string | undefined {
     const hash = win.location.hash.replace(/^#/, "");
-    if (!hash.includes(PLATFORM_SIGNIN_FRAGMENT)) return undefined;
+    if (!hash.includes(PLATFORM_SIGNIN_FRAGMENT) && !hash.includes(LEGACY_PLATFORM_SIGNIN_FRAGMENT)) return undefined;
     const params = new URLSearchParams(hash);
-    const token = params.get(PLATFORM_SIGNIN_FRAGMENT) ?? undefined;
+    const token = params.get(PLATFORM_SIGNIN_FRAGMENT) ?? params.get(LEGACY_PLATFORM_SIGNIN_FRAGMENT) ?? undefined;
     params.delete(PLATFORM_SIGNIN_FRAGMENT);
+    params.delete(LEGACY_PLATFORM_SIGNIN_FRAGMENT);
     const rest = params.toString();
     const { pathname, search } = win.location;
     win.history.replaceState(win.history.state, "", `${pathname}${search}${rest ? `#${rest}` : ""}`);

@@ -13,7 +13,7 @@ describe("the platform's sign-in token in the address", () => {
     afterEach(() => { jest.restoreAllMocks(); });
 
     it("is taken out of the address before anything spends it", () => {
-        const win = fakeWindow("https://palp.example/admin?x=1#rebase_platform_signin=rpt_abc");
+        const win = fakeWindow("https://palp.example/admin?x=1#corabase_platform_signin=rpt_abc");
         expect(takePlatformSignInToken(win)).toBe("rpt_abc");
         expect(win.location.hash).toBe("");
         expect(win.location.search).toBe("?x=1");
@@ -21,8 +21,14 @@ describe("the platform's sign-in token in the address", () => {
     });
 
     it("keeps the rest of the fragment", () => {
-        const win = fakeWindow("https://palp.example/admin#tab=users&rebase_platform_signin=rpt_abc");
+        const win = fakeWindow("https://palp.example/admin#tab=users&corabase_platform_signin=rpt_abc");
         expect(takePlatformSignInToken(win)).toBe("rpt_abc");
+        expect(win.location.hash).toBe("#tab=users");
+    });
+
+    it("takes the token a console from before the rename writes as rebase_platform_signin, the same way", () => {
+        const win = fakeWindow("https://palp.example/admin#tab=users&rebase_platform_signin=rpt_old");
+        expect(takePlatformSignInToken(win)).toBe("rpt_old");
         expect(win.location.hash).toBe("#tab=users");
     });
 
@@ -33,7 +39,7 @@ describe("the platform's sign-in token in the address", () => {
     });
 
     it("is spent once per page, however many times the controller mounts", async () => {
-        const win = fakeWindow("https://palp.example/admin#rebase_platform_signin=rpt_abc");
+        const win = fakeWindow("https://palp.example/admin#corabase_platform_signin=rpt_abc");
         const signIn = jest.fn().mockResolvedValue(undefined);
         const first = platformSignInFromAddress(signIn, win);
         const second = platformSignInFromAddress(signIn, win);
