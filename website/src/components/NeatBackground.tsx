@@ -337,7 +337,7 @@ const PAGE_PALETTES: Record<string, RibbonPalette> = {
     "/contact": "tide",
     "/compare": "graphite",
     "/alternatives*": "graphite",
-    "/rebase-vs-*": "graphite",
+    "/corabase-vs-*": "graphite",
     "/about": "graphite",
     "/manifesto": "graphite",
 };

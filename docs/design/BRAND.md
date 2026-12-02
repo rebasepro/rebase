@@ -52,7 +52,7 @@ to another developer tool, it is missing one of the three.
 facets: cyan, blue, cobalt, ultramarine, violet, with small shards of coral,
 blush and yellow. No gradients, no strokes, no outline. One file, byte for
 byte, everywhere: `website/public/logo.svg` (also `favicon.svg`,
-`img/rebase_logo.svg`, the console and the films).
+`img/corabase_logo.svg`, the console and the films).
 
 **The wordmark** is the word "Corabase" set in Instrument Sans, weight 600,
 tracking −0.02em, in the page's strongest ink. There is no drawn wordmark file;
@@ -249,7 +249,7 @@ Which page uses which, on the dark ground (`PAGE_PALETTES` in
 | Dawn | `/product`, `/ui`, `/blog` and every post, `/brand` (its switcher starts here), the 404 |
 | Ice | `/security`, `/rls-check`, `/backend`, `/sdk`, `/cloud`, `/europe` |
 | Tide | `/ai`, `/cms`, `/studio`, `/pricing`, `/agencies`, `/startups`, `/kit-digital`, `/contact` |
-| Graphite | `/developers`, `/cli`, `/compare`, `/alternatives/*`, every `/rebase-vs-*`, `/about`, `/manifesto` |
+| Graphite | `/developers`, `/cli`, `/compare`, `/alternatives/*`, every `/corabase-vs-*`, `/about`, `/manifesto` |
 
 The home page is Origin, so it never matches Product. The four top-level navigation pages never share one: Product is Dawn,
 Developers Graphite, Cloud Ice, Pricing Tide. A new page gets a row there in the same commit; one with no row is Dawn.
