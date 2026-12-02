@@ -138,7 +138,7 @@ describe("assertKnownFlags", () => {
     it("accepts what the CLI relays without being asked", () => {
         // `--database-url` and `--docker` are read by the CLI to resolve the
         // database and then passed through verbatim; `--debug` is what
-        // bin/rebase.js prints after every failure as the thing to re-run with.
+        // bin/cora.js prints after every failure as the thing to re-run with.
         // Rejecting any of them would refuse a command the CLI documents.
         expect(() => assertKnownFlags(
             "db", "push",

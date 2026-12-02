@@ -661,7 +661,7 @@ export async function checkTablesVsDatabase(
     const { Pool } = pgModule.default ?? pgModule;
     const pool = new Pool({ connectionString: databaseUrl });
 
-    // Every schema a table is declared in, plus public and rebase
+    // Every schema a table is declared in, plus public and cora
     const schemas = Array.from(new Set(["public", "cora", ...descriptors.map(d => d.schema)]));
 
     try {

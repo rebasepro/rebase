@@ -93,7 +93,7 @@ export function planSqlFiles(files: SqlFile[], applied: ReadonlyMap<string, stri
     return { apply, unchanged, removed };
 }
 
-/** The ledger. In `rebase`, which every Atlas plan excludes. */
+/** The ledger. In `cora`, which every Atlas plan excludes. */
 export const SQL_FILES_LEDGER_SQL = [
     "CREATE SCHEMA IF NOT EXISTS cora",
     `CREATE TABLE IF NOT EXISTS cora.sql_files (

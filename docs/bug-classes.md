@@ -373,11 +373,11 @@ flag, ask what `=false` and `=0` do.
 | `FORCE_LOCAL_STORAGE` — `init/storage.ts`, `boot/resource-resolvers.ts` | **fixed** — both read raw; one reader now |
 | `CORABASE_MCP_OPEN_REGISTRATION` — `init.ts` | **fixed** — `!== "false"`: `=0` left OAuth client registration open |
 | `S3_FORCE_PATH_STYLE` — `backup-cli.ts`, `boot/sources.ts` | **fixed** — `=== "true"` turned unset (backup) and `=1` (a suffixed source) into an explicit `false` that overrode the endpoint-derived default, so MinIO was addressed host-style |
-| `CORABASE_DEBUG` — `bin/rebase.js`, `cloud/errors.ts`, `cloud/resources.ts` | **fixed** — `=== "1"` beside bare truthiness: `=true` hid the stack, `=0` printed the fallback |
+| `CORABASE_DEBUG` — `bin/cora.js`, `cloud/errors.ts`, `cloud/resources.ts` | **fixed** — `=== "1"` beside bare truthiness: `=true` hid the stack, `=0` printed the fallback |
 | `DISABLE_DB_ROLE_SWITCHING`, `CORABASE_EXIT_ON_UNHANDLED_REJECTION`, `CORABASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY`, `CORABASE_METRICS` (static path), `CORABASE_CRON_ALWAYS_ON`, `CORABASE_JSON`, `CORABASE_DEV_NO_DB`, `CORABASE_AUTO_GENERATE`, `CORABASE_GENERATE`, `CORABASE_E2E`, `CORABASE_DEV_PORT_EXPLICIT`, `VERCEL`, `CORABASE_STRICT_COLLECTION_CONFIG` | **routed** — spelling only; each failed closed |
 | `DO_NOT_TRACK`, `CORABASE_TELEMETRY_DISABLED`, `CI` — `telemetry/index.ts` | **routed**, presence kept — set to anything but a spelled no refuses; `CI=0` read as a runner |
 | the two zod boot schemas | clean — strict, refuse any other value before serving; deliberately not widened |
-| `NO_COLOR`, `FORCE_COLOR` (`bin/rebase.js`, `rls-check`) | left — external conventions (presence by spec; colour levels 0–3) |
+| `NO_COLOR`, `FORCE_COLOR` (`bin/cora.js`, `rls-check`) | left — external conventions (presence by spec; colour levels 0–3) |
 | `CORABASE_LOG_RAW_QUERIES` — `utils/logger.ts` | left, exempted in the gate — inlined into the portable functions entry, where importing `@corabase/types` would inline its kind registry; `=== "true"` fails closed |
 | `CORABASE_MCP_ALLOW_REMOTE_WRITES` — `packages/mcp` | left — no dependency on `@corabase/types`, and a new edge is a lockfile change; `/^(1\|true\|yes)$/i` fails closed, lacks only `on` |
 | `CORPUS_SKIP_SKEW` — `verify-bundle-corpus.mts` | left — `=0` would skip the skew pass, but CI never sets it and the skip is printed; `ci-static.mjs`'s `Boolean(process.env.CI)` errs strict |

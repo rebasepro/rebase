@@ -431,9 +431,9 @@ export const searchHelperFunctions = (spec: SearchColumnSpec): string[] => {
  * `WITH SCHEMA public` is load-bearing, not tidiness. An unqualified
  * `CREATE EXTENSION` installs into the first schema on `search_path`, which
  * defaults to `"$user", public` — and the scaffold's database role is named
- * `rebase`, the same as the schema the generator creates one statement earlier.
+ * `cora`, the same as the schema the generator creates one statement earlier.
  * So the moment that schema exists, `CREATE EXTENSION unaccent` puts the
- * dictionary in `rebase`, and every reference to `public.unaccent` below fails
+ * dictionary in `cora`, and every reference to `public.unaccent` below fails
  * with "text search dictionary does not exist". Observed, not theorised.
  */
 export const searchExtensionStatements = (spec: SearchColumnSpec): string[] =>

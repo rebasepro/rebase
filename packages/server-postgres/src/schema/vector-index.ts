@@ -376,8 +376,8 @@ const quote = (v: string): string => `'${v.replace(/'/g, "''")}'`;
  * `WITH SCHEMA public` for the same load-bearing reason `searchExtensionStatements`
  * gives: an unqualified `CREATE EXTENSION` lands in the first schema on
  * `search_path`, which is `"$user", public` — and the scaffold's role is named
- * `rebase`, the same as a schema the generator creates. Left to itself the
- * extension would install into `rebase`, and every unqualified `VECTOR(n)`
+ * `cora`, the same as a schema the generator creates. Left to itself the
+ * extension would install into `cora`, and every unqualified `VECTOR(n)`
  * below would fail to resolve.
  */
 export const VECTOR_EXTENSION_SCHEMA = "public";

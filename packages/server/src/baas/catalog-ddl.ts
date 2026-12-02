@@ -112,7 +112,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     `);
 
     // The catalog is the server's, read and written on the owner connection on
-    // an admin's behalf. The driver grants `cora_user` DML across `rebase`
+    // an admin's behalf. The driver grants `cora_user` DML across `cora`
     // (and default privileges hand it tables created later, as these are), so
     // without this any signed-in caller's SQL (`getSql`) could read the
     // webhooks and rewrite the roles and storage policies: `rls:check` called

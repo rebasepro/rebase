@@ -149,7 +149,7 @@ export function createStagedChangeStore(sql: SqlExecutor): StagedChangeStore {
                 // Proposals and their snapshots are the server's alone: the
                 // end-user role must not read another caller's proposal, nor
                 // approve its own by updating the status. The Postgres driver's
-                // blanket grant on `rebase` reaches tables made after it.
+                // blanket grant on `cora` reaches tables made after it.
                 await sql(revokeInternalTableSql("cora", "staged_changes"));
             })().catch((error: unknown) => {
                 ensured = undefined;

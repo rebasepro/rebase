@@ -56,7 +56,7 @@ BEGIN
 END
 $cora_drop_hash_index$`.trim();
 
-/** The relations `ensureTable` creates in `rebase`: the table and its two indexes. */
+/** The relations `ensureTable` creates in `cora`: the table and its two indexes. */
 const BOOT_RELATIONS = ["api_keys", "idx_api_keys_prefix", "idx_api_keys_owner"];
 
 /** The columns `ensureTable` adds to a table created before scopes. */
@@ -405,7 +405,7 @@ export function createApiKeyStore(
 
             // This table holds key hashes and the scopes each grants, and it
             // has no RLS — it is not a collection. The Postgres driver grants
-            // the authenticated role DML on everything in `rebase`, including
+            // the authenticated role DML on everything in `cora`, including
             // tables (like this one) created after that grant ran, so the
             // privilege has to come back off. Without it a user-context query
             // that reached this table could mint itself a key. A security

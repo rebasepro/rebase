@@ -3,7 +3,7 @@
  * that reads positionals.
  *
  * `cora db …` reads `--database-url` and `--docker` to find the database and
- * then relays them, and `--debug` is the re-run hint `bin/rebase.js` prints
+ * then relays them, and `--debug` is the re-run hint `bin/cora.js` prints
  * after every failure. The driver's parsers are permissive, so a relayed flag
  * they did not declare became a positional — and the positionals are the
  * arguments `db migrate` hands `atlas migrate apply`, the name `db generate`

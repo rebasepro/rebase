@@ -211,7 +211,7 @@ function missingRegistryError(err: unknown): Error | undefined {
     );
 }
 
-/** Fully-qualified metadata table in the rebase schema. */
+/** Fully-qualified metadata table in the cora schema. */
 const BRANCHES_TABLE = "cora.branches";
 
 /**
@@ -381,7 +381,7 @@ export class BranchService {
      * Idempotent — safe to call on every startup.
      */
     async ensureBranchMetadataTable(): Promise<void> {
-        // Create the rebase schema (idempotent — may already exist from auth/history init)
+        // Create the cora schema (idempotent — may already exist from auth/history init)
         const registry = await this.home.registry();
         await registry.execute(sql`CREATE SCHEMA IF NOT EXISTS cora`);
 

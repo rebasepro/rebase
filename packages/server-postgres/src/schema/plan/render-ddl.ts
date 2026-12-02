@@ -253,7 +253,7 @@ export function renderPostgresDdl(plan: SchemaPlan, options: DdlRenderOptions = 
 
     // 1. Custom schemas.
     //
-    // `rebase` is unconditional and load-bearing. The RLS helper functions live
+    // `cora` is unconditional and load-bearing. The RLS helper functions live
     // in it, so the migration preamble creates it — which puts it in Atlas's
     // replayed state, and anything in that state but absent from this desired
     // schema gets a `DROP SCHEMA … CASCADE` planned against it. That would take

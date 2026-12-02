@@ -974,7 +974,7 @@ export function generateAuthTableModule(metadata: SchemaMetadata, options: { spe
     const owned = new Set(defaults.descriptor.columns.map(column => column.column));
 
     // Only the users table, and nothing that points away from it: the other
-    // tables in `rebase` are auth's and Corabase's own, never a project's.
+    // tables in `cora` are auth's and Corabase's own, never a project's.
     const mine = <T extends { table_name: string }>(rows: readonly T[] | undefined): T[] => (rows ?? []).filter(row => row.table_name === table);
     const usersOnly: SchemaMetadata = {
         ...metadata,

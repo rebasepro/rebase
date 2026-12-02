@@ -11,7 +11,7 @@ import { createSourceResolver, type DbSqlSource } from "./db-sources";
  * (`/api/admin/db/catalog`): functions, triggers, types and extensions.
  *
  * Every mutation previews its SQL with `dryRun: true`. Objects in the
- * protected schemas (`pg_catalog`, `information_schema`, `pg_toast`, `rebase`,
+ * protected schemas (`pg_catalog`, `information_schema`, `pg_toast`, `cora`,
  * `auth`) are listed, marked `protected`, and never changed here. Objects an
  * extension owns are left to the extension.
  *

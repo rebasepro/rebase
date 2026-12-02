@@ -27,7 +27,7 @@ export function managedTablesOf(descriptors: readonly TableDescriptor[]): Manage
     return [...tables.values()];
 }
 
-/** The schemas Corabase writes to: `public`, `rebase`, and every schema a table names. */
+/** The schemas Corabase writes to: `public`, `cora`, and every schema a table names. */
 export function preflightSchemasOf(descriptors: readonly TableDescriptor[]): string[] {
     return Array.from(new Set(["public", "cora", ...descriptors.map((d) => d.schema)]));
 }
@@ -81,7 +81,7 @@ export function preflightStatus(findings: readonly PreflightFinding[]): PolicyCh
 }
 
 /**
- * Every table in `schemas` but `rebase`: what a project with no declared
+ * Every table in `schemas` but `cora`: what a project with no declared
  * tables serves, since its API is introspected from the database.
  */
 async function everyTableIn(run: RawSqlRunner, schemas: readonly string[]): Promise<ManagedTable[]> {
