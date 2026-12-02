@@ -95,13 +95,13 @@
     // default-Postgres collection and no engine gate was ever crossed — for as
     // long as this line was missing, nothing could say so.
     // `src` joins `test` because some of these tests sit beside the code.
-    // One file, not the directory. `RebaseProps` is generic over `USER` and,
+    // One file, not the directory. `CorabaseProps` is generic over `USER` and,
     // since the typed-SDK fix, over the database too; the assertions in
-    // `rebase_client_prop_types.test.ts` are compile-time only, so they are
+    // `corabase_client_prop_types.test.ts` are compile-time only, so they are
     // inert unless tsc reads them. The rest of `packages/app/test` carries 52
     // pre-existing errors — fixtures declaring properties with no `name` — and
     // clearing those is what would earn the directory its own line here.
-    "packages/app/test/rebase_client_prop_types.type-test.ts",
+    "packages/app/test/corabase_client_prop_types.type-test.ts",
     "packages/app/src",
     "packages/common/test",
     "packages/common/src",
@@ -162,7 +162,7 @@
     // an excess property where it is written — so "rejects misspelled fields at
     // compile time" rejected nothing. `auth-config-types.test.ts` is the guard
     // against a `[key: string]: unknown` catch-all landing on
-    // `RebaseAuthConfig`, and its own docblock says "the real value is that tsc
+    // `CorabaseAuthConfig`, and its own docblock says "the real value is that tsc
     // validates the @ts-expect-error annotations"; nothing had.
     "packages/server/src/cron/define-cron.test.ts",
     "packages/server/test/auth-config-types.test.ts",
@@ -205,7 +205,7 @@
     // `openRebase<Database>()` and `OpenedRebase<Database>`: typed accessors,
     // and a nonsense collection or field an error. Every assertion is a
     // `@ts-expect-error` or an annotation, so the file is inert unread.
-    "packages/server-postgres/test/open-rebase-types.type-test.ts",
+    "packages/server-postgres/test/open-corabase-types.type-test.ts",
     // Five files whose fixtures hold a deliberate wrong shape, each marked with
     // a `@ts-expect-error` (TEST-TYPES, 5fe88eaa88 / 885d85c349): a legacy
     // `reference` property the Postgres model does not type, read by the
