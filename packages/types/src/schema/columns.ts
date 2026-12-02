@@ -250,8 +250,14 @@ const STAMP_METHODS: Record<string, string> = {
     "update:user": ".onUpdateUser"
 };
 
-/** The brand every column builder carries, so one built by another copy of this package is still recognised. */
+/**
+ * The brand every column builder carries, so one built by another copy of this
+ * package is still recognised. Pre-rename for the reason `TABLE_BRAND` gives.
+ */
 export const COLUMN_BRAND = "rebase.column";
+
+/** Every brand a column builder is recognised by: what this version writes, and what the next one will. */
+const COLUMN_BRANDS: ReadonlySet<unknown> = new Set([COLUMN_BRAND, "corabase.column"]);
 
 const baseDef = (type: ColumnType): ColumnDef => ({
     type,
@@ -1186,5 +1192,5 @@ function customSqlType(sqlType: string): string {
  * @group Schema
  */
 export function isColumnBuilder(value: unknown): value is AnyColumn {
-    return typeof value === "object" && value !== null && "brand" in value && value.brand === COLUMN_BRAND;
+    return typeof value === "object" && value !== null && "brand" in value && COLUMN_BRANDS.has(value.brand);
 }

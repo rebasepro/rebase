@@ -110,7 +110,7 @@ const readsRow = (operand: PolicyOperand): boolean =>
 const callsHelper = (operand: PolicyOperand): boolean =>
     operand.kind === "authUid" || operand.kind === "authRoles" || operand.kind === "authClaim";
 
-/** Whether `expr` calls one of the `rebase.*` helpers anywhere. */
+/** Whether `expr` calls one of the `cora.*` helpers anywhere. */
 function callsAuthHelper(expr: PolicyExpression): boolean {
     switch (expr.kind) {
         case "and":

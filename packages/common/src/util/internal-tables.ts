@@ -8,7 +8,7 @@ import { LEGACY_CORABASE_USER_ROLE } from "@corabase/types";
  *
  * Authenticated requests run as {@link CORABASE_USER_ROLE}, and the boot-time role
  * provisioning grants that role `SELECT, INSERT, UPDATE, DELETE` on every table
- * in the schemas a project uses — including `rebase`, because a project's own
+ * in the schemas a project uses — including `cora`, because a project's own
  * collections are allowed to live there (the scaffold puts `users` there). It
  * also sets `ALTER DEFAULT PRIVILEGES`, so a table created *later* by the
  * migrating role inherits the same grant.
@@ -69,7 +69,7 @@ export const CORABASE_USER_ROLE = "cora_user";
  * Without that collection it is not guarded at all, so the request roles are
  * kept off it by {@link withheldTablesIn} instead.
  *
- * `atlas_schema_revisions` is Atlas's migration ledger, which lands in `rebase`
+ * `atlas_schema_revisions` is Atlas's migration ledger, which lands in `cora`
  * because `db migrate apply` passes `--revisions-schema cora`.
  *
  * Every entry here must also be revoked by whatever creates it, and vice versa:
@@ -82,7 +82,7 @@ export const CORABASE_USER_ROLE = "cora_user";
  *
  * These names are unqualified, and the boot-time sweep applies them to every
  * schema a project uses — so an entry here is a claim on that name in `public`
- * as much as in `rebase`. `jobs` is Corabase's queue at `cora.jobs` AND a
+ * as much as in `cora`. `jobs` is Corabase's queue at `cora.jobs` AND a
  * perfectly ordinary collection name, and revoking `public.jobs` from a project
  * that owns it leaves every read failing 42501 with correct policies applied
  * and nothing in the RLS logs to explain it. Two guards make a common noun
@@ -237,7 +237,7 @@ const SAFE_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_$]*$/;
  * enforces `securityRules`. So "RLS is off" was exactly "this is not somebody's
  * collection" — until `rls: "unmanaged"` / `rlsRequired: false`, which serve a
  * declared table with RLS off; the boot's sweep now also skips every declared
- * table outside `rebase` by name. The guard also subsumes the hand-carved `users` exception:
+ * table outside `cora` by name. The guard also subsumes the hand-carved `users` exception:
  * the auth user table is a collection, has RLS, and would now be skipped on its
  * own merits rather than by being kept off a list.
  *
@@ -264,7 +264,7 @@ export function revokeInternalTableSql(schema: string, table: string): string {
     const qualified = `"${schema}"."${table}"`;
     const role = "(SELECT oid FROM pg_roles WHERE rolname = request_role)";
     return `
-        DO $rebase_revoke$
+        DO $cora_revoke$
         DECLARE
             request_roles text[];
             request_role text;
@@ -288,7 +288,7 @@ export function revokeInternalTableSql(schema: string, table: string): string {
                 END IF;
             END LOOP;
         END
-        $rebase_revoke$;
+        $cora_revoke$;
     `.trim();
 }
 
@@ -300,7 +300,7 @@ export function revokeInternalTableSql(schema: string, table: string): string {
  */
 export function grantExecuteToRequestRolesSql(signature: string): string {
     return `
-        DO $rebase_grant_execute$
+        DO $cora_grant_execute$
         DECLARE
             request_roles text[];
             request_role text;
@@ -312,7 +312,7 @@ export function grantExecuteToRequestRolesSql(signature: string): string {
                 END IF;
             END LOOP;
         END
-        $rebase_grant_execute$
+        $cora_grant_execute$
     `.trim();
 }
 

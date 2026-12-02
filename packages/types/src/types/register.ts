@@ -11,7 +11,7 @@ import type { DatabaseOf } from "../schema/infer";
  * `Database` once, in any file the TypeScript program includes:
  *
  * ```ts
- * // src/rebase-env.d.ts — or the top of any module file
+ * // src/corabase-env.d.ts — or the top of any module file
  * import type { Database } from "./generated/database.types";
  *
  * declare module "@corabase/types" {

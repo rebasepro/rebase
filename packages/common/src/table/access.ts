@@ -170,7 +170,7 @@ export type RelatedTables = (slugOrTable: string) => TableDescriptor | typeof UN
  *
  * @internal Shared with @corabase/server-postgres; not part of the public API.
  */
-export const UNSERVED_TABLE: unique symbol = Symbol("rebase.unservedTable");
+export const UNSERVED_TABLE: unique symbol = Symbol("corabase.unservedTable");
 
 /**
  * The join column a `via` reads on a table the server does not serve

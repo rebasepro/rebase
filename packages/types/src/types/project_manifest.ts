@@ -153,7 +153,7 @@ export interface CorabaseStaticAppConfig {
      *
      * **This is a build-time input, not only a serving concern.** An app mounted
      * at `/admin` must be *built* for `/admin` (Vite's `base`), or `index.html`
-     * loads and every asset 404s: a blank page with no server error. `rebase
+     * loads and every asset 404s: a blank page with no server error. `cora
      * build` passes it as `CORABASE_APP_BASE` and asserts the emitted HTML honours
      * it. Changing this value requires rebuilding the app.
      *

@@ -18,9 +18,27 @@ import type { StorageSource } from "./storage";
  * {@link resolveStorageReferences} — `resolveStorageReferences(text, client)`
  * from `@corabase/client` on a site.
  *
+ * Still the pre-rename scheme: references live in stored text, and a site
+ * built against 0.41 or earlier resolves only this one. The `corabase-storage:`
+ * spelling is read too ({@link isStorageReference}), so the release that starts
+ * writing it is understood by this one.
+ *
  * @group Models
  */
 export const STORAGE_REFERENCE_SCHEME = "rebase-storage:";
+
+/** The scheme's `corabase-storage:` spelling: read as a reference, not yet written. */
+const NEXT_STORAGE_REFERENCE_SCHEME = "corabase-storage:";
+
+/** The scheme a reference starts with, of the two read; `undefined` for anything else. */
+const schemeOf = (value: string): string | undefined =>
+    value.startsWith(STORAGE_REFERENCE_SCHEME) ? STORAGE_REFERENCE_SCHEME
+        : value.startsWith(NEXT_STORAGE_REFERENCE_SCHEME) ? NEXT_STORAGE_REFERENCE_SCHEME
+            : undefined;
+
+/** Whether `text` may hold a reference at all: the cheap test before the pattern. */
+const mayHoldReference = (text: string): boolean =>
+    text.includes(STORAGE_REFERENCE_SCHEME) || text.includes(NEXT_STORAGE_REFERENCE_SCHEME);
 
 /**
  * The object a storage reference names.
@@ -46,7 +64,7 @@ const encodeReferencePart = (part: string): string =>
  * {@link storageReference} writes. Kept beside {@link STORAGE_REFERENCE_SCHEME};
  * the test round-trips names chosen to break it.
  */
-const STORAGE_REFERENCE_PATTERN = /rebase-storage:[A-Za-z0-9\-._~%/?=&]+/g;
+const STORAGE_REFERENCE_PATTERN = /(?:rebase|corabase)-storage:[A-Za-z0-9\-._~%/?=&]+/g;
 
 /**
  * The reference for an object — what text stores in place of its URL.
@@ -71,7 +89,7 @@ export function storageReference(key: string, storageId?: string | null): string
  * @group Models
  */
 export function isStorageReference(value: string | null | undefined): value is string {
-    return typeof value === "string" && value.startsWith(STORAGE_REFERENCE_SCHEME);
+    return typeof value === "string" && schemeOf(value) !== undefined;
 }
 
 /**
@@ -82,7 +100,7 @@ export function isStorageReference(value: string | null | undefined): value is s
  */
 export function parseStorageReference(value: string | null | undefined): StorageReferenceTarget | null {
     if (!isStorageReference(value)) return null;
-    const rest = value.slice(STORAGE_REFERENCE_SCHEME.length);
+    const rest = value.slice((schemeOf(value) ?? STORAGE_REFERENCE_SCHEME).length);
     const queryAt = rest.indexOf("?");
     const rawPath = queryAt === -1 ? rest : rest.slice(0, queryAt);
     const query = queryAt === -1 ? "" : rest.slice(queryAt + 1);
@@ -190,7 +208,7 @@ function downloadUrlsIn(text: string): Map<string, string> {
  * @group Models
  */
 export function storageTargetsInText(text: string): StorageReferenceTarget[] {
-    const references = text.includes(STORAGE_REFERENCE_SCHEME) ? text.match(STORAGE_REFERENCE_PATTERN) ?? [] : [];
+    const references = mayHoldReference(text) ? text.match(STORAGE_REFERENCE_PATTERN) ?? [] : [];
     return [...references, ...downloadUrlsIn(text).values()]
         .map((reference) => parseStorageReference(reference))
         .filter((target): target is StorageReferenceTarget => target !== null);
@@ -251,7 +269,7 @@ export async function resolveStorageReferences(
 ): Promise<string> {
     if (!text) return text;
     const downloadUrls = downloadUrlsIn(text);
-    if (!text.includes(STORAGE_REFERENCE_SCHEME) && downloadUrls.size === 0) return text;
+    if (!mayHoldReference(text) && downloadUrls.size === 0) return text;
     const resolve = typeof from === "function" ? from : resolverFromSources(from);
     const references = new Set([...(text.match(STORAGE_REFERENCE_PATTERN) ?? []), ...downloadUrls.values()]);
     const urls = new Map<string, string>();

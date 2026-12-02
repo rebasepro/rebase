@@ -24,10 +24,10 @@
  * 3. The Corabase rules mean what the SQL means. `ownerField` compiles to
  *    `<column>::text = cora.uid()`; a raw rule carries the corrected
  *    expression. Where a table's `rls` cannot express the fix at all — grants,
- *    views, functions, FORCE — `rebase.applicable` is false and the note says
+ *    views, functions, FORCE — `corabase.applicable` is false and the note says
  *    what Corabase does instead, rather than inventing a rule.
  *
- * The TypeScript in `rebase.rls` is type-checked against
+ * The TypeScript in `corabase.rls` is type-checked against
  * `SecurityRule` from `@corabase/types` by `remediation.test.ts`. This package
  * cannot import that type — it ships with `pg` and nothing else — so the shapes
  * written here are held to it by the test instead.

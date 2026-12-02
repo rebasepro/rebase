@@ -150,7 +150,8 @@ export interface DatabaseRlsOptions {
      */
     required?: boolean;
     inheritRoles?: string[];
-    identity?: "rebase" | "supabase";
+    /** `"rebase"` is the name `"corabase"` had before 0.42: still read, with a deprecation warning. */
+    identity?: "corabase" | "supabase" | "rebase";
     sharedRole?: "warn" | "refuse" | "ignore";
 }
 

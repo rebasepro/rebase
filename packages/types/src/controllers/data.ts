@@ -487,7 +487,7 @@ export interface FindParams<M extends Record<string, unknown> = Record<string, u
      * applied as filters before the ordering — so this is "the nearest rows
      * that also match", not "the nearest rows, then filtered".
      *
-     * Supplying the query vector is the caller's job: rebase stores and
+     * Supplying the query vector is the caller's job: Corabase stores and
      * searches embeddings, it does not compute them.
      */
     vectorSearch?: VectorSearchParams;

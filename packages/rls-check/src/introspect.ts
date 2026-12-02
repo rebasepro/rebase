@@ -36,7 +36,7 @@ import type {
     PolicyCommand,
     PgRelationKind
 } from "./types";
-import { DEFAULT_REBASE_REQUEST_ROLE, LEGACY_REBASE_REQUEST_ROLE } from "./types";
+import { DEFAULT_CORABASE_REQUEST_ROLE, LEGACY_CORABASE_REQUEST_ROLE } from "./types";
 
 export interface ConnectOptions {
     connectionString: string;
@@ -160,7 +160,7 @@ const SYSTEM_SCHEMAS = ["pg_catalog", "information_schema", "pg_toast"];
  * finding in `public` that actually matters, and the reader concludes the tool
  * is wrong. They are still scannable — `--schema auth` opts back in.
  *
- * `rebase` is deliberately NOT on this list, though it is as much "ours" as
+ * `cora` (`rebase` before 0.40) is deliberately NOT on this list, though it is as much "ours" as
  * `auth` is Supabase's. It held refresh-token hashes, TOTP secrets and API-key
  * rows with RLS off and full DML granted to `cora_user` — the exact shape
  * `rls-disabled` exists to catch — and this exclusion is why no scan ever said
@@ -219,7 +219,7 @@ export function resolveRequestRoles(explicit: string[] | undefined, recorded: st
     if (explicit && explicit.length > 0) return [...new Set(explicit)];
     const fromDatabase = (recorded ?? "").split(",").map((r) => r.trim()).filter(Boolean);
     if (fromDatabase.length > 0) return [...new Set(fromDatabase)];
-    return [DEFAULT_REBASE_REQUEST_ROLE, LEGACY_REBASE_REQUEST_ROLE];
+    return [DEFAULT_CORABASE_REQUEST_ROLE, LEGACY_CORABASE_REQUEST_ROLE];
 }
 
 /**

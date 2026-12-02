@@ -15,10 +15,21 @@ import type { TableHooks } from "./hooks";
 import type { RlsPosture, TableIndex, TableTenant } from "./table_options";
 import type { InsertOfColumns, RowOfColumns } from "./infer";
 
-/** The brand of a `defineTable` / `defineAuthTable` result. */
+/**
+ * The brand of a `defineTable` / `defineAuthTable` result.
+ *
+ * Still the pre-rename string: a table module built with this version may be
+ * loaded by a CLI or server of 0.41 or earlier (a global `cora` older than the
+ * project's packages), which recognises only it. The `corabase.` spelling is
+ * recognised too, so the release that starts writing it is read by this one.
+ */
 export const TABLE_BRAND = "rebase.table";
-/** The brand of a `defineView` result. */
+/** The brand of a `defineView` result. Pre-rename for the reason {@link TABLE_BRAND} gives. */
 export const VIEW_BRAND = "rebase.view";
+
+/** Every brand a table or a view is recognised by: what this version writes, and what the next one will. */
+const TABLE_BRANDS: ReadonlySet<unknown> = new Set([TABLE_BRAND, "corabase.table"]);
+const VIEW_BRANDS: ReadonlySet<unknown> = new Set([VIEW_BRAND, "corabase.view"]);
 
 /**
  * What `defineTable` takes besides the name.
@@ -435,7 +446,7 @@ export interface AnyViewDef {
  * @group Schema
  */
 export function isTableDef(value: unknown): value is AnyTableDef {
-    return typeof value === "object" && value !== null && "brand" in value && value.brand === TABLE_BRAND;
+    return typeof value === "object" && value !== null && "brand" in value && TABLE_BRANDS.has(value.brand);
 }
 
 /**
@@ -453,5 +464,5 @@ export function isAuthTableDef(value: unknown): value is AnyTableDef & { auth: A
  * @group Schema
  */
 export function isViewDef(value: unknown): value is AnyViewDef {
-    return typeof value === "object" && value !== null && "brand" in value && value.brand === VIEW_BRAND;
+    return typeof value === "object" && value !== null && "brand" in value && VIEW_BRANDS.has(value.brand);
 }

@@ -340,8 +340,8 @@ export const listAnd = (items: string[]): string =>
  *
  * Every remediation in this tool prints example SQL, and example SQL that calls
  * a function the reader's database does not have is worse than no example — it
- * looks authoritative and fails on paste. Corabase's helpers live in `rebase`
- * (they were in `auth` before 1.0, which is Supabase's schema and the reason
+ * looks authoritative and fails on paste. Corabase's helpers live in `cora`
+ * (`rebase` before 0.40; they were in `auth` before 1.0, which is Supabase's schema and the reason
  * they moved); Supabase and PostgREST stacks have `auth.uid()`.
  *
  * `unknown` falls back to the Supabase spelling: this scanner is pointed at

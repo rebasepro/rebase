@@ -1,5 +1,5 @@
 import type { Check, DbPolicy, DbSnapshot, Finding, PolicyCommand } from "../types";
-import { DEFAULT_REBASE_REQUEST_ROLE } from "../types";
+import { DEFAULT_CORABASE_REQUEST_ROLE } from "../types";
 
 import { isUnconditionalTrue } from "./sql";
 import { callerIdCall,
@@ -145,7 +145,7 @@ export const anonymousWriteAllowed: Check = {
  * or `cora_user` for a snapshot that carries none.
  */
 const requestRolesOf = (snapshot: DbSnapshot): string[] =>
-    snapshot.requestRoles && snapshot.requestRoles.length > 0 ? snapshot.requestRoles : [DEFAULT_REBASE_REQUEST_ROLE];
+    snapshot.requestRoles && snapshot.requestRoles.length > 0 ? snapshot.requestRoles : [DEFAULT_CORABASE_REQUEST_ROLE];
 
 interface AnonymousIdentity {
     role: string;

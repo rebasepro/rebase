@@ -75,7 +75,7 @@ export const ANONYMOUS_USER_ID = "anonymous";
 export const ANONYMOUS_USER_IDS: readonly string[] = [ANONYMOUS_USER_ID, "anon"];
 
 /**
- * Whether a uid stands for "no one is signed in", in any spelling rebase has
+ * Whether a uid stands for "no one is signed in", in any spelling Corabase has
  * used. `null`/`undefined` is the trusted server context, not an anonymous
  * caller, and is therefore **not** anonymous — see {@link ANONYMOUS_USER_ID}.
  *

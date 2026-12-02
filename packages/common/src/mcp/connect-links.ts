@@ -52,7 +52,7 @@ export function mcpUrlFromMetadata(body: unknown): string | undefined {
 /**
  * The name the server is registered under in a client.
  *
- * Never `rebase`: that is the `@corabase/mcp` server in a project's
+ * Never `corabase` (nor `rebase`, its name before 0.42): that is the `@corabase/mcp` server in a project's
  * `.mcp.json`, and a server registered under the same name in a narrower
  * scope hides it. The project's name, with `-local` for a server on this
  * machine, so a local and a deployed project can both be connected.
@@ -63,7 +63,7 @@ export function defaultMcpServerName(projectName: string | undefined, mcpUrl: st
         .toLowerCase()
         .replace(/[^a-z0-9-]+/g, "-")
         .replace(/^-+|-+$/g, "");
-    const base = !slug || slug === "rebase" ? "rebase-app" : slug;
+    const base = !slug || slug === "corabase" || slug === "rebase" ? "corabase-app" : slug;
     return isLoopbackUrl(mcpUrl) ? `${base}-local` : base;
 }
 

@@ -9,8 +9,8 @@ import {
 
 describe("table-classification", () => {
     describe("classifyTable", () => {
-        it("classifies the whole `auth` schema as rebase-internal", () => {
-            expect(classifyTable("any_table", "auth")).toBe("rebase-internal");
+        it("classifies the whole `auth` schema as corabase-internal", () => {
+            expect(classifyTable("any_table", "auth")).toBe("corabase-internal");
         });
 
         it("decides the `cora` schema by NAME, because the tenant lives there too", () => {
@@ -19,9 +19,9 @@ describe("table-classification", () => {
             // to do — filed every customer table as a platform internal, and
             // the Policies screen showed a customer everything except their own
             // data, dimmed under a lock icon next to `refresh_tokens`.
-            expect(classifyTable("refresh_tokens", "cora")).toBe("rebase-internal");
-            expect(classifyTable("mfa_factors", "cora")).toBe("rebase-internal");
-            expect(classifyTable("schema_meta", "cora")).toBe("rebase-internal");
+            expect(classifyTable("refresh_tokens", "cora")).toBe("corabase-internal");
+            expect(classifyTable("mfa_factors", "cora")).toBe("corabase-internal");
+            expect(classifyTable("schema_meta", "cora")).toBe("corabase-internal");
 
             expect(classifyTable("documents", "cora")).toBe("user");
             expect(classifyTable("teams", "cora")).toBe("user");
@@ -53,7 +53,7 @@ describe("table-classification", () => {
                 "staged_changes",
                 "user_roles"
             ]) {
-                expect([table, classifyTable(table, "cora")]).toEqual([table, "rebase-internal"]);
+                expect([table, classifyTable(table, "cora")]).toEqual([table, "corabase-internal"]);
             }
         });
 
@@ -95,7 +95,7 @@ describe("table-classification", () => {
             // it is the regexes that broke, not the classification.
             expect(created.has("webhooks")).toBe(true);
             expect(created.has("api_keys")).toBe(true);
-            const unclassified = [...created].filter((table) => classifyTable(table, "cora") !== "rebase-internal");
+            const unclassified = [...created].filter((table) => classifyTable(table, "cora") !== "corabase-internal");
             expect(unclassified).toEqual([]);
         });
 
@@ -109,14 +109,14 @@ describe("table-classification", () => {
         it("classifies the whole `rebase` compatibility schema as internal", () => {
             // From 0.40 `rebase` holds only views and wrappers over `cora`:
             // listing them would show every table twice.
-            expect(classifyTable("users", "rebase")).toBe("rebase-internal");
-            expect(classifyTable("documents", "rebase")).toBe("rebase-internal");
+            expect(classifyTable("users", "rebase")).toBe("corabase-internal");
+            expect(classifyTable("documents", "rebase")).toBe("corabase-internal");
         });
 
-        it("should classify tables with internal prefixes as rebase-internal", () => {
-            expect(classifyTable("_rebase_logs", "public")).toBe("rebase-internal");
-            expect(classifyTable("_auth_sessions", "public")).toBe("rebase-internal");
-            expect(classifyTable("drizzle_migrations", "public")).toBe("rebase-internal");
+        it("should classify tables with internal prefixes as corabase-internal", () => {
+            expect(classifyTable("_rebase_logs", "public")).toBe("corabase-internal");
+            expect(classifyTable("_auth_sessions", "public")).toBe("corabase-internal");
+            expect(classifyTable("drizzle_migrations", "public")).toBe("corabase-internal");
         });
 
         it("should classify normal tables as user", () => {

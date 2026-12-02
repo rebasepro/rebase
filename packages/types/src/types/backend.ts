@@ -471,7 +471,7 @@ export interface RealtimeProvider {
      * schedules, whatever announced it (a write here, change capture, another
      * instance) — through `run`. The server passes one that enters the backend
      * owning this provider, so a hook such a read reaches sees that backend as
-     * `rebase`. Without it they run in the context of whatever scheduled them.
+     * `corabase`. Without it they run in the context of whatever scheduled them.
      */
     setScopeRunner?(run: <T>(fn: () => T) => T): void;
 }
@@ -1515,7 +1515,7 @@ export interface RealtimeSocketOptions {
      */
     identityRecheckIntervalMs?: number;
     /**
-     * How often a socket that asked for heartbeats (`?rebase_caps=heartbeat`)
+     * How often a socket that asked for heartbeats (`?corabase_caps=heartbeat`)
      * is sent one, in ms (default 30 000). The SDK redials after two missed.
      */
     heartbeatIntervalMs?: number;
@@ -1540,7 +1540,7 @@ export interface RealtimeSocketOptions {
     /**
      * Run `fn` on behalf of the backend that owns this socket: each connection
      * and each frame is handled inside it, so a hook a frame reaches sees that
-     * backend as `rebase`, as it does over REST. The server passes its own.
+     * backend as `corabase`, as it does over REST. The server passes its own.
      * Absent, frames run in the context the HTTP connection was accepted in —
      * the process default's.
      */
@@ -1874,7 +1874,7 @@ export interface InitializedDriver {
      *
      * Used in zero-code / database-first BaaS mode whenever DDL runs (through
      * `/api/admin/db/*`, Studio's SQL console, `POST /api/admin/schema/reload`,
-     * or a PostgreSQL `NOTIFY rebase_schema_changed` event): newly created or
+     * or a PostgreSQL `NOTIFY cora_schema_changed` event): newly created or
      * altered tables become reachable on REST, Realtime, OpenAPI, MCP and
      * `GET /api/schema/tables` immediately.
      */

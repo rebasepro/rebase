@@ -131,9 +131,9 @@ describe("internal table access", () => {
             // opened once and closed at the very end.
             const sql = revokeInternalTableSql("cora", "jobs");
 
-            expect(sql.startsWith("DO $rebase_revoke$")).toBe(true);
-            expect(sql.endsWith("$rebase_revoke$;")).toBe(true);
-            expect(sql.split("$rebase_revoke$")).toHaveLength(3);
+            expect(sql.startsWith("DO $cora_revoke$")).toBe(true);
+            expect(sql.endsWith("$cora_revoke$;")).toBe(true);
+            expect(sql.split("$cora_revoke$")).toHaveLength(3);
         });
 
         it("refuses to interpolate an unsafe identifier", () => {

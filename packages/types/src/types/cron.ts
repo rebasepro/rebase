@@ -176,7 +176,7 @@ export interface CronJobContext<DB = RegisteredDatabase> {
      * export default defineCron({
      *     name: "Nightly cleanup",
      *     schedule: "0 3 * * *",
-     *     async handler({ rebase, log }) {
+     *     async handler({ corabase, log }) {
      *         const expired = await corabase.dataAsAdmin.sessions.findAll({
      *             where: { expired: ["==", true] }
      *         });

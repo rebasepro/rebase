@@ -187,7 +187,7 @@ export class CorabaseClientError extends CorabaseApiError {
  * one tree — which happens, see `docs/dependency-duplication-traps.md` — must
  * agree about it, and a module-local symbol would not.
  */
-const UNSUPPORTED_METHOD = Symbol.for("rebase.unsupportedMethod");
+const UNSUPPORTED_METHOD = Symbol.for("corabase.unsupportedMethod");
 
 /**
  * Build the stub a client installs for a contract method it cannot serve.

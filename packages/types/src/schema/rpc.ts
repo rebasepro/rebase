@@ -1,8 +1,11 @@
 import type { AnyJsonField, JsonObjectOf, JsonShapeDef } from "./json";
 import { isJsonField } from "./json";
 
-/** The brand of a `defineRpc` result. */
+/** The brand of a `defineRpc` result. Pre-rename for the reason `TABLE_BRAND` gives. */
 export const RPC_BRAND = "rebase.rpc";
+
+/** Every brand an RPC is recognised by: what this version writes, and what the next one will. */
+const RPC_BRANDS: ReadonlySet<unknown> = new Set([RPC_BRAND, "corabase.rpc"]);
 
 /**
  * Who may call an RPC.
@@ -252,5 +255,5 @@ export function defineRpc<const N extends string, A extends RpcArgsShape = Recor
  * @group Schema
  */
 export function isRpcDef(value: unknown): value is AnyRpcDef {
-    return typeof value === "object" && value !== null && "brand" in value && value.brand === RPC_BRAND;
+    return typeof value === "object" && value !== null && "brand" in value && RPC_BRANDS.has(value.brand);
 }

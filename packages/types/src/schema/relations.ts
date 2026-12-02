@@ -24,8 +24,11 @@ import type { ColumnsShape } from "./columns";
  */
 export type TableThunk = () => void;
 
-/** The brand every relation builder result carries. */
+/** The brand every relation builder result carries. Pre-rename for the reason `TABLE_BRAND` gives. */
 export const RELATION_BRAND = "rebase.relation";
+
+/** Every brand a relation is recognised by: what this version writes, and what the next one will. */
+const RELATION_BRANDS: ReadonlySet<unknown> = new Set([RELATION_BRAND, "corabase.relation"]);
 
 interface RelationDefBase {
     readonly brand: typeof RELATION_BRAND;
@@ -250,5 +253,5 @@ export const rel = {
  * @group Schema
  */
 export function isRelationDef(value: unknown): value is RelationDef {
-    return typeof value === "object" && value !== null && "brand" in value && value.brand === RELATION_BRAND;
+    return typeof value === "object" && value !== null && "brand" in value && RELATION_BRANDS.has(value.brand);
 }

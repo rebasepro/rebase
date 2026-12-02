@@ -15,7 +15,7 @@
 export const SEVERITIES = ["info", "low", "medium", "high", "critical"] as const;
 
 /** The role a Corabase app runs every request as when nothing names another (`rls.requestRole`). */
-export const DEFAULT_REBASE_REQUEST_ROLE = "cora_user";
+export const DEFAULT_CORABASE_REQUEST_ROLE = "cora_user";
 
 /**
  * The default before 0.40. A database a 0.40 boot moved keeps it holding its
@@ -23,7 +23,7 @@ export const DEFAULT_REBASE_REQUEST_ROLE = "cora_user";
  * boot has reached runs on it, so it is a request role until a database
  * records otherwise.
  */
-export const LEGACY_REBASE_REQUEST_ROLE = "rebase_user";
+export const LEGACY_CORABASE_REQUEST_ROLE = "rebase_user";
 
 export type Severity = (typeof SEVERITIES)[number];
 
