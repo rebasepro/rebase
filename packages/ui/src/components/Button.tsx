@@ -25,6 +25,19 @@ type ButtonOwnProps<C extends React.ElementType> = {
 export type ButtonProps<C extends React.ElementType = "button"> =
     ButtonOwnProps<C> & Omit<React.ComponentPropsWithoutRef<C>, keyof ButtonOwnProps<C>>;
 
+/**
+ * Padding and gap for a button with a `startIcon`, per size: the side padding
+ * of `controlPaddingMixin` on the icon side, 4px more on the label side.
+ */
+const startIconPaddingMixin = {
+    smallest: "pl-2 pr-3 gap-1",
+    small: "pl-2 pr-3 gap-1.5",
+    medium: "pl-3 pr-4 gap-1.5",
+    large: "pl-4 pr-5 gap-2",
+    xl: "pl-6 pr-7 gap-2.5",
+    "2xl": "pl-10 pr-11 gap-3"
+} as const satisfies Record<ButtonSize, string>;
+
 const ButtonInner = React.memo(React.forwardRef<
     HTMLButtonElement,
     ButtonProps<React.ElementType>
@@ -83,7 +96,15 @@ const ButtonInner = React.memo(React.forwardRef<
     // Height comes from the shared control scale (see styles.ts) so a Button
     // and a TextField at the same `size` line up. Vertical padding is dropped:
     // the button is an inline-flex box centring its content inside min-height.
-    const sizeClasses = cls("py-0", controlHeightMixin[size], controlPaddingMixin[size], size === "smallest" && "text-xs");
+    //
+    // With a start icon the padding is asymmetric and the gap tighter: the
+    // icon's box carries a few pixels of empty space around the glyph, so
+    // even padding and an 8px gap read as icon · gap · label in three equal
+    // parts with the label squeezed against the right edge. Here the gap is
+    // the smallest space, the icon side next, the label side the largest.
+    const sizeClasses = cls("py-0", controlHeightMixin[size],
+        startIcon ? startIconPaddingMixin[size] : controlPaddingMixin[size],
+        size === "smallest" && "text-xs");
 
     const iconColorClass = (color === "neutral" || color === "text") && !disabled
         ? "[&>svg]:text-surface-accent-500 dark:[&>svg]:text-surface-accent-300"
@@ -94,7 +115,7 @@ const ButtonInner = React.memo(React.forwardRef<
             <Component
                 ref={ref}
                 onClick={props.onClick}
-                className={cls(startIcon ? "pl-3" : "", baseClasses, buttonClasses, sizeClasses, iconColorClass, className)}
+                className={cls(baseClasses, buttonClasses, sizeClasses, iconColorClass, className)}
                 {...props}>
                 {startIcon}
                 {children}
@@ -106,7 +127,7 @@ const ButtonInner = React.memo(React.forwardRef<
         <button ref={ref as React.Ref<HTMLButtonElement>}
                 type={props.type ?? "button"}
                 onClick={props.onClick}
-                className={cls(startIcon ? "pl-3" : "", baseClasses, buttonClasses, sizeClasses, iconColorClass, className)}
+                className={cls(baseClasses, buttonClasses, sizeClasses, iconColorClass, className)}
                 disabled={disabled}
                 data-variant={variant}
                 data-size={size}
