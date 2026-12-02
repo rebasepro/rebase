@@ -47,6 +47,7 @@ const FIELD_OPERATORS
 const IF_MATCH_HEADER
 const IMAGE_MIME_TYPES
 const LEGACY_ENV_PREFIX
+const LEGACY_PROBE_HEADER
 const MCP_APP_URI
 const MCP_VIEW_TOOLS
 const PROBE_HEADER
@@ -72,6 +73,7 @@ const authJwt
 const authRoles
 const authUid
 const col { bigint, bigserial, bit, boolean, bytea, char, cidr, custom, date, decimal, doublePrecision, enum, geopoint, halfvec, inet, integer, interval, json, jsonb, line, macaddr, macaddr8, numeric, point, real, serial, smallint, smallserial, sparsevec, storage, text, time, timestamp, uuid, varchar, vector }
+const corabase { admin, apiKeys, apiPath, auth, backups, baseUrl, bucket, call, createStorageSource, cron, dataAsAdmin, email, fetchStorageSources, functions, personalKeys, push, resolveToken, rpc, schema, setAuthTokenGetter, setOnUnauthorized, setToken, simulate, sql, sqlAsAdmin, storage, storageRegistry, ws }
 const errorHandler
 const fileTokenAuth
 const json { array, boolean, date, geopoint, number, object, oneOf, storage, string, unknown }
@@ -380,10 +382,10 @@ interface ConditionBuilder { buildFilterConditions, buildSearchConditions, combi
 interface ContractRoutesConfig { runtimeVersion, schemaTables }
 interface CorabaseApiError { code, details, statusCode }
 interface CorabaseAuthConfig { accessExpiresIn, activeKid, allowAnonymous, allowRegistration, allowUserLookup, allowedRedirectUris, apple, bitbucket, captcha, cookieAuth, defaultRole, deviceLogin, disableSelfRegistration, discord, email, emailOtp, facebook, github, gitlab, google, hooks, jwtSecret, linkedin, magicLink, magicLinkCreatesUsers, microsoft, providers, refreshExpiresIn, refreshTokenReuse, refreshTokenReuseIntervalSeconds, requireAuth, requireEmailVerification, serviceKey, signingKeys, slack, spotify, twitter }
-interface CorabaseBackend { attachRealtime, auth, cronScheduler, driver, driverRegistry, fetch, getTableDescriptor, getTableDescriptors, healthCheck, history, jobQueue, metricsHistory, mount, realtimeService, realtimeServices, rebase, reloadSchema, routes, services, setTableHooks, shutdown, start, storageController, storageRegistry, verifyCredential }
+interface CorabaseBackend { attachRealtime, auth, corabase, cronScheduler, driver, driverRegistry, fetch, getTableDescriptor, getTableDescriptors, healthCheck, history, jobQueue, metricsHistory, mount, realtimeService, realtimeServices, rebase, reloadSchema, routes, services, setTableHooks, shutdown, start, storageController, storageRegistry, verifyCredential }
 interface CorabaseBackendConfig { app, auth, baas, basePath, bootstrappers, compression, corsHandled, cronPersistence, crons, cronsDir, csrf, database, defaultRls, enableSwagger, functions, functionsDir, functionsSelection, functionsTimeoutMs, functionsUpstream, history, hooks, jobs, liveSchema, logging, maxBodySize, mcp, ownership, provisionSchema, provisioningDriverResult, push, rateLimit, requireFilesLoaded, rlsAudit, rpc, runtimeVersion, schemaDir, schemaEditor, schemaTables, schemaVersion, server, sqlDir, storage, storageAuthorize, storageDownloadTokenTtl, storageInsecureAllowAnyAuthenticated, storagePolicies, storagePublicRead, storageRenditionCache, storageTriggers, surfaces, tables, uiConfigFile }
 interface CorabaseBackendOptions { auth, baas, bootstrappers, compression, corsHandled, cronPersistence, crons, cronsDir, csrf, database, defaultRls, enableSwagger, functions, functionsDir, functionsSelection, functionsTimeoutMs, functionsUpstream, history, hooks, jobs, liveSchema, logging, maxBodySize, mcp, ownership, provision, provisioningDriverResult, push, rateLimit, requireFilesLoaded, rlsAudit, rpc, runtimeVersion, schemaDir, schemaEditor, schemaTables, schemaVersion, sqlDir, storage, storageAuthorize, storageDownloadTokenTtl, storageInsecureAllowAnyAuthenticated, storagePolicies, storagePublicRead, storageRenditionCache, storageTriggers, surfaces, tables, uiConfigFile }
-interface CorabaseFunctionContext { rebase }
+interface CorabaseFunctionContext { corabase, rebase }
 interface CorabaseRoutes { admin, auth, cron, data, functions, meta, push, rpc, schema, storage }
 interface CountOptions { databaseId, filter, logical, searchString }
 interface CreateApiKeyRequest { expires_at, name, rate_limit, roles, scopes }
@@ -484,10 +486,10 @@ interface QueuedWebhookDelivery { deliveryId, event, payload, webhookId }
 interface RealtimeProvider { counts, destroy, health, notifyUpdate, onServerReady, setScopeRunner, stopListening, subscribeToCollection, subscribeToOne, unsubscribe }
 interface RebaseApiError { code, details, statusCode }
 interface RebaseAuthConfig { accessExpiresIn, activeKid, allowAnonymous, allowRegistration, allowUserLookup, allowedRedirectUris, apple, bitbucket, captcha, cookieAuth, defaultRole, deviceLogin, disableSelfRegistration, discord, email, emailOtp, facebook, github, gitlab, google, hooks, jwtSecret, linkedin, magicLink, magicLinkCreatesUsers, microsoft, providers, refreshExpiresIn, refreshTokenReuse, refreshTokenReuseIntervalSeconds, requireAuth, requireEmailVerification, serviceKey, signingKeys, slack, spotify, twitter }
-interface RebaseBackend { attachRealtime, auth, cronScheduler, driver, driverRegistry, fetch, getTableDescriptor, getTableDescriptors, healthCheck, history, jobQueue, metricsHistory, mount, realtimeService, realtimeServices, rebase, reloadSchema, routes, services, setTableHooks, shutdown, start, storageController, storageRegistry, verifyCredential }
+interface RebaseBackend { attachRealtime, auth, corabase, cronScheduler, driver, driverRegistry, fetch, getTableDescriptor, getTableDescriptors, healthCheck, history, jobQueue, metricsHistory, mount, realtimeService, realtimeServices, rebase, reloadSchema, routes, services, setTableHooks, shutdown, start, storageController, storageRegistry, verifyCredential }
 interface RebaseBackendConfig { app, auth, baas, basePath, bootstrappers, compression, corsHandled, cronPersistence, crons, cronsDir, csrf, database, defaultRls, enableSwagger, functions, functionsDir, functionsSelection, functionsTimeoutMs, functionsUpstream, history, hooks, jobs, liveSchema, logging, maxBodySize, mcp, ownership, provisionSchema, provisioningDriverResult, push, rateLimit, requireFilesLoaded, rlsAudit, rpc, runtimeVersion, schemaDir, schemaEditor, schemaTables, schemaVersion, server, sqlDir, storage, storageAuthorize, storageDownloadTokenTtl, storageInsecureAllowAnyAuthenticated, storagePolicies, storagePublicRead, storageRenditionCache, storageTriggers, surfaces, tables, uiConfigFile }
 interface RebaseBackendOptions { auth, baas, bootstrappers, compression, corsHandled, cronPersistence, crons, cronsDir, csrf, database, defaultRls, enableSwagger, functions, functionsDir, functionsSelection, functionsTimeoutMs, functionsUpstream, history, hooks, jobs, liveSchema, logging, maxBodySize, mcp, ownership, provision, provisioningDriverResult, push, rateLimit, requireFilesLoaded, rlsAudit, rpc, runtimeVersion, schemaDir, schemaEditor, schemaTables, schemaVersion, sqlDir, storage, storageAuthorize, storageDownloadTokenTtl, storageInsecureAllowAnyAuthenticated, storagePolicies, storagePublicRead, storageRenditionCache, storageTriggers, surfaces, tables, uiConfigFile }
-interface RebaseFunctionContext { rebase }
+interface RebaseFunctionContext { corabase, rebase }
 interface RebaseRoutes { admin, auth, cron, data, functions, meta, push, rpc, schema, storage }
 interface RecoveryCode { id, uid, usedAt }
 interface RefreshTokenInfo { aal, createdAt, expiresAt, id, ipAddress, method, revoked, rotatedAt, sessionId, sessionStartedAt, tokenHash, uid, userAgent }
@@ -700,6 +702,7 @@ const LEGACY_RLS_JWT_SQL
 const LEGACY_RLS_ROLES_SQL
 const LEGACY_RLS_SCHEMA
 const LEGACY_RLS_UID_SQL
+const LEGACY_SCHEMA_VERSION_HEADER
 const LEGACY_SCHEMA_VERSION_PREFIX
 const LIST_OPS
 const MAX_IMPORTED_USER_ID_LENGTH
@@ -872,6 +875,7 @@ function resourceToDataSource
 function resourceToStorageSource
 function rewriteLegacyRlsFunctions
 function rewriteLegacySchemaReferences
+function rewriteLegacySchemaRlsFunctions
 function rewriteRebaseRlsFunctions
 function roleNameProblem
 function rulePatches
@@ -903,6 +907,7 @@ function topic
 function uiTablePreferencesProblems
 function unsupportedMethod
 function usesLegacyRlsFunctions
+function usesLegacySchemaRlsFunctions
 function usesRebaseRlsFunctions
 function validateScopes
 function validateStaticRedirect
@@ -1043,7 +1048,7 @@ interface CreateApiKeyRequest { expires_at, name, rate_limit, roles, scopes }
 interface CreatePersonalKeyRequest { expires_at, name, scopes }
 interface CreateTablePatch { op, table }
 interface CronAPI { getJob, getJobLogs, listJobs, toggleJob, triggerJob, triggerJob }
-interface CronJobContext { jobId, log, rebase, scheduledAt, signal }
+interface CronJobContext { corabase, jobId, log, rebase, scheduledAt, signal }
 interface CronJobDefinition { catchUpWindowSeconds, description, enabled, handler, name, schedule, timeoutSeconds, timezone }
 interface CronJobListing { jobs, note, rejected, skipped }
 interface CronJobLogEntry { durationMs, error, finishedAt, jobId, logs, manual, result, startedAt, success }
@@ -2132,6 +2137,7 @@ type RelativeTimeLabels { daysAgo, hoursAgo, inAMoment, inDays, inHours, inMinut
 
 ## @corabase/server/functions
 class ApiError { badRequest, code, conflict, databaseUnavailable, details, expected, forbidden, internal, notFound, serviceUnavailable, statusCode, unauthenticated, unauthorized }
+const corabase { admin, apiKeys, apiPath, auth, backups, baseUrl, bucket, call, createStorageSource, cron, dataAsAdmin, email, fetchStorageSources, functions, personalKeys, push, resolveToken, rpc, schema, setAuthTokenGetter, setOnUnauthorized, setToken, simulate, sql, sqlAsAdmin, storage, storageRegistry, ws }
 const logger { child, debug, error, info, warn }
 const rebase { admin, apiKeys, apiPath, auth, backups, baseUrl, bucket, call, createStorageSource, cron, dataAsAdmin, email, fetchStorageSources, functions, personalKeys, push, resolveToken, rpc, schema, setAuthTokenGetter, setOnUnauthorized, setToken, simulate, sql, sqlAsAdmin, storage, storageRegistry, ws }
 const requireAdmin
@@ -2167,14 +2173,14 @@ function runtimeKey
 function waitUntil
 interface ApiResponse { data, error, meta }
 interface CheckRateLimitOptions { key, limit, name, windowMs }
-interface CorabaseFunctionContext { rebase }
+interface CorabaseFunctionContext { corabase, rebase }
 interface DefineFunctionOptions { timeoutMs }
 interface FunctionRateLimit { limit, name, windowMs }
 interface FunctionUser { email, roles, uid }
 interface Logger { child, debug, error, info, warn }
 interface RateLimitDecision { allowed, remaining, retryAfterMs }
 interface RateLimitOptions { key, limit, message, name, windowMs }
-interface RebaseFunctionContext { rebase }
+interface RebaseFunctionContext { corabase, rebase }
 interface UserProfile { displayName, email, emailVerified, isAnonymous, photoURL, providers, uid }
 type BackgroundWork
 type HonoEnv { Variables }
