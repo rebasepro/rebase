@@ -3,7 +3,7 @@ import path from "node:path";
 import { loadBootEnv } from "../src/boot/env";
 
 /**
- * `rebase-server --help` is the only reference a VPS deployment has.
+ * `corabase-server --help` is the only reference a VPS deployment has.
  *
  * There is no CLI in the runtime image and none on a box that installed
  * `@corabase/server` from npm, so this text is where an operator finds out
@@ -25,12 +25,12 @@ const SELF_HOSTING_DOC = path.join(
 
 const help = (() => {
     const source = fs.readFileSync(BIN, "utf8");
-    const start = source.indexOf("rebase-server — run a built Corabase project bundle");
+    const start = source.indexOf("corabase-server — run a built Corabase project bundle");
     const end = source.indexOf("Docs: https://corabase.dev", start);
     return source.slice(start, end);
 })();
 
-describe("rebase-server --help", () => {
+describe("corabase-server --help", () => {
     it("names every variable a production deployment cannot start without", () => {
         for (const name of [
             "NODE_ENV",
@@ -82,7 +82,7 @@ describe("rebase-server --help", () => {
  * to the letter ended in `points at a local/loopback host` and exit 1.
  *
  * Each `Environment=` line of every `ini` fence goes through the same
- * validation `rebase-server` runs, with `...` placeholders filled in.
+ * validation `corabase-server` runs, with `...` placeholders filled in.
  */
 describe("the documented systemd unit", () => {
     const originalEnv = { ...process.env };

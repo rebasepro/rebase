@@ -47,7 +47,7 @@ describe("the boot weighs its pools against max_connections (E2E)", () => {
     const originalPoolMax = process.env.CORABASE_DB_POOL_MAX;
     let shutdown: (() => Promise<void>) | undefined;
 
-    /** Boot a server the way `rebase-server` does, and return what it warned. */
+    /** Boot a server the way `corabase-server` does, and return what it warned. */
     async function bootAndCollectWarnings(): Promise<string[]> {
         const warnings: string[] = [];
         vi.spyOn(logger, "warn").mockImplementation((message: string) => { warnings.push(String(message)); });

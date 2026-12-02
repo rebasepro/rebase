@@ -260,7 +260,7 @@ single file:
 `packages/server-postgres` has both: `test` is Jest over `test/*`, and
 `test:e2e` is Vitest over `test/e2e`. The e2e loads its workspace dependencies
 from source, so an edit is under test without a rebuild — except in the three
-files that start the CLI or `rebase-server` as a child process, which loads
+files that start the CLI or `corabase-server` as a child process, which loads
 `dist`. Build before running the whole suite.
 
 `@corabase/server` runs Jest under `NODE_OPTIONS="--experimental-vm-modules"`.
@@ -279,7 +279,7 @@ pnpm exec playwright install chromium       # the npm package ships no browser
 
 The build is not optional for any of them: the CLI suite scaffolds a project
 that consumes every package as built output and refuses to start otherwise, and
-three server-postgres files start the CLI and `rebase-server` as child
+three server-postgres files start the CLI and `corabase-server` as child
 processes, which load `dist`. Then one command runs every one of them, exactly
 as CI's four e2e jobs do — each job is one lane of it:
 

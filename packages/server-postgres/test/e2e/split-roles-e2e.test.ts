@@ -14,7 +14,7 @@
  *   - the caller's identity must survive the api→functions hop,
  *   - the project's own function files must actually import.
  *
- * The last one is why this spawns `rebase-server` rather than booting in the
+ * The last one is why this spawns `corabase-server` rather than booting in the
  * test runner: a project's functions are loaded with a native dynamic `import`,
  * and a test runner's module sandbox cannot service one ("a dynamic import
  * callback was not specified"). An in-process harness therefore reports every
@@ -658,7 +658,7 @@ describe("a deployment that sets no role at all", () => {
 
 describe("the chart's migration Job", () => {
     /**
-     * The env `infra/charts/rebase/templates/job-migrate.yaml` gives its one
+     * The env `infra/charts/corabase/templates/job-migrate.yaml` gives its one
      * container, against a database nothing has touched — then the pod that
      * follows it, with `CORABASE_MIGRATE_ON_BOOT=none` as the chart writes on
      * every unit when the Job owns the schema.

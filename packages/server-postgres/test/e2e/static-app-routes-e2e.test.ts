@@ -1,5 +1,5 @@
 /**
- * E2E: a static app's routes and frame ancestors, served by `rebase-server`
+ * E2E: a static app's routes and frame ancestors, served by `corabase-server`
  * booting a backend bundle against a real Postgres.
  *
  * The fixture is the shape a publishing site takes on the managed runtime: a
@@ -81,7 +81,7 @@ function start(): Promise<string> {
         child?.stderr?.on("data", check);
         child?.once("exit", (code) => {
             clearTimeout(timer);
-            reject(new Error(`rebase-server exited with ${code} before listening.\n${output}`));
+            reject(new Error(`corabase-server exited with ${code} before listening.\n${output}`));
         });
     });
 }

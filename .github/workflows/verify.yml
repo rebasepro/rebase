@@ -350,7 +350,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Three server-postgres e2e files spawn the CLI and `rebase-server` as child
+      # Three server-postgres e2e files spawn the CLI and `corabase-server` as child
       # processes, which load built dist, and the CLI suite scaffolds a project
       # that consumes every package as built output (its `assertPackagesBuilt`
       # guard fails otherwise). This job runs on its
@@ -436,7 +436,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Three server-postgres e2e files spawn the CLI and `rebase-server` as child
+      # Three server-postgres e2e files spawn the CLI and `corabase-server` as child
       # processes, which load built dist, and the CLI suite scaffolds a project
       # that consumes every package as built output (its `assertPackagesBuilt`
       # guard fails otherwise). This job runs on its
@@ -526,7 +526,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Three server-postgres e2e files spawn the CLI and `rebase-server` as child
+      # Three server-postgres e2e files spawn the CLI and `corabase-server` as child
       # processes, which load built dist, and the CLI suite scaffolds a project
       # that consumes every package as built output (its `assertPackagesBuilt`
       # guard fails otherwise). This job runs on its
@@ -581,7 +581,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Three server-postgres e2e files spawn the CLI and `rebase-server` as child
+      # Three server-postgres e2e files spawn the CLI and `corabase-server` as child
       # processes, which load built dist, and the CLI suite scaffolds a project
       # that consumes every package as built output (its `assertPackagesBuilt`
       # guard fails otherwise). This job runs on its

@@ -61,7 +61,7 @@ export default defineConfig({
         //
         // This reaches only what vitest loads. A file that spawns a process —
         // `db-e2e` and `db-push-safety` run the CLI under tsx, `split-roles`
-        // starts `rebase-server` — gets Node's own resolution in that process,
+        // starts `corabase-server` — gets Node's own resolution in that process,
         // which is `dist`. Those files still need the packages built.
         alias: [
             // The subpath a schema file imports, which an exact-match bare

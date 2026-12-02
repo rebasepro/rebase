@@ -146,6 +146,8 @@
     "schema"
   ],
   "bin": {
-    "rebase-server": "bin/rebase-server.js"
+    "corabase-server": "bin/rebase-server.js",
+    "rebase-server": "bin/rebase-server.js",
+    "server": "bin/rebase-server.js"
   }
 }

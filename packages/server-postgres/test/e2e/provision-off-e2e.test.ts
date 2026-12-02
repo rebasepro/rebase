@@ -22,7 +22,7 @@
  *    framework's session and key tables, which no provisioning boot is left to
  *    revoke.
  *
- * Spawns `rebase-server` rather than booting in the test runner, for the reason
+ * Spawns `corabase-server` rather than booting in the test runner, for the reason
  * `split-roles-e2e.test.ts` gives: the driver and the project's functions load
  * through native dynamic `import`, which a test runner's module sandbox cannot
  * service. So this runs the built dist — build `@corabase/server-postgres...`

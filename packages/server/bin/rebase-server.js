@@ -2,11 +2,15 @@
 /**
  * The Corabase runtime entrypoint.
  *
- * Runs a built project bundle. This is what the official `rebasepro/server`
- * container image executes, and what a self-hosted deployment runs directly:
+ * Runs a built project bundle. This is what the official runtime image
+ * executes, and what a self-hosted deployment runs directly:
  *
- *     rebase-server ./dist-bundle
- *     CORABASE_BUNDLE=/bundle rebase-server
+ *     corabase-server ./dist-bundle
+ *     CORABASE_BUNDLE=/bundle corabase-server
+ *
+ * `rebase-server`, its name before the rename to Corabase, is the same program:
+ * both bins run this file. The file keeps the old name for now because
+ * `src/boot/esm-resolve-cache.test.ts` reads it by that path.
  *
  * The bundle is the project; this process is the engine. Keeping them separate
  * is what allows the engine to be upgraded — a security patch, a performance
@@ -18,10 +22,10 @@ const args = process.argv.slice(2);
 
 if (args[0] === "--help" || args[0] === "-h") {
     console.log(`
-rebase-server — run a built Corabase project bundle
+corabase-server — run a built Corabase project bundle
 
 Usage:
-  rebase-server [bundle-dir]
+  corabase-server [bundle-dir]
 
 Arguments:
   bundle-dir            Path to the bundle. Defaults to $CORABASE_BUNDLE, then ./dist-bundle
