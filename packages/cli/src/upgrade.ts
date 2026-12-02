@@ -1402,6 +1402,59 @@ function renameProjectFilesInProse(text: string): string {
 }
 
 /**
+ * The files that name the runtime image: compose files, Dockerfiles, `.env*`
+ * files and Helm values.
+ */
+const RUNTIME_IMAGE_FILE = /^(?:(?:docker-)?compose[\w.-]*\.ya?ml|Dockerfile[\w.-]*|[\w.-]+\.Dockerfile|\.env[\w.-]*|values[\w.-]*\.ya?ml)$/;
+
+/**
+ * The Docker Hub repository the runtime image was published under before it
+ * was `corabase/server`. Only the bare repository: a registry path that ends in
+ * it (`…/rebase-saas-images/rebasepro/server`) is another registry's, and stays.
+ */
+const LEGACY_RUNTIME_IMAGE = /(?<![\w./-])rebasepro\/server(?![\w-])/g;
+
+/**
+ * Rewrite the project's references to the runtime image `rebasepro/server`
+ * (`image:` in a compose file, `FROM` in a Dockerfile, an `.env` tag or a Helm
+ * `repository:`) to `corabase/server`, the name it is published under.
+ *
+ * Returns the files changed (or that would change, under `dryRun`), relative
+ * to the project root with forward slashes.
+ */
+export function rewriteLegacyRuntimeImage(projectRoot: string, dryRun = false): string[] {
+    const changed: string[] = [];
+    const walk = (dir: string): void => {
+        let entries: fs.Dirent[];
+        try {
+            entries = fs.readdirSync(dir, { withFileTypes: true });
+        } catch {
+            return;
+        }
+        for (const entry of entries) {
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) {
+                if (walkForImports(entry.name, full)) walk(full);
+                continue;
+            }
+            if (!entry.isFile() || !RUNTIME_IMAGE_FILE.test(entry.name)) continue;
+            let text: string;
+            try {
+                text = fs.readFileSync(full, "utf8");
+            } catch {
+                continue;
+            }
+            const next = text.replace(LEGACY_RUNTIME_IMAGE, "corabase/server");
+            if (next === text) continue;
+            if (!dryRun) fs.writeFileSync(full, next);
+            changed.push(relativeTo(projectRoot, full));
+        }
+    };
+    walk(projectRoot);
+    return changed.sort();
+}
+
+/**
  * Rewrite every `@rebasepro/…` specifier in the project's own source to
  * `@corabase/…`: the packages were renamed with Corabase (2026-11-30), and an
  * upgrade that moved the pins but left the imports would leave the project

@@ -1741,7 +1741,7 @@ function readCliVersion(): string {
 /**
  * The runtime image tag to pin, given the version of the CLI doing the scaffolding.
  *
- * Only a stable release publishes `rebasepro/server` — a multi-arch build on
+ * Only a stable release publishes `corabase/server` — a multi-arch build on
  * every push to main would cost minutes per commit for an image nobody pulls.
  * So pinning a prerelease CLI's own version writes a tag that cannot exist, and
  * `docker compose up` fails on `manifest unknown`, which is the same dead end
@@ -1969,7 +1969,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
 
         // Pin the runtime image `docker-compose.yml` pulls.
         //
-        // The compose file reads `rebasepro/server:${CORABASE_VERSION:-latest}`,
+        // The compose file reads `corabase/server:${CORABASE_VERSION:-latest}`,
         // and unset it resolves to `latest` — a tag that moves under a running
         // deployment. That is precisely the hazard `cloudbuild-runtime.yaml`
         // designed away for the managed fleet, which pins releases by digest

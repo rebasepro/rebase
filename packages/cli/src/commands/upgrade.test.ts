@@ -116,7 +116,7 @@ describe("cora upgrade --json", () => {
         expect(await run(["--to", "0.21.0", "--no-install", "--json"], fake)).toBe(0);
 
         const doc = JSON.parse(stdout.join("\n"));
-        expect(Object.keys(doc)).toEqual(["target", "changed", "skipped", "overrides", "unreadable", "installed", "dryRun", "wouldRefuse", "skills", "projectFiles"]);
+        expect(Object.keys(doc)).toEqual(["target", "changed", "skipped", "overrides", "unreadable", "installed", "dryRun", "wouldRefuse", "skills", "projectFiles", "runtimeImage"]);
         expect(doc).toMatchObject({ target: "0.21.0", installed: false, dryRun: false, wouldRefuse: null });
         expect(doc.changed).toEqual([
             { file: "backend/package.json", name: "@corabase/server", field: "dependencies", from: "^0.19.1", to: "^0.21.0" },

@@ -173,7 +173,7 @@ describe("composeDeclaresDbService", () => {
             "services:",
             "  # db:",
             "  api:",
-            "    image: rebasepro/server"
+            "    image: corabase/server"
         ].join("\n"))).toBe(false);
     });
 
@@ -183,7 +183,7 @@ describe("composeDeclaresDbService", () => {
             "  db:",
             "services:",
             "  api:",
-            "    image: rebasepro/server"
+            "    image: corabase/server"
         ].join("\n"))).toBe(false);
     });
 
@@ -212,7 +212,7 @@ describe("composeDatabaseUrl", () => {
         "      - postgres_data:/var/lib/postgresql",
         "",
         "  api:",
-        "    image: rebasepro/server",
+        "    image: corabase/server",
         "    ports:",
         '      - "3001:3001"',
         "",
@@ -265,7 +265,7 @@ describe("composeDatabaseUrl", () => {
         expect(composeDatabaseUrl([
             "services:",
             "  api:",
-            "    image: rebasepro/server"
+            "    image: corabase/server"
         ].join("\n"), {})).toBeNull();
     });
 
@@ -530,7 +530,7 @@ describe("ensureDevDatabase", () => {
     it("declines when the compose file has no db service", async () => {
         fs.writeFileSync(
             path.join(projectRoot, "docker-compose.yml"),
-            "services:\n  api:\n    image: rebasepro/server\n"
+            "services:\n  api:\n    image: corabase/server\n"
         );
         const outcome = await ensureDevDatabase({
             ...base,

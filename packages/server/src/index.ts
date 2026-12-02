@@ -531,7 +531,7 @@ export type { ShutdownHandlerOptions } from "./init/shutdown";
 // =============================================================================
 // Bundle runtime
 //
-// The entrypoint the official `rebasepro/server` image runs, and the same one a
+// The entrypoint the official `corabase/server` image runs, and the same one a
 // self-hosted deployment uses. `bootFromBundle` subsumes what every project
 // used to hand-write in `backend/src/index.ts`.
 // =============================================================================

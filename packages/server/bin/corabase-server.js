@@ -2,8 +2,8 @@
 /**
  * The Corabase runtime entrypoint.
  *
- * Runs a built project bundle. This is what the official runtime image
- * executes, and what a self-hosted deployment runs directly:
+ * Runs a built project bundle. This is what the official `corabase/server`
+ * container image executes, and what a self-hosted deployment runs directly:
  *
  *     corabase-server ./dist-bundle
  *     CORABASE_BUNDLE=/bundle corabase-server

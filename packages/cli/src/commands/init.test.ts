@@ -1240,7 +1240,7 @@ describe("docker-compose.yml", () => {
         const compose = fs.readFileSync(path.join(TEMPLATE_DIR, "docker-compose.yml"), "utf-8");
         expect(compose).toContain("db:");
         expect(compose).toContain("api:");
-        expect(compose).toContain("rebasepro/server:");
+        expect(compose).toContain("corabase/server:");
         expect(compose).toContain("./dist-bundle:/bundle");
         // A `build:` here would mean the scaffold contradicts its own manifest,
         // which declares runtime: managed.
@@ -1750,7 +1750,7 @@ describe("resolveRuntimeImageTag", () => {
      * `.env` pins the runtime image tag `docker-compose.yml` pulls, and it used to
      * pin whatever version the scaffolding CLI happened to be. That is right for a
      * stable release and wrong for every prerelease: only stable publishes
-     * `rebasepro/server`, so a canary CLI wrote a tag that cannot exist and
+     * `corabase/server`, so a canary CLI wrote a tag that cannot exist and
      * `docker compose up` died on `manifest unknown` — the same dead end as the
      * missing-repository bug the pinning was added to prevent.
      */

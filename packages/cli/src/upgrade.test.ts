@@ -25,6 +25,7 @@ import {
     resolveTarget,
     pinsNotInstalled,
     rewriteLegacyImports,
+    rewriteLegacyRuntimeImage,
     UpgradeError
 } from "./upgrade";
 
@@ -853,6 +854,42 @@ describe("a project from before the rename to Corabase", () => {
  * `@source "../node_modules/@rebasepro"`. An upgrade that rewrote the
  * TypeScript but not those left a project whose build failed on its first run.
  */
+describe("the runtime image from before the rename", () => {
+    it("points compose files, Dockerfiles, .env files and Helm values at corabase/server", () => {
+        write("docker-compose.yml", "services:\n  api:\n    image: rebasepro/server:${CORABASE_VERSION:-latest}\n");
+        write("Dockerfile", "FROM rebasepro/server:0.41.0\nCOPY dist-bundle /bundle\n");
+        write(".env.example", "# The runtime image tag the compose file runs: `rebasepro/server:${CORABASE_VERSION}`.\n");
+        write("deploy/values.prod.yaml", "image:\n  repository: rebasepro/server\n");
+
+        expect(rewriteLegacyRuntimeImage(root, true)).toEqual([".env.example", "Dockerfile", "deploy/values.prod.yaml", "docker-compose.yml"]);
+        expect(read("Dockerfile")).toContain("FROM rebasepro/server:0.41.0");
+
+        expect(rewriteLegacyRuntimeImage(root)).toEqual([".env.example", "Dockerfile", "deploy/values.prod.yaml", "docker-compose.yml"]);
+        expect(read("docker-compose.yml")).toContain("image: corabase/server:${CORABASE_VERSION:-latest}");
+        expect(read("Dockerfile")).toBe("FROM corabase/server:0.41.0\nCOPY dist-bundle /bundle\n");
+        expect(read(".env.example")).toContain("`corabase/server:${CORABASE_VERSION}`");
+        expect(read("deploy/values.prod.yaml")).toContain("repository: corabase/server");
+        expect(rewriteLegacyRuntimeImage(root)).toEqual([]);
+    });
+
+    it("leaves another registry's path, longer names and other files alone", () => {
+        const compose = [
+            "services:",
+            "  api:",
+            "    image: europe-west1-docker.pkg.dev/p/rebase-saas-images/rebasepro/server:1.2.3",
+            "  other:",
+            "    image: rebasepro/server-tools:1",
+            ""
+        ].join("\n");
+        write("docker-compose.yml", compose);
+        write("README.md", "Runs rebasepro/server.\n");
+
+        expect(rewriteLegacyRuntimeImage(root)).toEqual([]);
+        expect(read("docker-compose.yml")).toBe(compose);
+        expect(read("README.md")).toBe("Runs rebasepro/server.\n");
+    });
+});
+
 describe("stylesheets and HTML from before the rename", () => {
     const css = [
         "@import \"tailwindcss\";",

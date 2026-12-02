@@ -25,6 +25,7 @@ import {
     pinsNotInstalled,
     planUpgrade,
     rewriteLegacyImports,
+    rewriteLegacyRuntimeImage,
     prereleaseChannel,
     resolveTarget,
     UpgradeError,
@@ -132,6 +133,8 @@ export interface UpgradeResult {
     skills: SkillsRefresh | null;
     /** The legacy-named project files (`.rebase/`, `rebase.resources.json`, ...) renamed, or left and why. */
     projectFiles: ProjectFileRename[];
+    /** The files whose `rebasepro/server` image reference now names `corabase/server`. */
+    runtimeImage: string[];
 }
 
 /**
@@ -329,6 +332,12 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
     if (!json && rewrittenImports.length > 0) {
         console.log(chalk.gray(`  ${dryRun ? "Would rewrite" : "Rewrote"} @rebasepro imports, legacy file names and agent instructions to their Corabase names in ${rewrittenImports.length} file${rewrittenImports.length === 1 ? "" : "s"}.`));
     }
+    // The runtime image is published as corabase/server: the project's compose
+    // file, Dockerfile and the like follow, or they pull a repository that is gone.
+    const runtimeImage = rewriteLegacyRuntimeImage(projectRoot, dryRun);
+    if (!json && runtimeImage.length > 0) {
+        console.log(chalk.gray(`  ${dryRun ? "Would point" : "Pointed"} the runtime image at corabase/server (was rebasepro/server) in ${runtimeImage.join(", ")}.`));
+    }
     // The files Corabase keeps in the project follow: `.corabase/` and the rest
     // take their current names, and `.gitignore` keeps ignoring them.
     const projectFiles = renameLegacyProjectFiles(projectRoot, dryRun);
@@ -392,7 +401,8 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
         dryRun,
         wouldRefuse: dryRun ? downgradeRefusal : null,
         skills,
-        projectFiles
+        projectFiles,
+        runtimeImage
     };
 
     const databaseNotice = wrote || installed ? await runningDatabaseNotice(projectRoot, plan.target) : [];
