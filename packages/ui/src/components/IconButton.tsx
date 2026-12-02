@@ -44,7 +44,9 @@ const sizeClasses = {
 }
 const shapeClasses = {
     circular: "rounded-full",
-    square: "rounded-md"
+    // Continuous corners only on the square shape: on `rounded-full` a
+    // squircle would replace the circle (see index.css).
+    square: "rounded-md continuous-corners"
 }
 
 /** Icon size used when the caller doesn't set one on the child. */

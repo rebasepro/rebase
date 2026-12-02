@@ -166,7 +166,11 @@ objects than we did. Three rules follow.
    segmented tracks are `lg`; cards, the sheet and dialogs are `xl`. The first
    ladder (8 / 10 / 14) matched the reference's curvature and read as
    borrowed; this one keeps the panel's own character. The chip at `lg` had
-   become a pill, and a pill is a different object.
+   become a pill, and a pill is a different object. Buttons (`Button`, the
+   square `IconButton`) have continuous G2 corners: `continuous-corners`
+   (index.css) draws a squircle at 1.8× the step, so the corner weighs the
+   same as the round one and eases out of the edge. Browsers without
+   `corner-shape` get the round corner.
 3. **`rounded-full` is a rule, not a size, and it is rare.** Search fields, the
    switch and avatars are pills. Segmented tracks (`ToggleButtonGroup`, the
    drawer's CMS/Studio toggle) are `lg` tracks with `md` segments, 32px, the
