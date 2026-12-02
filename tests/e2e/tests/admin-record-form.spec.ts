@@ -157,8 +157,13 @@ test.describe("record form", () => {
         expect(order.total).toBe(100);
 
         await go(page, `/c/orders/${order.id}/edit`);
+        // Wait for this order's own values, not for a Shipping field: the
+        // previous test's order form has one too, and it is still on screen
+        // right after `go`. Typing into it, then pressing Save, sent nothing
+        // for this order and the test waited out its timeout for a PATCH.
+        await expect(page.getByRole("textbox", { name: "Order #" })).toHaveValue(String(order.order_number), { timeout: 30_000 });
         const shipping = page.getByRole("spinbutton", { name: "Shipping" });
-        await expect(shipping).toBeVisible({ timeout: 30_000 });
+        await expect(shipping).toHaveValue("0");
         await shipping.fill("15");
         await page.getByRole("spinbutton", { name: "Discount" }).fill("5");
 
@@ -171,7 +176,10 @@ test.describe("record form", () => {
         expect(saved).toMatchObject({ shipping_cost: 15, discount_amount: 5, total: 110 });
 
         // And the form shows what the server saved, not what was typed.
-        await expect(page.locator("[data-form-field=total]")).toContainText("110", { timeout: 15_000 });
+        // A save returns the record to its read-only view; the form's field is
+        // on screen only until it does, so either one may be the one showing.
+        const total = page.locator("[data-form-field=total]").or(page.getByText(/\bTotal\s*110\b/)).first();
+        await expect(total).toContainText("110", { timeout: 15_000 });
     });
 
     test("a post's tags can be edited in its form", async ({ page, request }) => {
