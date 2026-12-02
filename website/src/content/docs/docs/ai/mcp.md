@@ -554,19 +554,19 @@ target, is in the [MCP tool reference](/docs/ai/mcp-tool-reference).
 
 ## Resources
 
-Beyond tools, the server exposes MCP resources so a client can pull project
+<span class="since-badge" data-since="0.42">Since 0.42</span> Beyond tools, the server exposes MCP resources so a client can pull project
 context without spending a tool call:
 
 | URI | Description |
 |---|---|
-| `rebase://tables/{name}` | TypeScript source of a table definition (`defineTable`) |
-| `rebase://schema` | The generated Drizzle schema (`schema.generated.ts`) |
+| `corabase://tables/{name}` | TypeScript source of a table definition (`defineTable`) |
+| `corabase://schema` | The generated Drizzle schema (`schema.generated.ts`) |
 
 Table files are the modules of the schema directory, its `index.ts` aside: the
 `tables` key of the backend app in `corabase.json`, `backend/schema` by default,
 under the active project directory or its `app/`.
 
-`rebase://schema` is listed **only if** the generated schema exists.
+`corabase://schema` is listed **only if** the generated schema exists.
 `findBackendDir` looks for `backend/` and then `app/backend/` under the active
 project directory, and reads `src/schema.generated.ts` from whichever it finds —
 so both the scaffolded layout and this monorepo's work, and a project laid out a

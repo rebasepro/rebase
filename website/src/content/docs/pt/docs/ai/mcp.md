@@ -1,5 +1,5 @@
 ---
-sourceHash: 89fa32ec57dda4fb
+sourceHash: cb96aeda44e983fb
 title: Servidor MCP
 sidebar_label: Servidor MCP
 description: Conecte o Claude Code, Cursor, Gemini CLI ou qualquer cliente MCP a um projeto Corabase — as 53 ferramentas que ele expõe, a credencial com a qual ele se autentica e o gate de loopback que fica entre um agente e a produção.
@@ -553,19 +553,19 @@ não local, pode ser consultada na [Referência de ferramentas MCP](/docs/ai/mcp
 
 ## Recursos (Resources)
 
-Além de ferramentas, o servidor expõe recursos MCP para que um cliente possa extrair contexto
+<span class="since-badge" data-since="0.42">A partir do 0.42</span> Além de ferramentas, o servidor expõe recursos MCP para que um cliente possa extrair contexto
 do projeto sem gastar uma chamada de ferramenta:
 
 | URI | Descrição |
 |---|---|
-| `rebase://tables/{name}` | Código-fonte em TypeScript da definição de uma tabela (`defineTable`) |
-| `rebase://schema` | O schema Drizzle gerado (`schema.generated.ts`) |
+| `corabase://tables/{name}` | Código-fonte em TypeScript da definição de uma tabela (`defineTable`) |
+| `corabase://schema` | O schema Drizzle gerado (`schema.generated.ts`) |
 
 Arquivos de tabelas são os módulos do diretório de schema, exceto seu `index.ts`: a
 chave `tables` da aplicação de backend em `corabase.json`, `backend/schema` por padrão,
 sob o diretório do projeto ativo ou seu `app/`.
 
-`rebase://schema` é listado **somente se** o schema gerado existir.
+`corabase://schema` é listado **somente se** o schema gerado existir.
 `findBackendDir` procura por `backend/` e depois por `app/backend/` sob o diretório do projeto
 ativo, e lê `src/schema.generated.ts` daquele que encontrar —
 dessa forma, tanto a estrutura padrão inicializada quanto a deste monorepo funcionam, e um projeto estruturado de
