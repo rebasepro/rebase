@@ -88,8 +88,8 @@ export const CASE_STUDIES: CaseStudy[] = [
         id: "prospector",
         image: "/img/showcase/prospector.webp",
         key: "case4",
-        href: "https://prospector.rebase.website",
-        host: "prospector.rebase.website",
+        href: "https://prospector.corabase.net",
+        host: "prospector.corabase.net",
         logo: null,
         logoClass: "",
         glow: "from-primary/25 via-violet-500/15 to-transparent"

@@ -1121,7 +1121,7 @@ export const en = {
   "sdkpage.03": "One client, five surfaces, one connection string",
   "sdkpage.04": "<code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">createCorabaseClient</code> gives you typed access to data, auth, admin, and storage via a single instance. Generate types with <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">cora generate-sdk</code> for full IntelliSense.",
   "sdkpage.05": "Your tables are properties, not strings",
-  "sdkpage.06": "Access any table as a typed property. No string lookups, no manual typing — just <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">rebase.data.posts</code>.",
+  "sdkpage.06": "Access any table as a typed property. No string lookups, no manual typing — just <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">corabase.data.posts</code>.",
   "sdkpage.07": "Sessions, without a second auth service",
   "sdkpage.08": "Full auth lifecycle — sign in, sign up, Google OAuth, token refresh, password reset, email verification, and session management. Works in browser and Node.js.",
   "sdkpage.09": "Users, roles and files, from the same client",
@@ -1130,7 +1130,7 @@ export const en = {
   "sdkpage.12": "Run <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">cora generate-sdk</code> to produce a <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">database.types.ts</code> file from your table definitions. Pass it as a generic to <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">createCorabaseClient&lt;Database&gt;</code> for full end-to-end type safety.",
   "sdkpage.13": "Typed from your schema",
   "sdkpage.14": "Fluent query builder",
-  "sdkpage.15": "rebase.admin + rebase.storage",
+  "sdkpage.15": "corabase.admin + corabase.storage",
 
   // ── productpage ─────────────────────────────────────────────────
   "productpage.00": "The backend · and the panel that comes with it",
@@ -1440,7 +1440,7 @@ export const en = {
   "securitypage.60": "One database per tenant",
   "securitypage.61": "This is <b class=\"text-tone-max\">not shared-schema multi-tenancy</b>. Every project gets a PostgreSQL database of its own — there is no <span class=\"font-mono text-tone-300\">tenant_id</span> column separating you from another customer, and a connection is bound to one database, so a cross-tenant read is unreachable rather than policy-gated. That database is a <b class=\"text-tone-max\">CloudNativePG cluster of its own</b>, in its own Kubernetes namespace, with its own backups — not a database on a cluster shared with other customers.",
   "securitypage.62": "Network isolation between tenants",
-  "securitypage.63": "Every tenant namespace is created with a Kubernetes <span class=\"font-mono text-tone-300\">NetworkPolicy</span> covering both ingress and egress, so one project's pods cannot open connections to another project's pods or database. Tenant applications are served from <span class=\"font-mono text-tone-300\">*.rebase.website</span> — a separate registrable domain, deliberately never sharing one with the console, so browser cookie and same-site boundaries fall between them.",
+  "securitypage.63": "Every tenant namespace is created with a Kubernetes <span class=\"font-mono text-tone-300\">NetworkPolicy</span> covering both ingress and egress, so one project's pods cannot open connections to another project's pods or database. Tenant applications are served from <span class=\"font-mono text-tone-300\">*.corabase.net</span> — a separate registrable domain, deliberately never sharing one with the console, so browser cookie and same-site boundaries fall between them.",
   "securitypage.64": "Encryption in transit and for secrets",
   "securitypage.65": "Traffic to the console and to every tenant domain is served over TLS, with certificates issued automatically (Let's Encrypt via cert-manager for tenant domains). Secrets the control plane stores for you — project environment variables, database connection strings, cluster credentials, backup credentials — are encrypted at rest with <b class=\"text-tone-max\">AES-256-GCM</b>. The control plane refuses to start without a valid encryption key; there is no plaintext fallback.",
   "securitypage.66": "Nightly backups, 30-day retention",

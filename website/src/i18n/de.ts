@@ -850,7 +850,7 @@ export const de = {
   "sdkpage.03": "Ein Client, fünf Oberflächen, ein Connection-String",
   "sdkpage.04": "<code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">createCorabaseClient</code> gibt dir typisierten Zugriff auf Daten, Auth, Admin und Storage über eine einzige Instanz. Typen erzeugst du mit <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">cora generate-sdk</code> für vollständiges IntelliSense.",
   "sdkpage.05": "Deine Tabellen sind Properties, keine Strings",
-  "sdkpage.06": "Greif auf jede Tabelle als typisierte Property zu. Keine String-Lookups, kein manuelles Tippen — einfach <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">rebase.data.posts</code>.",
+  "sdkpage.06": "Greif auf jede Tabelle als typisierte Property zu. Keine String-Lookups, kein manuelles Tippen — einfach <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">corabase.data.posts</code>.",
   "sdkpage.07": "Sessions, ohne einen zweiten Auth-Dienst",
   "sdkpage.08": "Vollständiger Auth-Lebenszyklus — Anmelden, Registrieren, Google-OAuth, Token-Refresh, Passwort-Reset, E-Mail-Verifizierung und Session-Verwaltung. Läuft im Browser und in Node.js.",
   "sdkpage.09": "Benutzer, Rollen und Dateien, aus demselben Client",
@@ -859,7 +859,7 @@ export const de = {
   "sdkpage.12": "Führe <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">cora generate-sdk</code> aus, um aus deinen Tabellendefinitionen eine <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">database.types.ts</code> zu erzeugen. Übergib sie als Generic an <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">createCorabaseClient&lt;Database&gt;</code> für durchgehende Typsicherheit.",
   "sdkpage.13": "Typisiert aus deinem Schema",
   "sdkpage.14": "Fluent Query Builder",
-  "sdkpage.15": "rebase.admin + rebase.storage",
+  "sdkpage.15": "corabase.admin + corabase.storage",
 
   // ── productpage ─────────────────────────────────────────────────
   "productpage.00": "Das Backend · und das Panel, das dazugehört",
@@ -1169,7 +1169,7 @@ export const de = {
   "securitypage.60": "Eine Datenbank pro Tenant",
   "securitypage.61": "Das ist <b class=\"text-tone-max\">keine Shared-Schema-Mandantenfähigkeit</b>. Jedes Projekt bekommt eine eigene PostgreSQL-Datenbank — es gibt keine <span class=\"font-mono text-tone-300\">tenant_id</span>-Spalte, die dich von anderen Kunden trennt, und eine Verbindung ist an genau eine Datenbank gebunden, sodass ein Zugriff über Mandantengrenzen nicht erreichbar statt nur per Policy verhindert ist. Diese Datenbank ist ein <b class=\"text-tone-max\">eigener CloudNativePG-Cluster</b>, in einem eigenen Kubernetes-Namespace und mit eigenen Backups — keine Datenbank auf einem Cluster, den du dir mit anderen Kunden teilst.",
   "securitypage.62": "Netzwerk-Isolation zwischen Tenants",
-  "securitypage.63": "Jeder Tenant-Namespace wird mit einer Kubernetes-<span class=\"font-mono text-tone-300\">NetworkPolicy</span> für Ingress und Egress angelegt, sodass die Pods eines Projekts keine Verbindungen zu Pods oder Datenbank eines anderen öffnen können. Tenant-Anwendungen werden von <span class=\"font-mono text-tone-300\">*.rebase.website</span> ausgeliefert — einer eigenen registrierbaren Domain, die bewusst nie eine mit der Konsole teilt, damit Browser-Cookie- und Same-Site-Grenzen dazwischen fallen.",
+  "securitypage.63": "Jeder Tenant-Namespace wird mit einer Kubernetes-<span class=\"font-mono text-tone-300\">NetworkPolicy</span> für Ingress und Egress angelegt, sodass die Pods eines Projekts keine Verbindungen zu Pods oder Datenbank eines anderen öffnen können. Tenant-Anwendungen werden von <span class=\"font-mono text-tone-300\">*.corabase.net</span> ausgeliefert — einer eigenen registrierbaren Domain, die bewusst nie eine mit der Konsole teilt, damit Browser-Cookie- und Same-Site-Grenzen dazwischen fallen.",
   "securitypage.64": "Verschlüsselung im Transit und für Secrets",
   "securitypage.65": "Traffic zur Konsole und zu jeder Tenant-Domain läuft über TLS, mit automatisch ausgestellten Zertifikaten (Let's Encrypt via cert-manager für Tenant-Domains). Secrets, die die Control Plane für dich speichert — Projekt-Umgebungsvariablen, Connection-Strings, Cluster-Zugangsdaten, Backup-Zugangsdaten — werden im Ruhezustand mit <b class=\"text-tone-max\">AES-256-GCM</b> verschlüsselt. Die Control Plane startet ohne gültigen Verschlüsselungsschlüssel nicht; einen Klartext-Fallback gibt es nicht.",
   "securitypage.66": "Nächtliche Backups, 30 Tage Aufbewahrung",

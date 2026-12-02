@@ -58,7 +58,7 @@ Apply the essay's test and take one step under it. What you found was private co
 
 The rest of the audit read the same way.
 
-**One backend per process.** The JWT configuration, the access model, the API-key store, the rate-limit store and the `rebase` singleton are module-level state, and the last writer wins. One file even says "exactly one JWT configuration per process" in its comments. Two Corabase backends in one Node process was not something you could do, and tests had to reset globals between cases.
+**One backend per process.** The JWT configuration, the access model, the API-key store, the rate-limit store and the `corabase` singleton are module-level state, and the last writer wins. One file even says "exactly one JWT configuration per process" in its comments. Two Corabase backends in one Node process was not something you could do, and tests had to reset globals between cases.
 
 **Folders, not values.** Collections could be an array, but functions and cron jobs could only come from a directory, and a function's filename became its URL. You could not generate a function, wrap one, or pick which to load.
 
@@ -95,19 +95,19 @@ backend.start();                                 // crons, job workers, sweeps
 
 The DDL that used to run as a side effect is now a required `provision` option. It is an option rather than a later step because the Postgres driver reads your tables while it opens, so they have to exist first. `provision: false` creates nothing, which leaves the schema to your own migration step.
 
-**State moves onto the instance.** Each backend carries its own signing keys, access model, API keys and rate limits, and its own `rebase` client. Inside a function, both `ctx.rebase` and the imported `rebase` mean the backend serving the request, so two backends in one process stay out of each other's way. A test that builds its own backend no longer resets globals. The module-level helpers (`verifyAccessToken`, the `rebase` import outside a request) keep working against a process default, which `initializeCorabaseBackend` installs for you and `setDefaultBackend` installs by hand.
+**State moves onto the instance.** Each backend carries its own signing keys, access model, API keys and rate limits, and its own `corabase` client. Inside a function, both `ctx.corabase` and the imported `corabase` mean the backend serving the request, so two backends in one process stay out of each other's way. A test that builds its own backend no longer resets globals. The module-level helpers (`verifyAccessToken`, the `corabase` import outside a request) keep working against a process default, which `initializeCorabaseBackend` installs for you and `setDefaultBackend` installs by hand.
 
 **Functions and cron jobs become values.** `functions: { hello }` and `crons: { "nightly-report": job }` sit beside `collections: [...]`. The directory loaders return exactly those values, so the folder convention is a convenience over the value form rather than the only door.
 
 **You can open Corabase from a script, or from a console.**
 
 ```ts
-const rebase = await openCorabase({ databaseUrl, collections }); // no HTTP, no DDL, no env reads
-await rebase.dataAsAdmin.posts.find({ limit: 10 });
+const corabase = await openCorabase({ databaseUrl, collections }); // no HTTP, no DDL, no env reads
+await corabase.dataAsAdmin.posts.find({ limit: 10 });
 
-const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
 await ada.data.posts.find();                                    // only what Ada's RLS lets her see
-await rebase.close();
+await corabase.close();
 ```
 
 It uses the same vocabulary as the server-side client inside a function, so a snippet moves between a function and a script unchanged. `corabase console` gives you that object in a Node REPL with your project's collections loaded. `corabase console -e "<code>"` runs a one-off script and prints the result as JSON.

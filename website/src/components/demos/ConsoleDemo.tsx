@@ -234,7 +234,7 @@ export function ConsoleDemo() {
                             {/* Not a heading: the demo sits between the hero h1 and the first h2. */}
                             <p className="font-headers text-2xl sm:text-3xl text-tone-max">orchard-market</p>
                             <p className="mt-2 flex items-center gap-2 text-[12.5px] text-tone-400">
-                                Admin panel <span className="font-mono text-tone-200">orchard-market.rebase.website</span>
+                                Admin panel <span className="font-mono text-tone-200">orchard-market.corabase.net</span>
                             </p>
                             <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5">
                                 {[

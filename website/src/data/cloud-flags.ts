@@ -66,7 +66,7 @@ export const REGION_FACTS: Record<RegionId, {
         place: "Falkenstein, Germany",
         country: "Germany",
         provider: "Hetzner Online GmbH",
-        // Live Falkenstein egress IPv4 (`egress.eu-central-1.rebase.pro`).
+        // Live Falkenstein egress IPv4 (`egress.eu-central-1.corabase.dev`).
         outboundIp: "5.75.215.67",
         // Hetzner blocks 465 (saas docs/hetzner-fleet-readiness.md item 10).
         mailPorts: "587 and 993",

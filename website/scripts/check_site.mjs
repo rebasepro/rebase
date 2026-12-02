@@ -100,7 +100,7 @@ const routeExists = (r) => resolves(r, linkPages, files);
    "Admin UI" about PocketBase's and Directus's products. A bare /\bAdmin UI\b/
    would fire on those and train everyone to ignore this check. */
 const BANNED = [
-    /\bRebase Admin\b/, /\bRebase admin (?:UI|panel|console)\b/i,
+    /\b(?:Rebase|Corabase) Admin\b/, /\b(?:Rebase|Corabase) admin (?:UI|panel|console)\b/i,
     /\bthe Corabase Studio\b/, /\badmin console\b/i, /\badmin scaffolding\b/i,
 ];
 
@@ -112,7 +112,7 @@ const BANNED = [
 const BANNED_EN = [
     /\b(?:Corabase|our|open-source|the entire) framework\b/i, /\bthe framework (?:is|you run)\b/i,
     /\bBaaS Core\b/,
-    /\b(?:generated|React) back office\b/i, /\bRebase generates (?:the|a) back office\b/i,
+    /\b(?:generated|React) back office\b/i, /\b(?:Rebase|Corabase) generates (?:the|a) back office\b/i,
     /\bsurface (?:your team|you can hand)\b/i, /\bthree layers\b/i,
     /\bPlatform overview\b/, /\bClient SDK\b/,
     /\bcollection(?:'s)? security rules\b/i, /\bcompiles (?:its )?security rules\b/i,

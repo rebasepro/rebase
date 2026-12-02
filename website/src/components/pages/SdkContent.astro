@@ -13,43 +13,43 @@ import { SdkMiniDemo } from '../demos/SdkMiniDemo';
 const initCode = `<span class="text-blue-400">import</span> { createCorabaseClient } <span class="text-blue-400">from</span> <span class="text-emerald-400">"@corabase/client"</span>;
 <span class="text-blue-400">import type</span> { Database } <span class="text-blue-400">from</span> <span class="text-emerald-400">"./database.types"</span>;
 
-<span class="text-blue-400">const</span> rebase = createCorabaseClient&lt;Database&gt;({
+<span class="text-blue-400">const</span> corabase = createCorabaseClient&lt;Database&gt;({
   baseUrl: <span class="text-emerald-400">"https://api.myapp.com"</span>,
 });
 
 <span class="text-tone-500">// Everything is dot-accessible:</span>
-rebase.<span class="text-amber-400">data</span>      <span class="text-tone-500">// → table queries</span>
-rebase.<span class="text-amber-400">auth</span>      <span class="text-tone-500">// → sign in, sign up, sessions</span>
-rebase.<span class="text-amber-400">admin</span>     <span class="text-tone-500">// → user/role management</span>
-rebase.<span class="text-amber-400">storage</span>   <span class="text-tone-500">// → file upload/download</span>
-rebase.<span class="text-amber-400">realtime</span>  <span class="text-tone-500">// → broadcast channels, presence</span>`;
+corabase.<span class="text-amber-400">data</span>      <span class="text-tone-500">// → table queries</span>
+corabase.<span class="text-amber-400">auth</span>      <span class="text-tone-500">// → sign in, sign up, sessions</span>
+corabase.<span class="text-amber-400">admin</span>     <span class="text-tone-500">// → user/role management</span>
+corabase.<span class="text-amber-400">storage</span>   <span class="text-tone-500">// → file upload/download</span>
+corabase.<span class="text-amber-400">realtime</span>  <span class="text-tone-500">// → broadcast channels, presence</span>`;
 
 const crudCode = `<span class="text-tone-500">// Find all published posts</span>
-<span class="text-blue-400">const</span> { data } = <span class="text-blue-400">await</span> rebase.data.posts.<span class="text-amber-400">find</span>({
+<span class="text-blue-400">const</span> { data } = <span class="text-blue-400">await</span> corabase.data.posts.<span class="text-amber-400">find</span>({
   limit: <span class="text-amber-400">20</span>,
   orderBy: [<span class="text-emerald-400">"createdAt"</span>, <span class="text-emerald-400">"desc"</span>]
 });
 
 <span class="text-tone-500">// Get single post</span>
-<span class="text-blue-400">const</span> post = <span class="text-blue-400">await</span> rebase.data.posts
+<span class="text-blue-400">const</span> post = <span class="text-blue-400">await</span> corabase.data.posts
   .<span class="text-amber-400">findById</span>(<span class="text-emerald-400">"abc-123"</span>);
 
 <span class="text-tone-500">// Create</span>
-<span class="text-blue-400">await</span> rebase.data.posts.<span class="text-amber-400">create</span>({
+<span class="text-blue-400">await</span> corabase.data.posts.<span class="text-amber-400">create</span>({
   title: <span class="text-emerald-400">"Hello World"</span>,
   status: <span class="text-emerald-400">"draft"</span>
 });
 
 <span class="text-tone-500">// Update</span>
-<span class="text-blue-400">await</span> rebase.data.posts.<span class="text-amber-400">update</span>(<span class="text-emerald-400">"abc-123"</span>, {
+<span class="text-blue-400">await</span> corabase.data.posts.<span class="text-amber-400">update</span>(<span class="text-emerald-400">"abc-123"</span>, {
   status: <span class="text-emerald-400">"published"</span>
 });
 
 <span class="text-tone-500">// Delete</span>
-<span class="text-blue-400">await</span> rebase.data.posts.<span class="text-amber-400">delete</span>(<span class="text-emerald-400">"abc-123"</span>);`;
+<span class="text-blue-400">await</span> corabase.data.posts.<span class="text-amber-400">delete</span>(<span class="text-emerald-400">"abc-123"</span>);`;
 
 const queryCode = `<span class="text-tone-500">// Chained queries</span>
-<span class="text-blue-400">const</span> { data } = <span class="text-blue-400">await</span> rebase.data.posts
+<span class="text-blue-400">const</span> { data } = <span class="text-blue-400">await</span> corabase.data.posts
   .<span class="text-amber-400">where</span>(<span class="text-emerald-400">"status"</span>, <span class="text-emerald-400">"=="</span>, <span class="text-emerald-400">"published"</span>)
   .<span class="text-amber-400">where</span>(<span class="text-emerald-400">"views"</span>, <span class="text-emerald-400">"&gt;="</span>, <span class="text-amber-400">100</span>)
   .<span class="text-amber-400">orderBy</span>(<span class="text-emerald-400">"createdAt"</span>, <span class="text-emerald-400">"desc"</span>)
@@ -57,25 +57,25 @@ const queryCode = `<span class="text-tone-500">// Chained queries</span>
   .<span class="text-amber-400">find</span>();
 
 <span class="text-tone-500">// Include relations</span>
-<span class="text-blue-400">const</span> { data: posts } = <span class="text-blue-400">await</span> rebase.data.posts
+<span class="text-blue-400">const</span> { data: posts } = <span class="text-blue-400">await</span> corabase.data.posts
   .<span class="text-amber-400">include</span>(<span class="text-emerald-400">"author"</span>, <span class="text-emerald-400">"tags"</span>)
   .<span class="text-amber-400">find</span>();
 
 <span class="text-tone-500">// Full-text search</span>
-<span class="text-blue-400">const</span> results = <span class="text-blue-400">await</span> rebase.data.posts
+<span class="text-blue-400">const</span> results = <span class="text-blue-400">await</span> corabase.data.posts
   .<span class="text-amber-400">search</span>(<span class="text-emerald-400">"corabase tutorial"</span>)
   .<span class="text-amber-400">limit</span>(<span class="text-amber-400">5</span>)
   .<span class="text-amber-400">find</span>();
 
 <span class="text-tone-500">// Realtime listening</span>
-<span class="text-blue-400">const</span> unsub = rebase.data.posts
+<span class="text-blue-400">const</span> unsub = corabase.data.posts
   .<span class="text-amber-400">where</span>(<span class="text-emerald-400">"status"</span>, <span class="text-emerald-400">"=="</span>, <span class="text-emerald-400">"published"</span>)
   .<span class="text-amber-400">listen</span>(({ data }) =&gt; {
     console.log(<span class="text-emerald-400">"Live update:"</span>, data);
   });
 
 <span class="text-tone-500">// Broadcast channel</span>
-<span class="text-blue-400">const</span> channel = rebase.realtime.<span class="text-amber-400">channel</span>(<span class="text-emerald-400">"chat-room"</span>);
+<span class="text-blue-400">const</span> channel = corabase.realtime.<span class="text-amber-400">channel</span>(<span class="text-emerald-400">"chat-room"</span>);
 
 channel.<span class="text-amber-400">onBroadcast</span>(<span class="text-emerald-400">"message"</span>, (payload) =&gt; {
   console.log(<span class="text-emerald-400">"Received:"</span>, payload);
@@ -84,43 +84,43 @@ channel.<span class="text-amber-400">onBroadcast</span>(<span class="text-emeral
 <span class="text-blue-400">await</span> channel.<span class="text-amber-400">join</span>();`;
 
 const authCode = `<span class="text-tone-500">// Sign in</span>
-<span class="text-blue-400">await</span> rebase.auth.<span class="text-amber-400">signInWithEmail</span>(
+<span class="text-blue-400">await</span> corabase.auth.<span class="text-amber-400">signInWithEmail</span>(
   <span class="text-emerald-400">"user@app.com"</span>, <span class="text-emerald-400">"password"</span>
 );
 
 <span class="text-tone-500">// Google OAuth</span>
-<span class="text-blue-400">await</span> rebase.auth.<span class="text-amber-400">signInWithGoogle</span>(idToken);
+<span class="text-blue-400">await</span> corabase.auth.<span class="text-amber-400">signInWithGoogle</span>(idToken);
 
 <span class="text-tone-500">// Listen for auth changes</span>
-rebase.auth.<span class="text-amber-400">onAuthStateChange</span>((event, session) =&gt; {
+corabase.auth.<span class="text-amber-400">onAuthStateChange</span>((event, session) =&gt; {
   console.log(event, session?.user);
 });
 
 <span class="text-tone-500">// Session management</span>
-<span class="text-blue-400">const</span> sessions = <span class="text-blue-400">await</span> rebase.auth.<span class="text-amber-400">getSessions</span>();
-<span class="text-blue-400">await</span> rebase.auth.<span class="text-amber-400">revokeSession</span>(sessionId);`;
+<span class="text-blue-400">const</span> sessions = <span class="text-blue-400">await</span> corabase.auth.<span class="text-amber-400">getSessions</span>();
+<span class="text-blue-400">await</span> corabase.auth.<span class="text-amber-400">revokeSession</span>(sessionId);`;
 
 const adminCode = `<span class="text-tone-500">// User management</span>
-<span class="text-blue-400">const</span> { users } = <span class="text-blue-400">await</span> rebase.admin.<span class="text-amber-400">listUsers</span>();
-<span class="text-blue-400">await</span> rebase.admin.<span class="text-amber-400">createUser</span>({
+<span class="text-blue-400">const</span> { users } = <span class="text-blue-400">await</span> corabase.admin.<span class="text-amber-400">listUsers</span>();
+<span class="text-blue-400">await</span> corabase.admin.<span class="text-amber-400">createUser</span>({
   email: <span class="text-emerald-400">"new@app.com"</span>,
   roles: [<span class="text-emerald-400">"editor"</span>]
 });
 
 <span class="text-tone-500">// Role management</span>
-<span class="text-blue-400">const</span> { roles } = <span class="text-blue-400">await</span> rebase.admin.<span class="text-amber-400">listRoles</span>();
+<span class="text-blue-400">const</span> { roles } = <span class="text-blue-400">await</span> corabase.admin.<span class="text-amber-400">listRoles</span>();
 
 <span class="text-tone-500">// File storage</span>
-<span class="text-blue-400">const</span> { key, bucket, storageUrl } = <span class="text-blue-400">await</span> rebase.storage.<span class="text-amber-400">putObject</span>({
+<span class="text-blue-400">const</span> { key, bucket, storageUrl } = <span class="text-blue-400">await</span> corabase.storage.<span class="text-amber-400">putObject</span>({
   file: myFile,
   key: <span class="text-emerald-400">"uploads/avatar.jpg"</span>
 });
 
 <span class="text-tone-500">// short-lived signed URL, or a permanent one for public objects</span>
-<span class="text-blue-400">const</span> { url } = <span class="text-blue-400">await</span> rebase.storage
+<span class="text-blue-400">const</span> { url } = <span class="text-blue-400">await</span> corabase.storage
   .<span class="text-amber-400">getSignedUrl</span>(<span class="text-emerald-400">"uploads/avatar.jpg"</span>);
 
-<span class="text-blue-400">await</span> rebase.storage.<span class="text-amber-400">deleteObject</span>(<span class="text-emerald-400">"old.pdf"</span>);`;
+<span class="text-blue-400">await</span> corabase.storage.<span class="text-amber-400">deleteObject</span>(<span class="text-emerald-400">"old.pdf"</span>);`;
 
 const sdkGenCode = `<span class="text-tone-500">$ corabase generate-sdk</span>
 <span class="text-emerald-400">✓</span> Generated database.types.ts
@@ -213,7 +213,7 @@ import HeroBackdrop from "../HeroBackdrop.astro";
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
           <div>
             <div class="inline-flex items-center py-1 px-2.5 mb-4 text-xs font-medium rounded-full bg-blue-500/10 text-blue-400 ring-1 ring-inset ring-blue-500/20">
-              rebase.auth
+              corabase.auth
             </div>
             <h2 class="text-3xl sm:text-4xl text-tone-max mb-4">{t("sdkpage.07")}</h2>
             <p class="text-lg text-tone-400 mb-6">{t("sdkpage.08")}</p>
@@ -245,7 +245,7 @@ import HeroBackdrop from "../HeroBackdrop.astro";
             <p class="text-lg text-tone-400 mb-6" set:html={t("sdkpage.12")}></p>
             <ul class="space-y-3 text-tone-300">
               <li class="flex gap-3"><span class="mt-1 shrink-0 text-primary-light"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span> {t("sdkpage.f1")}</li>
-              <li class="flex gap-3"><span class="mt-1 shrink-0 text-primary-light"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span> {t("sdkpage.f2")} <code class="text-sm bg-tone-800 px-1 rounded">rebase.data.&lt;collection&gt;</code></li>
+              <li class="flex gap-3"><span class="mt-1 shrink-0 text-primary-light"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span> {t("sdkpage.f2")} <code class="text-sm bg-tone-800 px-1 rounded">corabase.data.&lt;collection&gt;</code></li>
               <li class="flex gap-3"><span class="mt-1 shrink-0 text-primary-light"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span> {t("sdkpage.f3")}</li>
               <li class="flex gap-3"><span class="mt-1 shrink-0 text-primary-light"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span> {t("sdkpage.f4")}</li>
             </ul>

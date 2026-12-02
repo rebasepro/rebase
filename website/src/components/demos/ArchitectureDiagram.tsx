@@ -261,14 +261,14 @@ export function ArchitectureDiagram() {
                             <div className="rounded-lg border border-blue-500/10 bg-[#0f0f11] island-dark p-3">
                                 <Label color="text-blue-500/50">Client Modules</Label>
                                 <div className="flex flex-wrap gap-1.5">
-                                    <Mono tip="Typed CRUD: find, findOne, insert, update, delete with auto camelCase ↔ snake_case">rebase.data.*</Mono>
-                                    <Mono tip="signIn, signUp, signOut, onAuthStateChange, getSession">rebase.auth.*</Mono>
-                                    <Mono tip="WebSocket subscriptions with auto-reconnect and exponential backoff">rebase.realtime.*</Mono>
-                                    <Mono tip="Upload, download, delete, getSignedUrl">rebase.storage.*</Mono>
-                                    <Mono tip="Invoke server-side Hono custom functions">rebase.functions.*</Mono>
-                                    <Mono tip="Schedule, list, trigger, toggle cron jobs">rebase.cron.*</Mono>
-                                    <Mono tip="Send transactional emails, manage templates">rebase.email.*</Mono>
-                                    <Mono tip="User management, role assignment, impersonation">rebase.admin.*</Mono>
+                                    <Mono tip="Typed CRUD: find, findOne, insert, update, delete with auto camelCase ↔ snake_case">corabase.data.*</Mono>
+                                    <Mono tip="signIn, signUp, signOut, onAuthStateChange, getSession">corabase.auth.*</Mono>
+                                    <Mono tip="WebSocket subscriptions with auto-reconnect and exponential backoff">corabase.realtime.*</Mono>
+                                    <Mono tip="Upload, download, delete, getSignedUrl">corabase.storage.*</Mono>
+                                    <Mono tip="Invoke server-side Hono custom functions">corabase.functions.*</Mono>
+                                    <Mono tip="Schedule, list, trigger, toggle cron jobs">corabase.cron.*</Mono>
+                                    <Mono tip="Send transactional emails, manage templates">corabase.email.*</Mono>
+                                    <Mono tip="User management, role assignment, impersonation">corabase.admin.*</Mono>
                                 </div>
                             </div>
                         </div>

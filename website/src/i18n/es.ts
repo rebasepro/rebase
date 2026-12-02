@@ -850,7 +850,7 @@ export const es = {
   "sdkpage.03": "Un cliente, cinco superficies, una cadena de conexión",
   "sdkpage.04": "<code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">createCorabaseClient</code> te da acceso tipado a datos, auth, admin y almacenamiento desde una sola instancia. Genera los tipos con <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">cora generate-sdk</code> para IntelliSense completo.",
   "sdkpage.05": "Tus tablas son propiedades, no cadenas",
-  "sdkpage.06": "Accede a cualquier tabla como propiedad tipada. Sin búsquedas por cadena, sin escribir tipos a mano — solo <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">rebase.data.posts</code>.",
+  "sdkpage.06": "Accede a cualquier tabla como propiedad tipada. Sin búsquedas por cadena, sin escribir tipos a mano — solo <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">corabase.data.posts</code>.",
   "sdkpage.07": "Sesiones, sin un segundo servicio de auth",
   "sdkpage.08": "Ciclo de vida de auth completo: inicio de sesión, registro, OAuth de Google, refresco de tokens, restablecimiento de contraseña, verificación de correo y gestión de sesiones. Funciona en el navegador y en Node.js.",
   "sdkpage.09": "Usuarios, roles y archivos, desde el mismo cliente",
@@ -859,7 +859,7 @@ export const es = {
   "sdkpage.12": "Ejecuta <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">cora generate-sdk</code> para producir un archivo <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">database.types.ts</code> desde tus definiciones de tabla. Pásalo como genérico a <code class=\"text-sm bg-tone-800 px-1.5 py-0.5 rounded\">createCorabaseClient&lt;Database&gt;</code> para seguridad de tipos de extremo a extremo.",
   "sdkpage.13": "Tipado desde tu esquema",
   "sdkpage.14": "Constructor de consultas fluido",
-  "sdkpage.15": "rebase.admin + rebase.storage",
+  "sdkpage.15": "corabase.admin + corabase.storage",
 
   // ── productpage ─────────────────────────────────────────────────
   "productpage.00": "El backend · y el panel que viene con él",
@@ -1169,7 +1169,7 @@ export const es = {
   "securitypage.60": "Una base de datos por cliente",
   "securitypage.61": "Esto <b class=\"text-tone-max\">no es multi-tenancy de esquema compartido</b>. Cada proyecto tiene su propia base de datos PostgreSQL — no hay una columna <span class=\"font-mono text-tone-300\">tenant_id</span> que te separe de otro cliente, y una conexión está ligada a una sola base de datos, así que una lectura entre inquilinos es inalcanzable en vez de estar solo limitada por políticas. Esa base de datos es un <b class=\"text-tone-max\">clúster CloudNativePG propio</b>, en su propio namespace de Kubernetes y con sus propias copias de seguridad — no una base de datos en un clúster compartido con otros clientes.",
   "securitypage.62": "Aislamiento de red entre clientes",
-  "securitypage.63": "Cada namespace de cliente se crea con una <span class=\"font-mono text-tone-300\">NetworkPolicy</span> de Kubernetes que cubre entrada y salida, así que los pods de un proyecto no pueden abrir conexiones a los pods o la base de datos de otro. Las aplicaciones de cliente se sirven desde <span class=\"font-mono text-tone-300\">*.rebase.website</span> — un dominio registrable aparte, que a propósito nunca comparte con la consola, para que las fronteras de cookies y same-site del navegador caigan entre ellos.",
+  "securitypage.63": "Cada namespace de cliente se crea con una <span class=\"font-mono text-tone-300\">NetworkPolicy</span> de Kubernetes que cubre entrada y salida, así que los pods de un proyecto no pueden abrir conexiones a los pods o la base de datos de otro. Las aplicaciones de cliente se sirven desde <span class=\"font-mono text-tone-300\">*.corabase.net</span> — un dominio registrable aparte, que a propósito nunca comparte con la consola, para que las fronteras de cookies y same-site del navegador caigan entre ellos.",
   "securitypage.64": "Cifrado en tránsito y de los secretos",
   "securitypage.65": "El tráfico a la consola y a cada dominio de cliente se sirve por TLS, con certificados emitidos automáticamente (Let's Encrypt vía cert-manager para los dominios de cliente). Los secretos que el plano de control guarda por ti — variables de entorno del proyecto, cadenas de conexión, credenciales del clúster, credenciales de copia de seguridad — se cifran en reposo con <b class=\"text-tone-max\">AES-256-GCM</b>. El plano de control se niega a arrancar sin una clave de cifrado válida; no hay respaldo en texto plano.",
   "securitypage.66": "Copias nocturnas, retención de 30 días",
