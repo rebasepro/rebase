@@ -21,6 +21,8 @@ import fs from "fs";
 import { parseEnvBoolean } from "@corabase/types";
 
 import { logger } from "./logger";
+import { freshestProjectPath, projectWritePath } from "./project-files";
+import { PROJECT_FILES } from "@corabase/common";
 
 const MAX_PORT_ATTEMPTS = 20;
 
@@ -66,7 +68,7 @@ async function loopbackInUse(port: number, timeoutMs = LOOPBACK_PROBE_TIMEOUT_MS
 }
 
 /** Filename written next to the project `.env` so the CLI can read it. */
-export const DEV_PORT_FILENAME = ".rebase-dev-port";
+export const DEV_PORT_FILENAME = PROJECT_FILES.devPort.name;
 
 /**
  * Try to `listen` on `startPort`. If the port is busy (`EADDRINUSE`), increment
@@ -157,8 +159,8 @@ export function listenWithPortRetry(
     let affinityPort: number | null = null;
     if (portFileDir && !explicit) {
         try {
-            const portFile = path.join(portFileDir, DEV_PORT_FILENAME);
-            if (fs.existsSync(portFile)) {
+            const portFile = freshestProjectPath(portFileDir, "devPort");
+            if (portFile) {
                 // "<bound> <requested>" — `parseInt` stops at the space, so older
                 // readers that expect a bare number still read the bound port.
                 const [savedRaw, requestedRaw] = fs.readFileSync(portFile, "utf-8").trim().split(/\s+/);
@@ -221,7 +223,7 @@ export function listenWithPortRetry(
                 // the OS picks one and the request itself is never a real
                 // address. Resolving with the request announced
                 // `http://localhost:0`, wrote `0` into the port file and into
-                // `.rebase/state.json`, and every consumer of those — the CLI's
+                // `.corabase/state.json`, and every consumer of those — the CLI's
                 // banner, MCP discovery, a health check — then pointed at a port
                 // nothing listens on. This is the same class as the retry bug
                 // documented above (announcing a port we are not on); the fix is
@@ -311,20 +313,32 @@ export function listenWithPortRetry(
 }
 
 /**
- * What this process wrote into each project's `.rebase-dev-port`, by
+ * What this process wrote into each project's `.corabase-dev-port`, by
  * directory, so that stopping removes the file only while it still says that.
  */
 const writtenPortFiles = new Map<string, string>();
 
+/** `.corabase/state.json`, where this process writes. */
 function stateFilePath(dir: string): string {
-    return path.join(dir, ".rebase", "state.json");
+    return projectWritePath(dir, "stateDir", "state.json");
 }
 
-/** The pid and port `.rebase/state.json` names, or `null` when there is none to read. */
+/**
+ * The state file to read: the freshest of `.corabase/state.json` and a legacy
+ * `.rebase/state.json`, which a server from an older release beside this one
+ * still writes.
+ */
+function stateFileToRead(dir: string): string | undefined {
+    return freshestProjectPath(dir, "stateDir", "state.json");
+}
+
+/** The pid and port the state file names, or `null` when there is none to read. */
 function readStateOwner(dir: string): { pid: number | null; port: number | null } | null {
     let raw: string;
     try {
-        raw = fs.readFileSync(stateFilePath(dir), "utf-8");
+        const file = stateFileToRead(dir);
+        if (!file) return null;
+        raw = fs.readFileSync(file, "utf-8");
     } catch {
         return null;
     }
@@ -415,20 +429,20 @@ async function heldByAnotherServer(dir: string, bound: number): Promise<boolean>
     return loopbackInUse(owner.port);
 }
 
-/** Write `.rebase-dev-port` and `.rebase/state.json` for a server this process just bound. */
+/** Write `.corabase-dev-port` and `.corabase/state.json` for a server this process just bound. */
 function writeDevFiles(dir: string, bound: number, requested: number, serviceKey?: string): void {
     try {
         // Bound port first so `parseInt` still yields it, then the port that
         // was requested — that is what makes the affinity above conditional
         // rather than absolute.
         const contents = `${bound} ${requested}`;
-        fs.writeFileSync(path.join(dir, DEV_PORT_FILENAME), contents, "utf-8");
+        fs.writeFileSync(projectWritePath(dir, "devPort"), contents, "utf-8");
         writtenPortFiles.set(path.resolve(dir), contents);
     } catch {
         // Non-fatal — the CLI will fall back to parsing stdout
     }
 
-    // Write .rebase/state.json so external scripts can discover
+    // Write .corabase/state.json so external scripts can discover
     // the running server port, URL, etc.
     writeStateFile(dir, bound, serviceKey);
 }
@@ -437,7 +451,7 @@ function writeDevFiles(dir: string, bound: number, requested: number, serviceKey
  * Clean up the dev port file and state file (call on graceful shutdown).
  *
  * Only this process's own: `state.json` while it names this pid, and
- * `.rebase-dev-port` while it holds what this process wrote and no other
+ * `.corabase-dev-port` while it holds what this process wrote and no other
  * server has taken `state.json` over. A `cora start` that stopped beside a
  * running `cora dev` used to delete dev's files — see `heldByAnotherServer`.
  *
@@ -458,7 +472,7 @@ export function cleanupDevPortFile(dir: string): void {
     const wrote = writtenPortFiles.get(key);
     if (wrote === undefined || !(ownsState || owner === null)) return;
     try {
-        const portFile = path.join(dir, DEV_PORT_FILENAME);
+        const portFile = projectWritePath(dir, "devPort");
         if (fs.readFileSync(portFile, "utf-8") === wrote) fs.unlinkSync(portFile);
         writtenPortFiles.delete(key);
     } catch {
@@ -467,7 +481,7 @@ export function cleanupDevPortFile(dir: string): void {
 }
 
 /**
- * Write `.rebase/state.json` with runtime info for external scripts.
+ * Write `.corabase/state.json` with runtime info for external scripts.
  *
  * Scripts can read this file to discover:
  * - `port`       — the actual port the backend is listening on
@@ -478,13 +492,13 @@ export function cleanupDevPortFile(dir: string): void {
  *
  * @example Reading from a script:
  * ```ts
- * const state = JSON.parse(fs.readFileSync('.rebase/state.json', 'utf-8'));
+ * const state = JSON.parse(fs.readFileSync('.corabase/state.json', 'utf-8'));
  * const apiUrl = state.baseUrl; // "http://localhost:3519"
  * ```
  */
 function writeStateFile(projectRoot: string, port: number, serviceKey?: string): void {
     try {
-        const corabaseDir = path.join(projectRoot, ".rebase");
+        const corabaseDir = projectWritePath(projectRoot, "stateDir");
         if (!fs.existsSync(corabaseDir)) {
             fs.mkdirSync(corabaseDir, { recursive: true });
         }

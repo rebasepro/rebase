@@ -47,11 +47,15 @@ const BUNDLE = process.env.CORABASE_BUNDLE || "/bundle";
  * the filename in step with that constant.
  */
 function unpackedSource() {
-    try {
-        return fs.readFileSync(path.join(BUNDLE, ".rebase-bundle-source"), "utf8").trim();
-    } catch {
-        return null;
+    // `.rebase-bundle-source` is the name a runtime from an older release wrote.
+    for (const name of [".corabase-bundle-source", ".rebase-bundle-source"]) {
+        try {
+            return fs.readFileSync(path.join(BUNDLE, name), "utf8").trim();
+        } catch {
+            // Not under this name.
+        }
     }
+    return null;
 }
 
 /**
@@ -61,12 +65,14 @@ function unpackedSource() {
  * OOMKill, a probe restart), whose partial `node_modules` a directory check
  * cannot tell from a finished one.
  */
-const INSTALL_PENDING_FILE = ".rebase-install-pending";
+const INSTALL_PENDING_FILE = ".corabase-install-pending";
+/** The name a runtime from an older release wrote it under; still honoured. */
+const LEGACY_INSTALL_PENDING_FILE = ".rebase-install-pending";
 
 const WANTED_URL = process.env.CORABASE_BUNDLE_URL;
 const ON_DISK = fs.existsSync(path.join(BUNDLE, "manifest.json"));
 const UNPACKED_FROM = unpackedSource();
-const INSTALL_PENDING = fs.existsSync(path.join(BUNDLE, INSTALL_PENDING_FILE));
+const INSTALL_PENDING = [INSTALL_PENDING_FILE, LEGACY_INSTALL_PENDING_FILE].some(name => fs.existsSync(path.join(BUNDLE, name)));
 
 /**
  * A bundle already on disk is only worth keeping if it is the one we were told
@@ -282,7 +288,7 @@ if (!FETCH_MODE && !ZERO_CODE_MODE) {
     // documentation says not to check with `access` before writing, for exactly
     // this reason. So the probe is the thing itself.
     let writable = true;
-    const probe = path.join(BUNDLE, ".rebase-write-probe");
+    const probe = path.join(BUNDLE, ".corabase-write-probe");
     try {
         fs.mkdirSync(probe);
         fs.rmdirSync(probe);

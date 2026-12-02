@@ -220,7 +220,7 @@ describe("the tables a run reads", () => {
 
 describe("the DDL a push applies", () => {
     const write = async (dir: string, run: (outputPath: string) => Promise<void>): Promise<string> => {
-        const out = path.join(path.dirname(dir), ".rebase", "sql", "schema.sql");
+        const out = path.join(path.dirname(dir), ".corabase", "sql", "schema.sql");
         await run(out);
         return fs.readFileSync(out, "utf-8");
     };

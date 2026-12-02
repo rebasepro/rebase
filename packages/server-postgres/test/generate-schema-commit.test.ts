@@ -124,7 +124,7 @@ describe("additiveStatements — the delta between two ensure plans", () => {
 describe("generateSchemaCommit", () => {
     it("writes the generated schema and nothing the CLI regenerates anyway", async () => {
         // `schema.sql`, `policies.sql` and the rest are rendered by `db push` and
-        // `db generate` into the gitignored `.rebase/sql/` before either reads
+        // `db generate` into the gitignored `.corabase/sql/` before either reads
         // them. A commit that carries them adds a copy nothing reads — at the
         // project root, where the CLI never looks.
         const commit = await generateSchemaCommit({

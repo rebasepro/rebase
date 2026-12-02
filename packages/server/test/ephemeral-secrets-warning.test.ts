@@ -5,7 +5,7 @@ import { areSecretsEphemeral } from "../src/env";
  * The ephemeral-secrets warning is only true on the first run.
  *
  * `cora dev` caches the development `JWT_SECRET` and `CORABASE_SERVICE_KEY` in
- * `.rebase-dev-secrets.json` precisely so a restart does not log you out of
+ * `.corabase-dev-secrets.json` precisely so a restart does not log you out of
  * your own app. The warning that follows said the opposite — "these are
  * ephemeral, existing tokens will be invalidated on restart" — on every boot,
  * including all the ones where the secrets came straight back out of that file

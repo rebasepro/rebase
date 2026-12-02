@@ -9,7 +9,7 @@
  *    Tables, security rules, hooks and functions stay in TypeScript under
  *    `backend/` — nothing that needs a type system belongs here.
  *
- * 2. {@link CorabaseProjectLink} — the per-checkout link (`.rebase/cloud.json`).
+ * 2. {@link CorabaseProjectLink} — the per-checkout link (`.corabase/cloud.json`).
  *    **Not committed**, because it is per-developer like a git remote. Says which
  *    deployed project this working copy points at, whether that is a Corabase Cloud
  *    project or the base URL of a self-hosted backend.
@@ -62,7 +62,7 @@ export interface CorabaseBackendAppConfig {
      *   escape hatch: full control, no managed-runtime guarantees.
      *
      * Independent of *where* it runs. Both run on Corabase Cloud and both
-     * self-host — the destination lives in `.rebase/cloud.json`, not here. See
+     * self-host — the destination lives in `.corabase/cloud.json`, not here. See
      * `infra/docker/docker-compose.selfhost.yml`, which boots a managed bundle on a
      * developer's own Docker host.
      *
@@ -1067,7 +1067,7 @@ export interface CorabaseProjectManifest {
      * between them, is the shape this whole model replaced.
      *
      * `bucket("media", { engine: "s3" })` in the project's config declares one
-     * now, and `cora resources --write` generates `rebase.resources.json`,
+     * now, and `cora resources --write` generates `corabase.resources.json`,
      * which is what a host reads before a build. A `storage` block left in this
      * file is refused by the validator, by name, with the replacement in the
      * message — not ignored, because a key that still parses and does nothing

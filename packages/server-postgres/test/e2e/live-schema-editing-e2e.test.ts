@@ -129,7 +129,7 @@ describe("live schema editing, end to end", () => {
 
         // …and the repository really has the commit, carrying the generated
         // schema a deploy depends on, not just the collection file — and none
-        // of the SQL the CLI renders into the gitignored `.rebase/sql/`.
+        // of the SQL the CLI renders into the gitignored `.corabase/sql/`.
         expect(git("log", "-1", "--pretty=%s")).toContain("subtitle");
         expect(git("log", "-1", "--pretty=%an")).toBe("Panel");
         const committed = git("show", "--name-only", "--pretty=", "HEAD").split("\n");

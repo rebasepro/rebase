@@ -5,7 +5,7 @@
  * developer does next will change them, so repeating one at every `cora dev`
  * start and every hot restart only pushes the warnings that do change out of
  * the terminal. Such a notice is shown the first time and remembered in the
- * project's `.rebase/notices.json` (the gitignored directory that already holds
+ * project's `.corabase/notices.json` (the gitignored directory that already holds
  * `state.json`), keyed by what it is about.
  *
  * The project is `CORABASE_DEV_PROJECT_ROOT`, which `cora dev` sets on the
@@ -16,6 +16,7 @@
  */
 import fs from "fs";
 import path from "path";
+import { projectPath } from "./project-files";
 
 const NOTICES_FILE = "notices.json";
 
@@ -23,7 +24,7 @@ const NOTICES_FILE = "notices.json";
 const shownThisProcess = new Set<string>();
 
 function noticesPath(projectRoot: string): string {
-    return path.join(projectRoot, ".rebase", NOTICES_FILE);
+    return projectPath(projectRoot, "stateDir", NOTICES_FILE);
 }
 
 function readShown(file: string): Record<string, string> {

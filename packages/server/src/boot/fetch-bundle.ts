@@ -97,7 +97,10 @@ export const BUNDLE_FETCH_DIR_ENV = "CORABASE_BUNDLE_FETCH_DIR";
  * `infra/docker/entrypoint.mjs` reads this file by the same name to decide
  * whether to fetch at all — keep the two in step.
  */
-export const BUNDLE_SOURCE_FILENAME = ".rebase-bundle-source";
+export const BUNDLE_SOURCE_FILENAME = ".corabase-bundle-source";
+
+/** {@link BUNDLE_SOURCE_FILENAME} as a runtime from an older release wrote it on a volume that outlived it; still read. */
+export const LEGACY_BUNDLE_SOURCE_FILENAME = ".rebase-bundle-source";
 
 /**
  * Present in a bundle root while a dependency install there has not finished.
@@ -111,15 +114,26 @@ export const BUNDLE_SOURCE_FILENAME = ".rebase-bundle-source";
  * `infra/docker/entrypoint.mjs` reads this file by the same name — keep the two
  * in step.
  */
-export const INSTALL_PENDING_FILENAME = ".rebase-install-pending";
+export const INSTALL_PENDING_FILENAME = ".corabase-install-pending";
+
+/** {@link INSTALL_PENDING_FILENAME} as a runtime from an older release wrote it; still honoured. */
+export const LEGACY_INSTALL_PENDING_FILENAME = ".rebase-install-pending";
+
+/** Whether an install in `dir` started and never finished, under either marker name. */
+function installPendingIn(dir: string): boolean {
+    return [INSTALL_PENDING_FILENAME, LEGACY_INSTALL_PENDING_FILENAME].some(name => fs.existsSync(path.join(dir, name)));
+}
 
 /** What the tree in `destination` was fetched from, or null if unknown. */
 export function unpackedBundleSource(destination: string): string | null {
-    try {
-        return fs.readFileSync(path.join(destination, BUNDLE_SOURCE_FILENAME), "utf8").trim();
-    } catch {
-        return null;
+    for (const name of [BUNDLE_SOURCE_FILENAME, LEGACY_BUNDLE_SOURCE_FILENAME]) {
+        try {
+            return fs.readFileSync(path.join(destination, name), "utf8").trim();
+        } catch {
+            // Not under this name.
+        }
     }
+    return null;
 }
 
 /**
@@ -139,7 +153,7 @@ export function usableBundleFallback(dir: string | undefined): string | undefine
     // A tree whose install never finished is not the copy that was working: it
     // is the new bundle the failed fetch got as far as unpacking, or one that
     // was killed mid-install, and either way it has no complete dependencies.
-    return fs.existsSync(path.join(dir, INSTALL_PENDING_FILENAME)) ? undefined : dir;
+    return installPendingIn(dir) ? undefined : dir;
 }
 
 export interface FetchBundleOptions {
@@ -230,7 +244,7 @@ async function extractWithTar(tarball: string, destination: string): Promise<voi
     // `destination` so the moves are renames within one filesystem — no second
     // copy of the tree, which matters where the bundle is already the largest
     // thing in an ephemeral-storage grant.
-    const staging = path.join(destination, ".rebase-unpack");
+    const staging = path.join(destination, ".corabase-unpack");
     fs.rmSync(staging, { recursive: true, force: true });
     fs.mkdirSync(staging, { recursive: true });
 
@@ -292,7 +306,7 @@ export async function installBundleDependencies(
 ): Promise<void> {
     if (!fs.existsSync(path.join(bundleRoot, "package.json"))) return;
     const pending = path.join(bundleRoot, INSTALL_PENDING_FILENAME);
-    if (fs.existsSync(pending)) {
+    if (installPendingIn(bundleRoot)) {
         // An earlier install here never returned. Whatever it wrote is a
         // partial tree, so it is started over rather than trusted.
         logger.warn("A previous dependency install in this bundle did not finish; reinstalling");
@@ -347,6 +361,7 @@ export async function installBundleDependencies(
         );
     }
     fs.rmSync(pending, { force: true });
+    fs.rmSync(path.join(bundleRoot, LEGACY_INSTALL_PENDING_FILENAME), { force: true });
     logger.info("Bundle dependencies installed", { ms: Date.now() - started });
 
     // The dedupe that used to live here now runs in `bootFromBundle`, against
@@ -690,7 +705,7 @@ export async function fetchBundle(options: FetchBundleOptions): Promise<string> 
     const retryDelayMs = options.retryDelayMs ?? 3000;
 
     const destination = options.destination
-        ?? fs.mkdtempSync(path.join(os.tmpdir(), "rebase-bundle-"));
+        ?? fs.mkdtempSync(path.join(os.tmpdir(), "corabase-bundle-"));
     fs.mkdirSync(destination, { recursive: true });
 
     const tarball = path.join(destination, "bundle.tar.gz");
@@ -782,6 +797,7 @@ export async function fetchBundle(options: FetchBundleOptions): Promise<string> 
     // would vouch for a tree that does not exist yet, and the next boot would
     // believe it and skip the fetch it needed.
     fs.writeFileSync(path.join(destination, BUNDLE_SOURCE_FILENAME), options.url);
+    fs.rmSync(path.join(destination, LEGACY_BUNDLE_SOURCE_FILENAME), { force: true });
 
     if (options.installDependencies ?? true) {
         await (options.installImpl ?? installBundleDependencies)(root);

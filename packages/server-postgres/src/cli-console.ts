@@ -33,7 +33,7 @@ import { openCorabase, type OpenedCorabase } from "./open-corabase";
 
 /**
  * The flags `cora console` takes. `--history` is the CLI's own: where it
- * keeps the REPL's history (`.rebase/console_history` in the project).
+ * keeps the REPL's history (`.corabase/console_history` in the project).
  */
 export const CONSOLE_FLAGS = {
     "--schema-dir": String,

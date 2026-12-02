@@ -57,7 +57,7 @@ export const generatePolicyStatements = (
         .flatMap(policy => renderPolicyStatements({ schema: table.schema, table: table.table }, policy));
 
 /**
- * `.rebase/sql/schema.sql` — the desired state Atlas diffs the database against.
+ * `.corabase/sql/schema.sql` — the desired state Atlas diffs the database against.
  *
  * Synchronous. It was `async` with nothing to await, which made every caller
  * (the writer script, the doctor, the live editor, two gates) carry a promise
@@ -69,12 +69,12 @@ export const generatePostgresDdl = (
     options: DdlRenderOptions = {}
 ): string => renderPostgresDdl(planSchema(tables), options);
 
-/** `.rebase/sql/policies.sql` — the RLS policies. Atlas has no model for a policy. */
+/** `.corabase/sql/policies.sql` — the RLS policies. Atlas has no model for a policy. */
 export const generatePostgresPoliciesDdl = (tables: readonly CompiledTable[]): string =>
     renderPoliciesDdl(planSchema(tables));
 
 /**
- * `.rebase/sql/search.sql` — everything a `search` block needs, as a file Corabase
+ * `.corabase/sql/search.sql` — everything a `search` block needs, as a file Corabase
  * applies itself.
  *
  * Search is one of the parts of the schema Atlas does not own, for two
@@ -106,7 +106,7 @@ export const searchExcludePatterns = (tables: readonly CompiledTable[]): string[
     searchExcludePatternsOf(planSchema(tables));
 
 /**
- * `.rebase/sql/vector.sql` — the `vector` columns, their ANN indexes and, when a
+ * `.corabase/sql/vector.sql` — the `vector` columns, their ANN indexes and, when a
  * database declared it, the extension.
  *
  * Vector is out of Atlas's hands for a narrower reason than search: not that
@@ -126,7 +126,7 @@ export const vectorExcludePatterns = (tables: readonly CompiledTable[]): string[
     vectorExcludePatternsOf(planSchema(tables));
 
 /**
- * `.rebase/sql/triggers.sql` — the `BEFORE UPDATE` triggers behind
+ * `.corabase/sql/triggers.sql` — the `BEFORE UPDATE` triggers behind
  * `autoValue: "on_update"`, and the one function they share.
  *
  * A trigger is a function plus a binding, so it is carved out of Atlas's view
@@ -137,7 +137,7 @@ export const generatePostgresTriggersDdl = (tables: readonly CompiledTable[]): s
     renderTriggersDdl(planSchema(tables));
 
 /**
- * `.rebase/sql/views.sql` — the views of the collections that declare `view`,
+ * `.corabase/sql/views.sql` — the views of the collections that declare `view`,
  * which Atlas's free tier does not manage. Empty when none does — the caller
  * writes no file then, and removes a stale one.
  */

@@ -53,7 +53,7 @@ describe("local storage on a case-insensitive file system", () => {
     /**
      * The file system does not change between boots, and `cora dev` boots
      * again at every hot restart: the warning at each one buried the warnings
-     * that do change. It is said once per project, remembered in `.rebase/`.
+     * that do change. It is said once per project, remembered in `.corabase/`.
      */
     it("warns once per project, across restarts of cora dev", async () => {
         jest.spyOn(LocalStorageController.prototype, "isCaseInsensitive").mockResolvedValue(true);
@@ -70,7 +70,7 @@ describe("local storage on a case-insensitive file system", () => {
             _resetDevNoticesForTests();
             await initializeStorage({ type: "local", basePath }, false);
             expect(caseWarnings()).toBe(1);
-            expect(fs.existsSync(path.join(dir, ".rebase", "notices.json"))).toBe(true);
+            expect(fs.existsSync(path.join(dir, ".corabase", "notices.json"))).toBe(true);
         } finally {
             if (previous === undefined) delete process.env.CORABASE_DEV_PROJECT_ROOT;
             else process.env.CORABASE_DEV_PROJECT_ROOT = previous;

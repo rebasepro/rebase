@@ -203,7 +203,7 @@ describe("fetchBundle", () => {
             ...noInstall
         });
 
-        expect(fs.existsSync(path.join(scratch, ".rebase-unpack"))).toBe(false);
+        expect(fs.existsSync(path.join(scratch, ".corabase-unpack"))).toBe(false);
         expect(fs.readFileSync(path.join(scratch, ".hidden"), "utf8")).toBe("dot");
         expect(fs.readFileSync(path.join(scratch, "sub", "f"), "utf8")).toBe("nested");
         expect(JSON.parse(fs.readFileSync(path.join(scratch, MANIFEST_FILENAME), "utf8")))

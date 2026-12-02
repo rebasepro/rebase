@@ -949,7 +949,7 @@ async function dbSchemaCommand(
             // files: it used to rewrite the tracked `src/schema.generated.ts`
             // and delete the `drizzle/*.sql` copies an older release committed.
             // Atlas plans from the DDL alone, which goes to the scratch
-            // directory `.rebase/sql/` that ignores itself.
+            // directory `.corabase/sql/` that ignores itself.
             if (dryRun) {
                 out(chalk.gray("  --dry-run: src/schema.generated.ts is left as it is."));
             } else {

@@ -63,7 +63,7 @@ describe("the NOT NULL box's backfill command", () => {
             process.chdir(path.join(project, "backend"));
             const hint = await diagnoseAtlasFailure({
                 domain: "schema",
-                args: ["apply", "--to", "file://.rebase/sql/schema.sql"],
+                args: ["apply", "--to", "file://.corabase/sql/schema.sql"],
                 stderr: NOT_NULL_EXISTING
             });
             expect(plain(hint ?? "")).toContain("psql \"$(pnpm exec cora db url)\" -c \"UPDATE \\\"authors\\\"");

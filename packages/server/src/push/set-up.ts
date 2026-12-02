@@ -1,5 +1,5 @@
 import { isSQLAdmin, type DataDriver, type PushService } from "@corabase/types";
-import { openDevSecretStore, shouldCacheDevSecrets } from "../dev-secrets";
+import { DEV_SECRETS_FILENAME, openDevSecretStore, shouldCacheDevSecrets } from "../dev-secrets";
 import { logger } from "../utils/logger";
 import type { PushOptions } from "./push-options";
 import { createPushService, createUnconfiguredPushService } from "./push-service";
@@ -56,7 +56,7 @@ export async function setUpPush(input: {
     if (!vapid.ok) return unconfigured(vapid.reason);
     if (vapid.source === "dev") {
         logger.info(
-            `[push] No VAPID keys set, so this development server uses generated ones (kept in .rebase-dev-secrets.json). ` +
+            `[push] No VAPID keys set, so this development server uses generated ones (kept in ${DEV_SECRETS_FILENAME}). ` +
             `For production set ${VAPID_PUBLIC_ENV} and ${VAPID_PRIVATE_ENV}: \`npx web-push generate-vapid-keys\`.`
         );
     }

@@ -43,7 +43,7 @@ describe("listenWithPortRetry", () => {
     const servers: Server[] = [];
 
     beforeEach(() => {
-        dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-dev-port-"));
+        dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-dev-port-"));
     });
 
     afterEach(async () => {
@@ -135,7 +135,7 @@ describe("listenWithPortRetry", () => {
         // `PORT=0` is the ordinary way to say "any free port", and it is the one
         // request that is never granted literally. Resolving with the request
         // announced `http://localhost:0`, wrote `0` into the port file and into
-        // `.rebase/state.json`, and pointed the CLI banner, MCP discovery and any
+        // `.corabase/state.json`, and pointed the CLI banner, MCP discovery and any
         // health check at a port nothing listens on.
         const server = track(createServer());
 
@@ -277,22 +277,22 @@ describe("listenWithPortRetry", () => {
     /**
      * `cora start` beside `cora dev`, which is the documented local check.
      *
-     * Both run this function, and both used to write `.rebase-dev-port` and
-     * `.rebase/state.json` on every bind and delete them on every stop. So
+     * Both run this function, and both used to write `.corabase-dev-port` and
+     * `.corabase/state.json` on every bind and delete them on every stop. So
      * `start` took the files over while it ran — `cora api-keys`,
      * `generate-sdk` and the `db stop` message all pointed at it — and when it
      * stopped it deleted them, while dev was still serving: `api-keys list`
      * then said "This project's server is not running".
      */
     describe("two servers in one project", () => {
-        const stateFile = () => path.join(dir, ".rebase", "state.json");
+        const stateFile = () => path.join(dir, ".corabase", "state.json");
         const readState = () => JSON.parse(fs.readFileSync(stateFile(), "utf-8")) as { port: number; pid: number };
 
         /** Dev's files, as its backend wrote them: another live process, on a port that answers. */
         async function devIsRunning(): Promise<{ port: number; portFile: string; state: string }> {
             const port = await freePort();
             await new Promise<void>(r => track(createServer()).listen(port, "127.0.0.1", r));
-            fs.mkdirSync(path.join(dir, ".rebase"), { recursive: true });
+            fs.mkdirSync(path.join(dir, ".corabase"), { recursive: true });
             // The parent is alive for as long as this test runs, and is not us.
             const state = JSON.stringify({ port, baseUrl: `http://localhost:${port}`, pid: process.ppid, startedAt: new Date().toISOString() });
             fs.writeFileSync(stateFile(), state);
@@ -316,13 +316,28 @@ describe("listenWithPortRetry", () => {
             expect(fs.readFileSync(portFile(), "utf-8")).toBe(dev.portFile);
         });
 
+        it("sees a running dev of an older release in the legacy .rebase/state.json, and leaves it alone", async () => {
+            const port = await freePort();
+            await new Promise<void>(r => track(createServer()).listen(port, "127.0.0.1", r));
+            fs.mkdirSync(path.join(dir, ".rebase"), { recursive: true });
+            const legacyState = path.join(dir, ".rebase", "state.json");
+            fs.writeFileSync(legacyState, JSON.stringify({ port, pid: process.ppid }));
+
+            const startPort = await freePort();
+            const bound = await listenWithPortRetry(track(createServer()), startPort, { portFileDir: dir });
+            expect(bound).toBe(startPort);
+
+            expect(fs.existsSync(stateFile())).toBe(false);
+            expect(JSON.parse(fs.readFileSync(legacyState, "utf-8"))).toMatchObject({ port, pid: process.ppid });
+        });
+
         it("takes the files over from a server that is gone", async () => {
             // A dev that crashed leaves its files behind, naming a pid that has
             // exited — and its port may be somebody else's by now.
             const gone = spawnSync(process.execPath, ["-e", ""]).pid;
             const stalePort = await freePort();
             await new Promise<void>(r => track(createServer()).listen(stalePort, "127.0.0.1", r));
-            fs.mkdirSync(path.join(dir, ".rebase"), { recursive: true });
+            fs.mkdirSync(path.join(dir, ".corabase"), { recursive: true });
             fs.writeFileSync(stateFile(), JSON.stringify({ port: stalePort, pid: gone }));
             fs.writeFileSync(portFile(), `${stalePort} ${stalePort}`);
 
@@ -337,7 +352,7 @@ describe("listenWithPortRetry", () => {
             // `tsx watch` restarts dev's backend; the old process can outlive
             // its socket, and the probe of that port reaches this server itself.
             const port = await freePort();
-            fs.mkdirSync(path.join(dir, ".rebase"), { recursive: true });
+            fs.mkdirSync(path.join(dir, ".corabase"), { recursive: true });
             fs.writeFileSync(stateFile(), JSON.stringify({ port, pid: process.ppid }));
             fs.writeFileSync(portFile(), `${port} ${port}`);
 
@@ -383,7 +398,7 @@ describe("listenWithPortRetry", () => {
 
         it("keeps the port file a restart on the same port wrote, though it reads the same", async () => {
             // The old process of a `tsx watch` restart can stop after the new
-            // one has bound: same port, same `.rebase-dev-port`, and
+            // one has bound: same port, same `.corabase-dev-port`, and
             // `state.json` already names the new pid.
             const port = await freePort();
             const server = track(createServer());

@@ -669,7 +669,7 @@ export async function dropDevDatabase(databaseUrl: string, devDatabaseUrl: strin
  * The generated SQL for the project's `search` blocks, if it has any.
  *
  * @param sqlDir directory holding the generated SQL. Defaults to
- *        `.rebase/sql` under the working directory.
+ *        `.corabase/sql` under the working directory.
  */
 export function readSearchDdl(sqlDir: string = generatedSqlDir()): string {
     const searchFile = path.join(sqlDir, "search.sql");
@@ -863,7 +863,7 @@ export async function dropGeneratedColumns(
  * The generated SQL for the project's `vector` properties, if it has any.
  *
  * @param sqlDir directory holding the generated SQL. Defaults to
- *        `.rebase/sql` under the working directory.
+ *        `.corabase/sql` under the working directory.
  */
 export function readVectorDdl(sqlDir: string = generatedSqlDir()): string {
     const vectorFile = path.join(sqlDir, "vector.sql");
@@ -926,7 +926,7 @@ export async function getVectorExcludes(schemaDir: string): Promise<string[]> {
  * it has any.
  *
  * @param sqlDir directory holding the generated SQL. Defaults to
- *        `.rebase/sql` under the working directory.
+ *        `.corabase/sql` under the working directory.
  */
 export function readTriggersDdl(sqlDir: string = generatedSqlDir()): string {
     const triggersFile = path.join(sqlDir, "triggers.sql");

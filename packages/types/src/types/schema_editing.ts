@@ -101,7 +101,7 @@ export interface SchemaCommitPaths {
  * The SQL `db push` and `db generate` render — `schema.sql`, `policies.sql` and
  * the rest — is not here, and must not come back. Both commands regenerate it
  * from the collections before reading it, so nothing ever read a committed
- * copy; it lives in the gitignored `.rebase/sql/`. When the commit carried it,
+ * copy; it lives in the gitignored `.corabase/sql/`. When the commit carried it,
  * it carried a second copy besides: these paths are from the project root,
  * while the CLI writes beside the backend, so a live edit left `drizzle/` and
  * `backend/drizzle/` disagreeing about the schema.

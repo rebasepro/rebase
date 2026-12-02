@@ -253,7 +253,7 @@ export async function generateSchemaCommit(input: SchemaCommitInput): Promise<Sc
 
     // The Drizzle schema alone. The SQL `db push` and `db generate` render is
     // not part of a schema change: both regenerate it from the collections
-    // before reading it, into the gitignored `.rebase/sql/`, so a copy in the
+    // before reading it, into the gitignored `.corabase/sql/`, so a copy in the
     // commit would be read by nothing — and was worse than dead weight, since
     // it landed at the project root while the CLI writes beside the backend.
     const generated: SchemaCommitFile[] = [

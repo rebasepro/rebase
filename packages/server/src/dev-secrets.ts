@@ -14,7 +14,7 @@
  * container with no `.env`, with the logout-on-restart behaviour.
  *
  * So the generated values are cached in a file beside the other dev-state
- * files — `.rebase-dev-port` and `.rebase-dev-url` follow the same convention
+ * files — `.corabase-dev-port` and `.corabase-dev-url` follow the same convention
  * and are gitignored in the same place.
  *
  * ## What this does not change
@@ -34,9 +34,11 @@
 import * as fs from "fs";
 import * as path from "path";
 import { logger } from "./utils/logger";
+import { PROJECT_FILES } from "@corabase/common";
+import { projectPath, projectWritePath } from "./utils/project-files";
 
-/** Beside `.rebase-dev-port` and `.rebase-dev-url`, and gitignored with them. */
-export const DEV_SECRETS_FILENAME = ".rebase-dev-secrets.json";
+/** Beside `.corabase-dev-port` and `.corabase-dev-url`, and gitignored with them. */
+export const DEV_SECRETS_FILENAME = PROJECT_FILES.devSecrets.name;
 
 /** Owner read/write only. These are secrets, even development ones. */
 const FILE_MODE = 0o600;
@@ -66,7 +68,7 @@ export function detectTestRunner(env: NodeJS.ProcessEnv): boolean {
  * `process.env = {}` in its `beforeEach`, which erases `NODE_ENV` and
  * `JEST_WORKER_ID` alike. A predicate consulting the live environment therefore
  * sees a bare object and concludes "development", which is how the first version
- * of this dropped a `.rebase-dev-secrets.json` into `packages/server` on every
+ * of this dropped a `.corabase-dev-secrets.json` into `packages/server` on every
  * test run.
  *
  * Whether a test runner is hosting the process is a fact about the process, not
@@ -95,11 +97,29 @@ export function shouldCacheDevSecrets(
     return env.NODE_ENV !== "production";
 }
 
-/** `CORABASE_DEV_SECRETS_FILE`, or the conventional name in the working directory. */
+/**
+ * `CORABASE_DEV_SECRETS_FILE`, or the conventional name in the working directory.
+ *
+ * A working directory that has only the legacy `.rebase-dev-secrets.json` gets
+ * it copied to the current name first (said once), so the secrets an older
+ * release cached keep signing this run's tokens and every write lands under
+ * the current name.
+ */
 export function resolveDevSecretsFile(env: NodeJS.ProcessEnv = process.env): string {
     const override = env.CORABASE_DEV_SECRETS_FILE?.trim();
     if (override) return path.resolve(override);
-    return path.join(process.cwd(), DEV_SECRETS_FILENAME);
+    const file = projectWritePath(process.cwd(), "devSecrets");
+    const found = projectPath(process.cwd(), "devSecrets");
+    if (found !== file) {
+        try {
+            fs.copyFileSync(found, file, fs.constants.COPYFILE_EXCL);
+            fs.chmodSync(file, FILE_MODE);
+        } catch {
+            // Unwritable: read the legacy file where it is.
+            return found;
+        }
+    }
+    return file;
 }
 
 /**

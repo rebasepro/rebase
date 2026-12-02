@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "@jest/globals";
+import { describe, it, expect, beforeEach, afterEach, jest } from "@jest/globals";
 /**
  * Development secrets that survive a restart.
  *
@@ -43,7 +43,25 @@ describe("resolveDevSecretsFile", () => {
     });
 
     it("sits beside the other dev-state files, which are gitignored together", () => {
-        expect(DEV_SECRETS_FILENAME.startsWith(".rebase-dev-")).toBe(true);
+        expect(DEV_SECRETS_FILENAME.startsWith(".corabase-dev-")).toBe(true);
+    });
+
+    it("copies the legacy .rebase-dev-secrets.json to the current name, so its secrets keep signing", async () => {
+        const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-dev-secrets-legacy-"));
+        const cwd = process.cwd();
+        const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+        try {
+            fs.writeFileSync(path.join(dir, ".rebase-dev-secrets.json"), JSON.stringify({ JWT_SECRET: "kept" }));
+            process.chdir(dir);
+            const file = resolveDevSecretsFile({});
+            expect(file).toBe(path.join(fs.realpathSync(dir), DEV_SECRETS_FILENAME));
+            expect(openDevSecretStore(file).get("JWT_SECRET")).toBe("kept");
+            expect(fs.statSync(file).mode & 0o777).toBe(0o600);
+        } finally {
+            process.chdir(cwd);
+            warn.mockRestore();
+            await fs.promises.rm(dir, { recursive: true, force: true });
+        }
     });
 });
 
@@ -52,7 +70,7 @@ describe("openDevSecretStore", () => {
     let file: string;
 
     beforeEach(async () => {
-        dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-dev-secrets-"));
+        dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-dev-secrets-"));
         file = path.join(dir, DEV_SECRETS_FILENAME);
     });
 

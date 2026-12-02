@@ -186,7 +186,7 @@ describe("what the generator prints", () => {
         expect(fs.readFileSync(schemaFile, "utf8")).toBe("// hand-checked, out of date\n");
         expect(fs.existsSync(legacy)).toBe(true);
         // The plan's input is still written, to the scratch directory.
-        expect(fs.existsSync(path.join(work, ".rebase", "sql", "schema.sql"))).toBe(true);
+        expect(fs.existsSync(path.join(work, ".corabase", "sql", "schema.sql"))).toBe(true);
     }, 60_000);
 
     it("does not tell `db generate` to run itself", () => {

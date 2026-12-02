@@ -3,7 +3,7 @@
  *
  * In order: `push.vapid` in the backend options, then `CORABASE_VAPID_PUBLIC_KEY`
  * and `CORABASE_VAPID_PRIVATE_KEY`. Outside production, with neither, a pair is
- * generated once and kept in `.rebase-dev-secrets.json` beside the other
+ * generated once and kept in `.corabase-dev-secrets.json` beside the other
  * development secrets — kept, because a browser's subscription is bound to the
  * public key it subscribed with, and a new key on every restart would silently
  * orphan every subscription made before it. In production nothing is generated:

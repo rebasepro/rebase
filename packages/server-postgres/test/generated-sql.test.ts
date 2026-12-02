@@ -43,8 +43,8 @@ const exists = (relative: string) => fs.existsSync(path.join(cwd, relative));
 
 describe("the generated SQL directory", () => {
     it("is what Atlas is pointed at, relative like the migrations directory", () => {
-        expect(DESIRED_STATE_URL).toBe("file://.rebase/sql/schema.sql");
-        expect(GENERATED_SQL_DIR.startsWith(".rebase/")).toBe(true);
+        expect(DESIRED_STATE_URL).toBe("file://.corabase/sql/schema.sql");
+        expect(GENERATED_SQL_DIR.startsWith(".corabase/")).toBe(true);
     });
 
     it("is created ignoring itself, so an older project's .gitignore is not needed", () => {

@@ -1,7 +1,7 @@
 /**
  * Getting a bundle's resource declarations into the registry at boot.
  *
- * The graph could be read from the committed `rebase.resources.json`, and a
+ * The graph could be read from the committed `corabase.resources.json`, and a
  * *host* does exactly that — it is the artifact that lets a console decide what
  * to provision without running anything. A running backend cannot, for one
  * reason: the file records that a subscription exists, and the backend needs

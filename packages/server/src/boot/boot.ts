@@ -377,7 +377,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
 
     // One source of truth, evaluated. There is no merge left to do: the graph
     // is built from the declarations in the project's own code, and the
-    // committed rebase.resources.json is for readers that do not run it.
+    // committed corabase.resources.json is for readers that do not run it.
     const resourceGraph = await loadBundleResourceGraph(bundle);
     // Before any kind is picked out of it: a kind this runtime has no resolver
     // for is refused here by name, not filtered out by the adapters below.
@@ -879,7 +879,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     if (options.handleSignals !== false) {
         installShutdownHandlers(backend, { onCleanup: closeConnections });
         // The graceful path is not the only way a dev server ends. Without this,
-        // a crash or a force-exit leaves `.rebase-dev-port` behind and the next
+        // a crash or a force-exit leaves `.corabase-dev-port` behind and the next
         // run inherits a port nothing is listening on.
         if (!isProduction) {
             process.on("exit", () => cleanupDevPortFile(devRoot));

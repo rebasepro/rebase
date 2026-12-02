@@ -17,7 +17,7 @@
  *
  * Because the codebase already treats it as the project marker: it is the file
  * the CLI validates as the manifest and the file `cora resources --write`
- * writes `rebase.resources.json` beside. Using the same anchor means one answer
+ * writes `corabase.resources.json` beside. Using the same anchor means one answer
  * to "where does this project start", not two that can disagree.
  */
 import fs from "node:fs";

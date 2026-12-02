@@ -16,3 +16,4 @@ export * from "./sql-redaction";
 export * from "./table-ddl-warning";
 export * from "./untrusted-envelope";
 export * from "./deprecation";
+export * from "./project-files";

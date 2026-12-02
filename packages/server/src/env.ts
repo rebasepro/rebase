@@ -283,7 +283,7 @@ function defineLegacyEnvTwins(env: Record<string, unknown>): void {
  * Will the secrets this boot is using survive a restart?
  *
  * The distinction the ephemeral-secrets warning never made. A secret read back
- * out of `.rebase-dev-secrets.json` is the *same* one the previous run used —
+ * out of `.corabase-dev-secrets.json` is the *same* one the previous run used —
  * the entire point of the cache — so "existing tokens will be invalidated on
  * restart" was false on every `cora dev` after the first, which is nearly all
  * of them. A warning that is usually wrong is one people learn to scroll past,

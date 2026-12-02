@@ -212,7 +212,7 @@ describe("a NOT NULL refusal: only remedies that work for this column", () => {
     it("does not offer a default for a column that already exists — SET DEFAULT backfills nothing", async () => {
         const hint = await diagnoseAtlasFailure({
             domain: "schema",
-            args: ["apply", "--to", "file://.rebase/sql/schema.sql"],
+            args: ["apply", "--to", "file://.corabase/sql/schema.sql"],
             stderr: NOT_NULL_EXISTING
         });
         expect(hint).toContain('Cannot make "people"."bio" required');
@@ -226,7 +226,7 @@ describe("a NOT NULL refusal: only remedies that work for this column", () => {
     it("offers the default first for a column this push adds", async () => {
         const hint = await diagnoseAtlasFailure({
             domain: "schema",
-            args: ["apply", "--to", "file://.rebase/sql/schema.sql"],
+            args: ["apply", "--to", "file://.corabase/sql/schema.sql"],
             stderr: NOT_NULL_ADDED
         });
         expect(hint).toMatch(/1\. Give the property a default, so the push can backfill:/);
@@ -279,7 +279,7 @@ describe("a retype a generated column stands in the way of", () => {
     it("names the statement, says nothing was applied and how to get past it", async () => {
         const hint = await diagnoseAtlasFailure({
             domain: "schema",
-            args: ["apply", "--to", "file://.rebase/sql/schema.sql", "--auto-approve"],
+            args: ["apply", "--to", "file://.corabase/sql/schema.sql", "--auto-approve"],
             stderr: GENERATED_COLUMN_REFUSAL
             // No databaseUrl: the generated column cannot be named, the statement can.
         });
@@ -321,7 +321,7 @@ describe("a retype PostgreSQL has no implicit cast for (42804)", () => {
     it("prints the ALTER … USING to run and the other ways past it, on the dry-run too", async () => {
         const hint = await diagnoseAtlasFailure({
             domain: "schema",
-            args: ["apply", "--to", "file://.rebase/sql/schema.sql", "--dry-run"],
+            args: ["apply", "--to", "file://.corabase/sql/schema.sql", "--dry-run"],
             stderr: UNCASTABLE_DRY_RUN
         });
         expect(hint).toContain('ALTER TABLE "public"."people" ALTER COLUMN "wake_at" TYPE date USING "wake_at"::date;');
@@ -343,7 +343,7 @@ describe("a unique constraint over rows that already repeat a value (23505)", ()
     it("gives the query that finds the repeats, and the way forward", async () => {
         const hint = await diagnoseAtlasFailure({
             domain: "schema",
-            args: ["apply", "--to", "file://.rebase/sql/schema.sql"],
+            args: ["apply", "--to", "file://.corabase/sql/schema.sql"],
             stderr: UNIQUE_ON_DUPLICATES
         });
         expect(hint).toContain('Cannot make "public"."people" ("nickname") unique');
@@ -395,7 +395,7 @@ describe("Atlas losing its connection", () => {
     it("names the managed database's connection limit and says to run it again", async () => {
         const hint = await diagnoseAtlasFailure({
             domain: "schema",
-            args: ["apply", "--to", "file://.rebase/sql/schema.sql", "--dry-run"],
+            args: ["apply", "--to", "file://.corabase/sql/schema.sql", "--dry-run"],
             stderr: "Error: EOF\n",
             managedDatabase: true
         });
