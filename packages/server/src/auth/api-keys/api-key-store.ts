@@ -10,7 +10,7 @@
 
 import { randomBytes, createHash } from "crypto";
 import type { DataDriver } from "@corabase/types";
-import { isSQLAdmin } from "@corabase/types";
+import { frameworkTableSchema, isSQLAdmin } from "@corabase/types";
 import { REQUEST_ROLE_CANDIDATES_SQL, revokeInternalTableSql } from "@corabase/common";
 import { logger } from "../../utils/logger";
 import { createDdlBootstrapper, provisioningExec, SchemaChangeRefusedError } from "../../boot/ddl-bootstrap";
@@ -23,7 +23,7 @@ import type {
 } from "./api-key-types";
 import { parseStoredPermissions, scopesFromStoredPermissions } from "./legacy-permissions";
 
-const TABLE = "corabase.api_keys";
+const table = (): string => `${frameworkTableSchema()}.api_keys`;
 
 /**
  * Drops `corabase.idx_api_keys_hash` — a plain btree on `key_hash`, next to the
@@ -33,7 +33,7 @@ const TABLE = "corabase.api_keys";
  * statement's transaction: `DROP INDEX` takes the table's ACCESS EXCLUSIVE lock.
  * A no-op read once the index is gone.
  */
-const DROP_DUPLICATE_KEY_HASH_INDEX_SQL = `
+const dropDuplicateKeyHashIndexSql = (): string => `
 DO $cora_drop_hash_index$
 BEGIN
     IF EXISTS (
@@ -41,7 +41,7 @@ BEGIN
         FROM pg_index d
         JOIN pg_class ic ON ic.oid = d.indexrelid
         JOIN pg_namespace n ON n.oid = ic.relnamespace
-        WHERE n.nspname = 'corabase' AND ic.relname = 'idx_api_keys_hash' AND d.indnatts = 1
+        WHERE n.nspname = '${frameworkTableSchema()}' AND ic.relname = 'idx_api_keys_hash' AND d.indnatts = 1
           AND EXISTS (
               SELECT 1 FROM pg_index o
               JOIN pg_class oc ON oc.oid = o.indexrelid
@@ -51,7 +51,7 @@ BEGIN
                 AND am.amname = 'btree' AND o.indkey[0] = d.indkey[0])
     ) THEN
         PERFORM set_config('lock_timeout', '1000ms', true);
-        DROP INDEX IF EXISTS corabase.idx_api_keys_hash;
+        DROP INDEX IF EXISTS ${frameworkTableSchema()}.idx_api_keys_hash;
     END IF;
 END
 $cora_drop_hash_index$`.trim();
@@ -70,29 +70,29 @@ const BOOT_COLUMNS = ["kind", "scopes", "roles", "owner_uid"];
  * same test `revokeInternalTableSql` makes before it revokes). `readable` is
  * the connection's own access, the question `isReadable` asks.
  */
-const BOOT_STATE_SQL = (() => {
+const bootStateSql = (): string => {
     const list = (names: string[]) => names.map(name => `'${name}'`).join(", ");
     const candidates = REQUEST_ROLE_CANDIDATES_SQL;
     const columnCount = (names: string[]) =>
-        `(SELECT count(*) FROM pg_attribute a WHERE a.attrelid = to_regclass('${TABLE}') AND a.attnum > 0 ` +
+        `(SELECT count(*) FROM pg_attribute a WHERE a.attrelid = to_regclass('${table()}') AND a.attnum > 0 ` +
         `AND NOT a.attisdropped AND a.attname IN (${list(names)}))::int`;
     return `
 SELECT
-    (SELECT count(*) FROM pg_class c WHERE c.relnamespace = to_regnamespace('corabase')
+    (SELECT count(*) FROM pg_class c WHERE c.relnamespace = to_regnamespace('${frameworkTableSchema()}')
        AND c.relname IN (${list(BOOT_RELATIONS)}))::int AS present,
-    (SELECT count(*) FROM pg_class c WHERE c.relnamespace = to_regnamespace('corabase')
+    (SELECT count(*) FROM pg_class c WHERE c.relnamespace = to_regnamespace('${frameworkTableSchema()}')
        AND c.relname = 'idx_api_keys_hash')::int AS stale,
     ${columnCount(BOOT_COLUMNS)} AS columns,
     ${columnCount(["permissions"])} AS legacy,
     (SELECT count(*) FROM pg_class c
-     WHERE c.oid = to_regclass('${TABLE}') AND NOT c.relrowsecurity AND cardinality(${candidates}) > 0
+     WHERE c.oid = to_regclass('${table()}') AND NOT c.relrowsecurity AND cardinality(${candidates}) > 0
        AND (c.relacl IS NULL
             OR EXISTS (SELECT 1 FROM aclexplode(c.relacl) a WHERE a.grantee = ANY(${candidates}))
             OR EXISTS (SELECT 1 FROM pg_attribute att, aclexplode(att.attacl) a
                        WHERE att.attrelid = c.oid AND att.attacl IS NOT NULL AND a.grantee = ANY(${candidates}))))::int AS granted,
-    (has_schema_privilege('corabase', 'USAGE') AND has_table_privilege(to_regclass('${TABLE}'), 'SELECT')) AS readable
-WHERE to_regnamespace('corabase') IS NOT NULL`.trim();
-})();
+    (has_schema_privilege('${frameworkTableSchema()}', 'USAGE') AND has_table_privilege(to_regclass('${table()}'), 'SELECT')) AS readable
+WHERE to_regnamespace('${frameworkTableSchema()}') IS NOT NULL`.trim();
+};
 
 /**
  * Generate a plaintext API key with the `rk_live_` prefix.
@@ -272,14 +272,14 @@ export function createApiKeyStore(
      * runtime that predates scopes still reads its own keys after a rollback.
      */
     async function backfillScopes(): Promise<void> {
-        const rows = await exec(`SELECT id, permissions, admin FROM ${TABLE} WHERE scopes IS NULL`);
+        const rows = await exec(`SELECT id, permissions, admin FROM ${table()} WHERE scopes IS NULL`);
         for (const row of rows) {
             const { scopes, roles } = scopesFromStoredPermissions(
                 parseStoredPermissions(row.permissions),
                 row.admin === true
             );
             await exec(
-                `UPDATE ${TABLE} SET scopes = $1::jsonb, roles = $2::jsonb WHERE id = $3 AND scopes IS NULL`,
+                `UPDATE ${table()} SET scopes = $1::jsonb, roles = $2::jsonb WHERE id = $3 AND scopes IS NULL`,
                 { params: [JSON.stringify(scopes), JSON.stringify(roles), row.id] }
             );
         }
@@ -289,7 +289,7 @@ export function createApiKeyStore(
     }
 
     /**
-     * Whether a boot has nothing to do, from {@link BOOT_STATE_SQL}. Every
+     * Whether a boot has nothing to do, from {@link bootStateSql}. Every
      * statement below is a no-op on such a database, but not a free one: each
      * `ADD COLUMN IF NOT EXISTS` queues for the table's ACCESS EXCLUSIVE lock
      * before it finds the column there, each `CREATE INDEX IF NOT EXISTS` takes
@@ -299,7 +299,7 @@ export function createApiKeyStore(
      */
     async function bootIsCurrent(): Promise<boolean> {
         try {
-            const row = (await exec(BOOT_STATE_SQL))[0];
+            const row = (await exec(bootStateSql()))[0];
             return row !== undefined
                 && Number(row.present) === BOOT_RELATIONS.length
                 && Number(row.stale) === 0
@@ -327,10 +327,10 @@ export function createApiKeyStore(
             // loser retries instead of abandoning everything below it. One
             // contained step each, so that a hard failure on any one of them
             // does not take the others with it. See `boot/ddl-bootstrap.ts`.
-            await ddl.ensureObject("Creating schema corabase", "CREATE SCHEMA IF NOT EXISTS corabase");
+            await ddl.ensureObject(`Creating schema ${frameworkTableSchema()}`, `CREATE SCHEMA IF NOT EXISTS ${frameworkTableSchema()}`);
 
-            await ddl.ensureObject(`Creating ${TABLE}`, `
-                CREATE TABLE IF NOT EXISTS ${TABLE} (
+            await ddl.ensureObject(`Creating ${table()}`, `
+                CREATE TABLE IF NOT EXISTS ${table()} (
                     id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
                     name TEXT NOT NULL,
                     kind TEXT NOT NULL DEFAULT 'service',
@@ -356,7 +356,7 @@ export function createApiKeyStore(
             // while the unique index is there to serve the lookups, and under a
             // one-second lock budget, since DROP INDEX locks the whole table.
             try {
-                await exec(DROP_DUPLICATE_KEY_HASH_INDEX_SQL);
+                await exec(dropDuplicateKeyHashIndexSql());
             } catch (err) {
                 // Redundant, not wrong: a later boot drops it.
                 if (!(err instanceof SchemaChangeRefusedError)) {
@@ -367,37 +367,37 @@ export function createApiKeyStore(
 
             await ddl.ensureObject("Creating idx_api_keys_prefix", `
                 CREATE INDEX IF NOT EXISTS idx_api_keys_prefix
-                ON ${TABLE}(key_prefix)
+                ON ${table()}(key_prefix)
             `);
 
             // The columns a table created before scopes lacks. Idempotent and
             // raced like the rest — two instances running them together can
             // deadlock on the table's catalog lock, which `ensureObject` retries.
-            await ddl.ensureObject(`Adding ${TABLE}.kind`, `
-                ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'service'
+            await ddl.ensureObject(`Adding ${table()}.kind`, `
+                ALTER TABLE ${table()} ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'service'
             `);
-            await ddl.ensureObject(`Adding ${TABLE}.scopes`, `
-                ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS scopes JSONB
+            await ddl.ensureObject(`Adding ${table()}.scopes`, `
+                ALTER TABLE ${table()} ADD COLUMN IF NOT EXISTS scopes JSONB
             `);
-            await ddl.ensureObject(`Adding ${TABLE}.roles`, `
-                ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS roles JSONB NOT NULL DEFAULT '[]'::jsonb
+            await ddl.ensureObject(`Adding ${table()}.roles`, `
+                ALTER TABLE ${table()} ADD COLUMN IF NOT EXISTS roles JSONB NOT NULL DEFAULT '[]'::jsonb
             `);
-            await ddl.ensureObject(`Adding ${TABLE}.owner_uid`, `
-                ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS owner_uid TEXT
+            await ddl.ensureObject(`Adding ${table()}.owner_uid`, `
+                ALTER TABLE ${table()} ADD COLUMN IF NOT EXISTS owner_uid TEXT
             `);
             await ddl.ensureObject("Creating idx_api_keys_owner", `
                 CREATE INDEX IF NOT EXISTS idx_api_keys_owner
-                ON ${TABLE}(owner_uid) WHERE owner_uid IS NOT NULL
+                ON ${table()}(owner_uid) WHERE owner_uid IS NOT NULL
             `);
 
             // Keyed on what exists, not on who created it, so an instance that
             // lost any race above still takes the table off the end-user role.
-            if (!await ddl.isReadable(TABLE)) {
+            if (!await ddl.isReadable(table())) {
                 logger.error(options.provision === false
-                    ? `❌ [api-key-store] ${TABLE} does not exist, and this backend changes nothing in its ` +
+                    ? `❌ [api-key-store] ${table()} does not exist, and this backend changes nothing in its ` +
                       "database — every API-key authenticated request will be rejected on this instance " +
                       "until a provisioning run creates it."
-                    : `❌ [api-key-store] ${TABLE} is unavailable — every API-key authenticated ` +
+                    : `❌ [api-key-store] ${table()} is unavailable — every API-key authenticated ` +
                       "request will be rejected on this instance, and the table could not be " +
                       "taken back off the end-user role.");
                 return;
@@ -412,22 +412,22 @@ export function createApiKeyStore(
             // control, so every boot checks it: a boot that finds the role
             // holding anything on the table comes here and revokes it.
             await ddl.step("Revoking end-user access to api_keys", () =>
-                exec(revokeInternalTableSql("corabase", "api_keys")));
+                exec(revokeInternalTableSql(frameworkTableSchema(), "api_keys")));
 
             // Only a table that has the old columns has rows to backfill.
             const legacyColumns = await exec(
                 `SELECT 1 FROM information_schema.columns
-                 WHERE table_schema = 'corabase' AND table_name = 'api_keys' AND column_name = 'permissions'`
+                 WHERE table_schema = '${frameworkTableSchema()}' AND table_name = 'api_keys' AND column_name = 'permissions'`
             );
             // A table an older release made reads as present and then fails the
             // first query that names a column it never got. Said at boot, by
             // name, since nothing here is allowed to add them.
             if (options.provision === false) {
                 try {
-                    await exec(`SELECT ${BOOT_COLUMNS.join(", ")} FROM ${TABLE} WHERE false`);
+                    await exec(`SELECT ${BOOT_COLUMNS.join(", ")} FROM ${table()} WHERE false`);
                 } catch {
                     logger.error(
-                        `❌ [api-key-store] ${TABLE} is out of date — it lacks one of ${BOOT_COLUMNS.join(", ")}, ` +
+                        `❌ [api-key-store] ${table()} is out of date — it lacks one of ${BOOT_COLUMNS.join(", ")}, ` +
                         "which this release reads. This backend changes nothing in its database; a provisioning " +
                         "run adds them."
                     );
@@ -438,7 +438,7 @@ export function createApiKeyStore(
                 // A backfill is a migration of rows, and the run that migrates
                 // the table is the one that gives them their scopes.
                 logger.warn(
-                    `⚠️ [api-key-store] ${TABLE} still has the pre-scopes \`permissions\` column. Keys stored ` +
+                    `⚠️ [api-key-store] ${table()} still has the pre-scopes \`permissions\` column. Keys stored ` +
                     "before scopes are given theirs by a provisioning run; this backend changes nothing in its database."
                 );
             } else if (legacyColumns.length > 0) {
@@ -455,7 +455,7 @@ export function createApiKeyStore(
             const prefix = keyPrefix(plaintext);
 
             const rows = await exec(
-                `INSERT INTO ${TABLE} (name, kind, key_prefix, key_hash, scopes, roles, owner_uid, rate_limit, created_by, expires_at)
+                `INSERT INTO ${table()} (name, kind, key_prefix, key_hash, scopes, roles, owner_uid, rate_limit, created_by, expires_at)
                  VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7, $8, $9, $10)
                  RETURNING *`,
                 { params: [
@@ -482,7 +482,7 @@ export function createApiKeyStore(
         // ── Lookup by hash ──────────────────────────────────────────
         async findByKeyHash(hash: string): Promise<ApiKey | null> {
             const rows = await exec(
-                `SELECT * FROM ${TABLE}
+                `SELECT * FROM ${table()}
                  WHERE key_hash = $1
                  LIMIT 1`,
                 { params: [hash] }
@@ -495,13 +495,13 @@ export function createApiKeyStore(
         async listApiKeys(filter: ApiKeyFilter): Promise<ApiKeyMasked[]> {
             const rows = filter.kind === "personal"
                 ? await exec(
-                    `SELECT * FROM ${TABLE}
+                    `SELECT * FROM ${table()}
                      WHERE kind = 'personal' AND owner_uid = $1
                      ORDER BY created_at DESC`,
                     { params: [filter.owner_uid] }
                 )
                 : await exec(`
-                    SELECT * FROM ${TABLE}
+                    SELECT * FROM ${table()}
                     WHERE kind = 'service'
                     ORDER BY created_at DESC
                 `);
@@ -511,7 +511,7 @@ export function createApiKeyStore(
         // ── Get by ID (masked) ──────────────────────────────────────
         async getApiKeyById(id: string): Promise<ApiKeyMasked | null> {
             const rows = await exec(
-                `SELECT * FROM ${TABLE}
+                `SELECT * FROM ${table()}
                  WHERE id = $1
                  LIMIT 1`,
                 { params: [id] }
@@ -565,7 +565,7 @@ export function createApiKeyStore(
             params.push(id);
 
             const rows = await exec(
-                `UPDATE ${TABLE}
+                `UPDATE ${table()}
                  SET ${setClauses.join(", ")}
                  WHERE id = $${paramIdx} AND kind = 'service'
                  RETURNING *`,
@@ -580,14 +580,14 @@ export function createApiKeyStore(
         async revokeApiKey(id: string, owner_uid?: string): Promise<boolean> {
             const rows = owner_uid === undefined
                 ? await exec(
-                    `UPDATE ${TABLE}
+                    `UPDATE ${table()}
                      SET revoked_at = NOW(), updated_at = NOW()
                      WHERE id = $1 AND kind = 'service' AND revoked_at IS NULL
                      RETURNING id`,
                     { params: [id] }
                 )
                 : await exec(
-                    `UPDATE ${TABLE}
+                    `UPDATE ${table()}
                      SET revoked_at = NOW(), updated_at = NOW()
                      WHERE id = $1 AND kind = 'personal' AND owner_uid = $2 AND revoked_at IS NULL
                      RETURNING id`,
@@ -600,7 +600,7 @@ export function createApiKeyStore(
         async updateLastUsed(id: string): Promise<void> {
             try {
                 await exec(
-                    `UPDATE ${TABLE}
+                    `UPDATE ${table()}
                      SET last_used_at = NOW()
                      WHERE id = $1`,
                     { params: [id] }

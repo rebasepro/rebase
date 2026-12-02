@@ -1,4 +1,4 @@
-import type { SQLAdmin } from "@corabase/types";
+import { frameworkTableSchema, type SQLAdmin } from "@corabase/types";
 import { revokeInternalTableSql } from "@corabase/common";
 import { logger } from "../utils/logger";
 
@@ -31,10 +31,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const BAAS_CATALOG_TABLES = ["table_meta", "storage_policies", "webhooks", "cron_jobs", "roles"] as const;
 
 export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
-    await admin.executeSql(`CREATE SCHEMA IF NOT EXISTS "corabase"`);
+    await admin.executeSql(`CREATE SCHEMA IF NOT EXISTS "${frameworkTableSchema()}"`);
 
     await admin.executeSql(`
-        CREATE TABLE IF NOT EXISTS "corabase"."table_meta" (
+        CREATE TABLE IF NOT EXISTS "${frameworkTableSchema()}"."table_meta" (
             "schema_name" TEXT NOT NULL DEFAULT 'public',
             "table_name" TEXT NOT NULL,
             "slug" TEXT,
@@ -56,7 +56,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     `);
 
     await admin.executeSql(`
-        CREATE TABLE IF NOT EXISTS "corabase"."storage_policies" (
+        CREATE TABLE IF NOT EXISTS "${frameworkTableSchema()}"."storage_policies" (
             "id" TEXT PRIMARY KEY,
             "bucket" TEXT NOT NULL DEFAULT 'default',
             "name" TEXT NOT NULL,
@@ -71,7 +71,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     `);
 
     await admin.executeSql(`
-        CREATE TABLE IF NOT EXISTS "corabase"."webhooks" (
+        CREATE TABLE IF NOT EXISTS "${frameworkTableSchema()}"."webhooks" (
             "id" TEXT PRIMARY KEY,
             "name" TEXT NOT NULL,
             "table_slug" TEXT NOT NULL,
@@ -86,7 +86,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     `);
 
     await admin.executeSql(`
-        CREATE TABLE IF NOT EXISTS "corabase"."cron_jobs" (
+        CREATE TABLE IF NOT EXISTS "${frameworkTableSchema()}"."cron_jobs" (
             "id" TEXT PRIMARY KEY,
             "name" TEXT NOT NULL UNIQUE,
             "schedule" TEXT NOT NULL,
@@ -100,7 +100,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     `);
 
     await admin.executeSql(`
-        CREATE TABLE IF NOT EXISTS "corabase"."roles" (
+        CREATE TABLE IF NOT EXISTS "${frameworkTableSchema()}"."roles" (
             "name" TEXT PRIMARY KEY,
             "description" TEXT,
             "scopes" TEXT[] NOT NULL DEFAULT ARRAY[]::text[],
@@ -121,7 +121,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     // Not added to CORABASE_INTERNAL_TABLES: those names are unqualified, and
     // `roles` or `webhooks` in a project's own schema are its data.
     for (const table of BAAS_CATALOG_TABLES) {
-        await admin.executeSql(revokeInternalTableSql("corabase", table));
+        await admin.executeSql(revokeInternalTableSql(frameworkTableSchema(), table));
     }
 }
 

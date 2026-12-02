@@ -68,13 +68,16 @@ describe("table-classification", () => {
             // `corabase.<name>` table without classifying it would put it back in
             // Studio's import picker. Read the sources, the way the tables are
             // actually spelled: a `CREATE TABLE … corabase.<name>` statement, or a
-            // `const …TABLE = "corabase.<name>"` the statement interpolates —
+            // `const …table = () => "corabase.<name>"` the statement interpolates —
             // a whole name, so a brand such as `"corabase.table-customization"`
             // is not read as a table.
             const packagesDir = path.resolve(__dirname, "../..");
             const created = new Set<string>();
-            const createRe = /CREATE TABLE (?:IF NOT EXISTS )?\\?"?corabase\\?"?\.\\?"?([a-z_]+)/g;
-            const constRe = /const [A-Za-z_]*(?:TABLE|CLIENTS|CODES|REFRESH|CONSENTS|CONFIRMATIONS)[A-Za-z_]* *= *["'`]\\?"?corabase\\?"?\.\\?"?([a-z_]+)(?![-a-z_])/g;
+            // The schema is `corabase`, or read where the driver keeps the
+            // tables: `${frameworkTableSchema()}`.
+            const schema = String.raw`(?:corabase|\$\{frameworkTableSchema\(\)\})`;
+            const createRe = new RegExp(String.raw`CREATE TABLE (?:IF NOT EXISTS )?\\?"?${schema}\\?"?\.\\?"?([a-z_]+)`, "g");
+            const constRe = new RegExp(String.raw`const [A-Za-z_]*(?:TABLE|Table|table|CLIENTS|CODES|REFRESH|CONSENTS|CONFIRMATIONS)[A-Za-z_]* *(?::[^=]+)?= *(?:\(\): string => )?["'` + "`" + String.raw`]\\?"?${schema}\\?"?\.\\?"?([a-z_]+)(?![-a-z_])`, "g");
             const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
                 const full = path.join(dir, entry.name);
                 if (entry.isDirectory()) return entry.name === "node_modules" || entry.name === "dist" ? [] : walk(full);

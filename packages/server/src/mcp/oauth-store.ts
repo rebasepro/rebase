@@ -19,20 +19,22 @@
  * — one use, and a second use kills the family — be stated once.
  */
 import type { DataDriver } from "@corabase/types";
-import { isSQLAdmin } from "@corabase/types";
+import { frameworkTableSchema, isSQLAdmin } from "@corabase/types";
 import { revokeInternalTableSql } from "@corabase/common";
 import { logger } from "../utils/logger.js";
 import { createDdlBootstrapper, provisioningExec, type SqlExec } from "../boot/ddl-bootstrap.js";
 import { sha256Hex } from "../utils/portable-crypto.js";
 
-const CLIENTS = "corabase.oauth_clients";
-const CODES = "corabase.oauth_authorization_codes";
-const REFRESH = "corabase.oauth_refresh_tokens";
-const CONSENTS = "corabase.oauth_consents";
-const CONFIRMATIONS = "corabase.mcp_confirmations";
+const clientsTable = (): string => `${frameworkTableSchema()}.oauth_clients`;
+const codesTable = (): string => `${frameworkTableSchema()}.oauth_authorization_codes`;
+const refreshTable = (): string => `${frameworkTableSchema()}.oauth_refresh_tokens`;
+const consentsTable = (): string => `${frameworkTableSchema()}.oauth_consents`;
+const confirmationsTable = (): string => `${frameworkTableSchema()}.mcp_confirmations`;
 
 /** Every table this store owns, for the revoke sweep and for tests. */
-export const OAUTH_TABLES = [CLIENTS, CODES, REFRESH, CONSENTS, CONFIRMATIONS] as const;
+export function oauthTables(): string[] {
+    return [clientsTable(), codesTable(), refreshTable(), consentsTable(), confirmationsTable()];
+}
 
 /** How often, at most, issuing a credential also sweeps expired codes and tokens. */
 const SWEEP_INTERVAL_MS = 60 * 60 * 1000;
@@ -231,8 +233,8 @@ export function createOAuthStore(
     // value in keeping them: they carry a redirect URI and a PKCE challenge for
     // a session that never completed. Refresh rows are kept until expiry (+30
     // days) so a replay still finds its family.
-    const sweepCodes = () => exec(`DELETE FROM ${CODES} WHERE expires_at < now() - interval '1 hour'`);
-    const sweepRefreshTokens = () => exec(`DELETE FROM ${REFRESH} WHERE expires_at < now() - interval '30 days'`);
+    const sweepCodes = () => exec(`DELETE FROM ${codesTable()} WHERE expires_at < now() - interval '1 hour'`);
+    const sweepRefreshTokens = () => exec(`DELETE FROM ${refreshTable()} WHERE expires_at < now() - interval '30 days'`);
     // Swept at boot, and again at most once an hour when a credential is
     // issued — a connected client rotates its refresh token hourly, so a pod
     // that is never restarted otherwise keeps every row it ever wrote. Not
@@ -248,8 +250,8 @@ export function createOAuthStore(
 
     return {
         async ensureTables() {
-            await ddl.ensureObject(CLIENTS, `
-                CREATE TABLE IF NOT EXISTS ${CLIENTS} (
+            await ddl.ensureObject(clientsTable(), `
+                CREATE TABLE IF NOT EXISTS ${clientsTable()} (
                     client_id                  text PRIMARY KEY,
                     client_secret_hash         text,
                     client_name                text NOT NULL,
@@ -261,8 +263,8 @@ export function createOAuthStore(
                 )
             `);
 
-            await ddl.ensureObject(CODES, `
-                CREATE TABLE IF NOT EXISTS ${CODES} (
+            await ddl.ensureObject(codesTable(), `
+                CREATE TABLE IF NOT EXISTS ${codesTable()} (
                     code_hash             text PRIMARY KEY,
                     client_id             text NOT NULL,
                     uid                   text NOT NULL,
@@ -277,8 +279,8 @@ export function createOAuthStore(
                 )
             `);
 
-            await ddl.ensureObject(REFRESH, `
-                CREATE TABLE IF NOT EXISTS ${REFRESH} (
+            await ddl.ensureObject(refreshTable(), `
+                CREATE TABLE IF NOT EXISTS ${refreshTable()} (
                     token_hash  text PRIMARY KEY,
                     family      text NOT NULL,
                     client_id   text NOT NULL,
@@ -296,20 +298,20 @@ export function createOAuthStore(
             // The family index carries the replay response: a reused token has
             // to revoke every sibling, and that is a write across the family
             // on the hot path of an ordinary refresh going wrong.
-            await ddl.ensureObject(`${REFRESH} family index`, `
-                CREATE INDEX IF NOT EXISTS oauth_refresh_family_idx ON ${REFRESH} (family)
+            await ddl.ensureObject(`${refreshTable()} family index`, `
+                CREATE INDEX IF NOT EXISTS oauth_refresh_family_idx ON ${refreshTable()} (family)
             `);
 
             // A grant is (uid, client_id): "connected apps" counts its live
             // tokens per consent and revoking it updates them all. Without this
             // both scan every refresh row — ~1,440 per continuously connected
             // client over a token's 60-day life.
-            await ddl.ensureObject(`${REFRESH} uid client index`, `
-                CREATE INDEX IF NOT EXISTS oauth_refresh_uid_client_idx ON ${REFRESH} (uid, client_id)
+            await ddl.ensureObject(`${refreshTable()} uid client index`, `
+                CREATE INDEX IF NOT EXISTS oauth_refresh_uid_client_idx ON ${refreshTable()} (uid, client_id)
             `);
 
-            await ddl.ensureObject(CONSENTS, `
-                CREATE TABLE IF NOT EXISTS ${CONSENTS} (
+            await ddl.ensureObject(consentsTable(), `
+                CREATE TABLE IF NOT EXISTS ${consentsTable()} (
                     uid        text NOT NULL,
                     client_id  text NOT NULL,
                     scope      text NOT NULL,
@@ -318,14 +320,14 @@ export function createOAuthStore(
                 )
             `);
 
-            await ddl.ensureObject(CONFIRMATIONS, `
-                CREATE TABLE IF NOT EXISTS ${CONFIRMATIONS} (
+            await ddl.ensureObject(confirmationsTable(), `
+                CREATE TABLE IF NOT EXISTS ${confirmationsTable()} (
                     jti        text PRIMARY KEY,
                     expires_at timestamptz NOT NULL
                 )
             `);
 
-            for (const table of OAUTH_TABLES) {
+            for (const table of oauthTables()) {
                 const [schema, name] = table.split(".");
                 await ddl.step(`revoke ${table}`, () => exec(revokeInternalTableSql(schema, name)));
             }
@@ -347,7 +349,7 @@ export function createOAuthStore(
             // So this is the difference between "we ran some DDL" and "the
             // tables are there". The caller declines to mount on a throw.
             const missing: string[] = [];
-            for (const table of OAUTH_TABLES) {
+            for (const table of oauthTables()) {
                 const rows = await exec(`SELECT to_regclass($1) AS present`, [table]);
                 if (rows[0]?.present == null) missing.push(table);
             }
@@ -361,14 +363,14 @@ export function createOAuthStore(
                 throw new Error(
                     `The OAuth tables were not created: ${missing.join(", ")}. `
                     + "The MCP surface cannot be served without them — check the boot log above for the "
-                    + "statement that failed, which is usually a permissions problem on the `corabase` schema."
+                    + `statement that failed, which is usually a permissions problem on the \`${frameworkTableSchema()}\` schema.`
                 );
             }
         },
 
         async registerClient(client) {
             await exec(
-                `INSERT INTO ${CLIENTS}
+                `INSERT INTO ${clientsTable()}
                     (client_id, client_secret_hash, client_name, redirect_uris,
                      grant_types, scope, token_endpoint_auth_method)
                  VALUES ($1, $2, $3, $4, $5, $6, $7)`,
@@ -385,7 +387,7 @@ export function createOAuthStore(
         },
 
         async getClient(clientId) {
-            const rows = await exec(`SELECT * FROM ${CLIENTS} WHERE client_id = $1`, [clientId]);
+            const rows = await exec(`SELECT * FROM ${clientsTable()} WHERE client_id = $1`, [clientId]);
             const row = rows[0];
             if (!row) return null;
             return {
@@ -400,14 +402,14 @@ export function createOAuthStore(
         },
 
         async countClients() {
-            const rows = await exec(`SELECT count(*)::int AS n FROM ${CLIENTS}`);
+            const rows = await exec(`SELECT count(*)::int AS n FROM ${clientsTable()}`);
             return Number(rows[0]?.n ?? 0);
         },
 
         async saveAuthorizationCode(code, record, expiresAt) {
             sweepIfDue();
             await exec(
-                `INSERT INTO ${CODES}
+                `INSERT INTO ${codesTable()}
                     (code_hash, client_id, uid, roles, redirect_uri,
                      code_challenge, code_challenge_method, scope, resource, expires_at)
                  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
@@ -433,7 +435,7 @@ export function createOAuthStore(
             // reach the UPDATE, exactly one matches a row, and the loser gets no
             // rows back rather than a second copy of the grant.
             const rows = await exec(
-                `UPDATE ${CODES}
+                `UPDATE ${codesTable()}
                     SET consumed_at = now()
                   WHERE code_hash = $1
                     AND consumed_at IS NULL
@@ -459,7 +461,7 @@ export function createOAuthStore(
         async saveRefreshToken(token, record, expiresAt) {
             sweepIfDue();
             await exec(
-                `INSERT INTO ${REFRESH}
+                `INSERT INTO ${refreshTable()}
                     (token_hash, family, client_id, uid, roles, scope, resource, expires_at)
                  VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
                 [
@@ -479,7 +481,7 @@ export function createOAuthStore(
             const hash = await sha256Hex(token);
 
             const rows = await exec(
-                `UPDATE ${REFRESH}
+                `UPDATE ${refreshTable()}
                     SET consumed_at = now()
                   WHERE token_hash = $1
                     AND consumed_at IS NULL
@@ -510,14 +512,14 @@ export function createOAuthStore(
             // the legitimate holder from the thief, and leaving the chain alive
             // leaves the thief holding a valid credential.
             const replay = await exec(
-                `SELECT family FROM ${REFRESH} WHERE token_hash = $1 AND consumed_at IS NOT NULL`,
+                `SELECT family FROM ${refreshTable()} WHERE token_hash = $1 AND consumed_at IS NOT NULL`,
                 [hash]
             );
             const family = replay[0]?.family;
             if (family) {
                 logger.error("[oauth] Refresh token replayed — revoking the whole family", { family });
                 await exec(
-                    `UPDATE ${REFRESH} SET revoked_at = now() WHERE family = $1 AND revoked_at IS NULL`,
+                    `UPDATE ${refreshTable()} SET revoked_at = now() WHERE family = $1 AND revoked_at IS NULL`,
                     [String(family)]
                 );
             }
@@ -527,7 +529,7 @@ export function createOAuthStore(
         async peekRefreshToken(token) {
             const rows = await exec(
                 `SELECT family, client_id, uid, roles, scope, resource, issued_at
-                   FROM ${REFRESH}
+                   FROM ${refreshTable()}
                   WHERE token_hash = $1
                     AND consumed_at IS NULL
                     AND revoked_at IS NULL
@@ -551,7 +553,7 @@ export function createOAuthStore(
 
         async revokeFamily(family) {
             await exec(
-                `UPDATE ${REFRESH} SET revoked_at = now() WHERE family = $1 AND revoked_at IS NULL`,
+                `UPDATE ${refreshTable()} SET revoked_at = now() WHERE family = $1 AND revoked_at IS NULL`,
                 [family]
             );
         },
@@ -563,11 +565,11 @@ export function createOAuthStore(
             // nothing — no read side effect, so presenting a stranger's token
             // here is inert rather than destructive.
             const revoked = await exec(
-                `UPDATE ${REFRESH}
+                `UPDATE ${refreshTable()}
                     SET revoked_at = now()
                   WHERE revoked_at IS NULL
                     AND family = (
-                        SELECT family FROM ${REFRESH}
+                        SELECT family FROM ${refreshTable()}
                          WHERE token_hash = $1 AND client_id = $2
                     )
               RETURNING token_hash`,
@@ -578,7 +580,7 @@ export function createOAuthStore(
 
         async recordConsent(uid, clientId, scope) {
             await exec(
-                `INSERT INTO ${CONSENTS} (uid, client_id, scope)
+                `INSERT INTO ${consentsTable()} (uid, client_id, scope)
                  VALUES ($1, $2, $3)
                  ON CONFLICT (uid, client_id)
                  DO UPDATE SET scope = EXCLUDED.scope, granted_at = now()`,
@@ -597,14 +599,14 @@ export function createOAuthStore(
                         c.scope,
                         c.granted_at,
                         (SELECT count(*)::int
-                           FROM ${REFRESH} r
+                           FROM ${refreshTable()} r
                           WHERE r.uid = c.uid
                             AND r.client_id = c.client_id
                             AND r.revoked_at IS NULL
                             AND r.consumed_at IS NULL
                             AND r.expires_at > now()) AS active_tokens
-                   FROM ${CONSENTS} c
-                   LEFT JOIN ${CLIENTS} cl ON cl.client_id = c.client_id
+                   FROM ${consentsTable()} c
+                   LEFT JOIN ${clientsTable()} cl ON cl.client_id = c.client_id
                   WHERE c.uid = $1
                   ORDER BY c.granted_at DESC`,
                 [uid]
@@ -625,14 +627,14 @@ export function createOAuthStore(
             // the meantime. The other order would leave live tokens behind with
             // no record that the user had ever approved them.
             const revoked = await exec(
-                `UPDATE ${REFRESH}
+                `UPDATE ${refreshTable()}
                     SET revoked_at = now()
                   WHERE uid = $1 AND client_id = $2 AND revoked_at IS NULL
               RETURNING token_hash`,
                 [uid, clientId]
             );
             const consent = await exec(
-                `DELETE FROM ${CONSENTS} WHERE uid = $1 AND client_id = $2 RETURNING client_id`,
+                `DELETE FROM ${consentsTable()} WHERE uid = $1 AND client_id = $2 RETURNING client_id`,
                 [uid, clientId]
             );
 
@@ -649,13 +651,13 @@ export function createOAuthStore(
             // The insert is the check: two replicas presented the same token
             // race on the primary key, and exactly one of them gets a row back.
             const rows = await exec(
-                `INSERT INTO ${CONFIRMATIONS} (jti, expires_at) VALUES ($1, $2)
+                `INSERT INTO ${confirmationsTable()} (jti, expires_at) VALUES ($1, $2)
                  ON CONFLICT (jti) DO NOTHING
                  RETURNING jti`,
                 [jti, expiresAt]
             );
             // A spent row only matters while its token could still verify.
-            exec(`DELETE FROM ${CONFIRMATIONS} WHERE expires_at < now() - interval '1 hour'`)
+            exec(`DELETE FROM ${confirmationsTable()} WHERE expires_at < now() - interval '1 hour'`)
                 .catch(error => logger.warn("[oauth] Sweeping spent confirmations failed", { error }));
             return rows.length > 0;
         }

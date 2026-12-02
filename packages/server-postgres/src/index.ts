@@ -144,8 +144,8 @@ export {
  * Where this driver keeps Corabase's tables: `corabase`. A literal, not
  * `CORABASE_TABLE_SCHEMA`: on the managed runtime `@corabase/types` is the
  * image's copy, so only a constant of the driver's own says what the driver
- * itself does. The runtime refuses a driver that does not export it — one
- * that keeps the tables in `cora` (0.41 and earlier) — before it opens a
- * connection (`@corabase/server`'s `boot/driver.ts`).
+ * itself does. The runtime reads it when it loads the driver: one that does not
+ * export it (0.41 and earlier) keeps the tables in `cora`, and the image serves
+ * them there (`@corabase/server`'s `boot/driver.ts`, `frameworkTableSchema`).
  */
 export const DRIVER_TABLE_SCHEMA = "corabase";

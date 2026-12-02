@@ -1,4 +1,4 @@
-import { CORABASE_TABLE_SCHEMA, LEGACY_CORABASE_SCHEMA, PREVIOUS_CORABASE_TABLE_SCHEMA, type ColumnDef, type ColumnType, type JoinStep } from "@corabase/types";
+import { CORABASE_TABLE_SCHEMA, frameworkTableSchema, LEGACY_CORABASE_SCHEMA, PREVIOUS_CORABASE_TABLE_SCHEMA, type ColumnDef, type ColumnType, type JoinStep } from "@corabase/types";
 import { generateForeignKeyName, toSnakeCase, toWireKey } from "@corabase/utils";
 
 /**
@@ -46,10 +46,15 @@ export function deriveSlug(name: string, slug: string | undefined): string {
  * `corabase` in place. `cora` is the schema of the SQL helper functions now,
  * and holds no table of its own.
  *
+ * Each reads as {@link frameworkTableSchema}: `cora` instead under a driver
+ * of 0.41 or earlier, which keeps the tables there.
+ *
  * @group Schema
  */
 export function deriveSchemaName(schema: string | undefined): string {
-    if (schema === LEGACY_CORABASE_SCHEMA || schema === PREVIOUS_CORABASE_TABLE_SCHEMA) return CORABASE_TABLE_SCHEMA;
+    if (schema === LEGACY_CORABASE_SCHEMA || schema === PREVIOUS_CORABASE_TABLE_SCHEMA || schema === CORABASE_TABLE_SCHEMA) {
+        return frameworkTableSchema();
+    }
     return schema ?? DEFAULT_TABLE_SCHEMA;
 }
 

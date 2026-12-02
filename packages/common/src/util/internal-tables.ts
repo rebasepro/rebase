@@ -1,4 +1,4 @@
-import { CORABASE_TABLE_SCHEMA, LEGACY_CORABASE_USER_ROLE, PREVIOUS_CORABASE_TABLE_SCHEMA } from "@corabase/types";
+import { CORABASE_TABLE_SCHEMA, frameworkTableSchema, LEGACY_CORABASE_USER_ROLE, PREVIOUS_CORABASE_TABLE_SCHEMA } from "@corabase/types";
 
 /**
  * The tables Corabase creates for its own bookkeeping, and the SQL that keeps the
@@ -137,7 +137,13 @@ export const CORABASE_INTERNAL_TABLES: readonly string[] = [
  * every row, and SQL run as a caller (`getSql`) read every account's address
  * and password hash, an anonymous caller's included.
  */
-export const AUTH_USERS_TABLE = { schema: CORABASE_TABLE_SCHEMA, table: "users" } as const;
+export const AUTH_USERS_TABLE: { readonly schema: string; readonly table: "users" } = {
+    // Read when asked: `cora` under a driver of 0.41 or earlier (`frameworkTableSchema`).
+    get schema(): string {
+        return frameworkTableSchema();
+    },
+    table: "users"
+};
 
 /**
  * Corabase's tables the request roles are kept off in the `corabase` schema only,

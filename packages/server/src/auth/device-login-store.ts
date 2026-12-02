@@ -20,13 +20,13 @@
  * @module
  */
 import type { DataDriver } from "@corabase/types";
-import { isSQLAdmin } from "@corabase/types";
+import { frameworkTableSchema, isSQLAdmin } from "@corabase/types";
 import { revokeInternalTableSql } from "@corabase/common";
 import { logger } from "../utils/logger";
 import { createDdlBootstrapper, provisioningExec, type SqlExec } from "../boot/ddl-bootstrap";
 import { sha256Hex } from "../utils/portable-crypto";
 
-const TABLE = "corabase.auth_device_logins";
+const table = (): string => `${frameworkTableSchema()}.auth_device_logins`;
 
 /** Where a device sign-in stands. */
 export type DeviceLoginStatus = "pending" | "approved" | "denied" | "consumed";
@@ -131,7 +131,7 @@ export function createDeviceLoginStore(
     const exec = (sql: string, params?: unknown[]) => run(sql, params ? { params } : undefined);
     const ddl = createDdlBootstrapper(run, "device-login-store");
 
-    const sweep = () => exec(`DELETE FROM ${TABLE} WHERE expires_at < now() - interval '${KEEP_AFTER_EXPIRY}'`);
+    const sweep = () => exec(`DELETE FROM ${table()} WHERE expires_at < now() - interval '${KEEP_AFTER_EXPIRY}'`);
     let lastSweep = Date.now();
     const sweepIfDue = () => {
         if (Date.now() - lastSweep < SWEEP_INTERVAL_MS) return;
@@ -141,8 +141,8 @@ export function createDeviceLoginStore(
 
     return {
         async ensureTables() {
-            await ddl.ensureObject(TABLE, `
-                CREATE TABLE IF NOT EXISTS ${TABLE} (
+            await ddl.ensureObject(table(), `
+                CREATE TABLE IF NOT EXISTS ${table()} (
                     device_code_hash   text PRIMARY KEY,
                     user_code          text NOT NULL UNIQUE,
                     client_name        text NOT NULL,
@@ -158,28 +158,28 @@ export function createDeviceLoginStore(
                     expires_at         timestamptz NOT NULL
                 )
             `);
-            const [schema, name] = TABLE.split(".");
-            await ddl.step(`revoke ${TABLE}`, () => exec(revokeInternalTableSql(schema, name)));
+            const [schema, name] = table().split(".");
+            await ddl.step(`revoke ${table()}`, () => exec(revokeInternalTableSql(schema, name)));
             await ddl.step("sweep old device sign-ins", sweep);
             lastSweep = Date.now();
 
             // The bootstrapper logs a failed statement rather than throwing.
             // Here that would mount routes with nowhere to keep their state, so
             // ask whether the table is really there.
-            const rows = await exec(`SELECT to_regclass($1) AS present`, [TABLE]);
+            const rows = await exec(`SELECT to_regclass($1) AS present`, [table()]);
             if (rows[0]?.present == null) {
                 throw new Error(options.provision === false
-                    ? `The device sign-in table ${TABLE} does not exist, and this backend changes nothing in its database. `
+                    ? `The device sign-in table ${table()} does not exist, and this backend changes nothing in its database. `
                       + "A provisioning run with auth.deviceLogin on creates it."
-                    : `The device sign-in table ${TABLE} was not created. Check the boot log above for the statement `
-                      + "that failed, which is usually a permissions problem on the `corabase` schema.");
+                    : `The device sign-in table ${table()} was not created. Check the boot log above for the statement `
+                      + `that failed, which is usually a permissions problem on the \`${frameworkTableSchema()}\` schema.`);
             }
         },
 
         async create(deviceCode, login) {
             sweepIfDue();
             const rows = await exec(
-                `INSERT INTO ${TABLE}
+                `INSERT INTO ${table()}
                     (device_code_hash, user_code, client_name, request_ip, request_user_agent, interval_seconds, expires_at)
                  VALUES ($1, $2, $3, $4, $5, $6, $7)
                  ON CONFLICT (user_code) DO NOTHING
@@ -201,7 +201,7 @@ export function createDeviceLoginStore(
             const rows = await exec(
                 `SELECT user_code, client_name, request_ip, request_user_agent, status, created_at, expires_at,
                         expires_at <= now() AS expired
-                   FROM ${TABLE} WHERE user_code = $1`,
+                   FROM ${table()} WHERE user_code = $1`,
                 [userCode]
             );
             const row = rows[0];
@@ -220,7 +220,7 @@ export function createDeviceLoginStore(
 
         async decide(userCode, decision) {
             const rows = await exec(
-                `UPDATE ${TABLE}
+                `UPDATE ${table()}
                     SET status = $2, uid = $3, aal = $4, decided_at = $5
                   WHERE user_code = $1 AND status = 'pending' AND expires_at > now()
                   RETURNING user_code`,
@@ -243,9 +243,9 @@ export function createDeviceLoginStore(
             // replaced in the same statement, so two polls in flight at once
             // each see the other's time rather than both seeing the older one.
             const rows = await exec(
-                `UPDATE ${TABLE} d
+                `UPDATE ${table()} d
                     SET last_polled_at = now()
-                   FROM (SELECT device_code_hash, last_polled_at FROM ${TABLE}
+                   FROM (SELECT device_code_hash, last_polled_at FROM ${table()}
                           WHERE device_code_hash = $1 FOR UPDATE) previous
                   WHERE d.device_code_hash = previous.device_code_hash
                   RETURNING d.status, d.interval_seconds, d.expires_at <= now() AS expired,
@@ -264,14 +264,14 @@ export function createDeviceLoginStore(
 
         async slowDown(deviceCode, byStepSeconds) {
             await exec(
-                `UPDATE ${TABLE} SET interval_seconds = interval_seconds + $2 WHERE device_code_hash = $1`,
+                `UPDATE ${table()} SET interval_seconds = interval_seconds + $2 WHERE device_code_hash = $1`,
                 [await sha256Hex(deviceCode), byStepSeconds]
             );
         },
 
         async consume(deviceCode) {
             const rows = await exec(
-                `UPDATE ${TABLE} SET status = 'consumed'
+                `UPDATE ${table()} SET status = 'consumed'
                   WHERE device_code_hash = $1 AND status = 'approved' AND expires_at > now()
                   RETURNING uid, aal, decided_at`,
                 [await sha256Hex(deviceCode)]

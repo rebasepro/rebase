@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { policy as policyExpr, type SQLAdmin, type TableDescriptor } from "@corabase/types";
+import { frameworkTableSchema, policy as policyExpr, type SQLAdmin, type TableDescriptor } from "@corabase/types";
 import { compilePolicyExpression } from "@corabase/common";
 import { ApiError, errorHandler } from "../api/errors";
 import type { HonoEnv } from "../api/types";
@@ -305,7 +305,7 @@ export function createDbAdminRoutes({ admin, getServedTables, reloadSchema }: Db
         let metaRows: Record<string, unknown>[] = [];
         try {
             metaRows = await admin.executeSql(
-                `SELECT * FROM "corabase"."table_meta" WHERE schema_name = $1`,
+                `SELECT * FROM "${frameworkTableSchema()}"."table_meta" WHERE schema_name = $1`,
                 { params: [schema] }
             );
         } catch {
@@ -523,7 +523,7 @@ export function createDbAdminRoutes({ admin, getServedTables, reloadSchema }: Db
 
         if (!dryRun && renamed) {
             await admin.executeSql(
-                `UPDATE "corabase"."table_meta" SET table_name = $3, updated_at = NOW() WHERE schema_name = $1 AND table_name = $2`,
+                `UPDATE "${frameworkTableSchema()}"."table_meta" SET table_name = $3, updated_at = NOW() WHERE schema_name = $1 AND table_name = $2`,
                 { params: [schema, table, activeTable] }
             ).catch(() => undefined);
         }
@@ -563,7 +563,7 @@ export function createDbAdminRoutes({ admin, getServedTables, reloadSchema }: Db
         const result = await runStatements(statements, dryRun, `drop_table:${schema}.${table}`);
         if (!dryRun) {
             await admin.executeSql(
-                `DELETE FROM "corabase"."table_meta" WHERE schema_name = $1 AND table_name = $2`,
+                `DELETE FROM "${frameworkTableSchema()}"."table_meta" WHERE schema_name = $1 AND table_name = $2`,
                 { params: [schema, table] }
             ).catch(() => undefined);
         }
@@ -820,7 +820,7 @@ async function upsertTableMeta(
         .map(field => `${field.column} = EXCLUDED.${field.column}`);
 
     await admin.executeSql(
-        `INSERT INTO "corabase"."table_meta" (
+        `INSERT INTO "${frameworkTableSchema()}"."table_meta" (
             schema_name, table_name, ${TABLE_META_FIELDS.map(field => field.column).join(", ")}, updated_at
         ) VALUES (
             $1, $2, ${TABLE_META_FIELDS.map((field, i) => `$${i + 3}${field.cast}`).join(", ")}, NOW()

@@ -1,4 +1,4 @@
-import { DataDriver, isSQLAdmin } from "@corabase/types";
+import { DataDriver, frameworkTableSchema, isSQLAdmin } from "@corabase/types";
 import { revokeInternalTableSql } from "@corabase/common";
 import { logger } from "../../utils/logger";
 import { sha256Hex } from "../../utils/portable-crypto";
@@ -23,7 +23,7 @@ import { sha256Hex } from "../../utils/portable-crypto";
  * anonymous request shares one principal, so honouring a key there would hand
  * one visitor's stored response to the next one who sent the same string.
  */
-const TABLE = "\"corabase\".\"idempotency_keys\"";
+const table = (): string => `"${frameworkTableSchema()}"."idempotency_keys"`;
 
 /**
  * How long a replay is recognised. Long enough to cover an offline stretch and
@@ -225,14 +225,14 @@ export function createIdempotencyStore(
      */
     const probe = async (): Promise<boolean> => {
         try {
-            await exec(`SELECT key, uid, fingerprint, response, created_at FROM ${TABLE} WHERE false`);
+            await exec(`SELECT key, uid, fingerprint, response, created_at FROM ${table()} WHERE false`);
             return true;
         } catch (error) {
             retryEnsureAt = Date.now() + ENSURE_RETRY_COOLDOWN_MS;
             if (!warnedMissing) {
                 warnedMissing = true;
                 logger.warn(
-                    `Idempotency keys unavailable — ${TABLE} is missing or out of date, and this backend changes ` +
+                    `Idempotency keys unavailable — ${table()} is missing or out of date, and this backend changes ` +
                     "nothing in its database. Idempotency-Key is ignored, so a replayed offline write may insert a " +
                     "duplicate row, until the table is created by a provisioning run.",
                     { detail: error instanceof Error ? error.message : String(error) }
@@ -259,9 +259,9 @@ export function createIdempotencyStore(
         if (Date.now() < retryEnsureAt) return Promise.resolve(false);
         const attempt = options.provision === false ? probe() : (async () => {
             try {
-                await exec("CREATE SCHEMA IF NOT EXISTS corabase");
+                await exec(`CREATE SCHEMA IF NOT EXISTS ${frameworkTableSchema()}`);
                 await exec(`
-                    CREATE TABLE IF NOT EXISTS ${TABLE} (
+                    CREATE TABLE IF NOT EXISTS ${table()} (
                         key TEXT NOT NULL,
                         uid TEXT NOT NULL,
                         response JSONB,
@@ -273,13 +273,13 @@ export function createIdempotencyStore(
                 // from an earlier version keeps it, and `CREATE TABLE IF NOT
                 // EXISTS` would not add the column to it. A row written before
                 // this has no fingerprint and is never treated as a mismatch.
-                await exec(`ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS fingerprint TEXT`);
-                await exec(`CREATE INDEX IF NOT EXISTS idx_idempotency_created ON ${TABLE}(created_at)`);
+                await exec(`ALTER TABLE ${table()} ADD COLUMN IF NOT EXISTS fingerprint TEXT`);
+                await exec(`CREATE INDEX IF NOT EXISTS idx_idempotency_created ON ${table()}(created_at)`);
                 // Rows here are keyed by uid and hold a previous response body,
                 // so a readable table is one user's writes replayed to another.
                 // No RLS (not a collection), and the driver's schema-wide grant
                 // reaches it — created lazily, long after that grant ran.
-                await exec(revokeInternalTableSql("corabase", "idempotency_keys"));
+                await exec(revokeInternalTableSql(frameworkTableSchema(), "idempotency_keys"));
                 return true;
             } catch (error) {
                 retryEnsureAt = Date.now() + ENSURE_RETRY_COOLDOWN_MS;
@@ -317,14 +317,14 @@ export function createIdempotencyStore(
                 // the process that claimed it may no longer exist and nothing
                 // else will ever hand the key back.
                 const claimed = await exec(
-                    `INSERT INTO ${TABLE} (key, uid, fingerprint, response, created_at)
+                    `INSERT INTO ${table()} (key, uid, fingerprint, response, created_at)
                      VALUES ($1, $2, $3, NULL, NOW())
                      ON CONFLICT (uid, key) DO UPDATE
                        SET response = NULL, created_at = NOW(), fingerprint = EXCLUDED.fingerprint
-                       WHERE (${TABLE}.response IS NULL
-                              AND ${TABLE}.created_at < NOW() - INTERVAL '${PENDING_LEASE_SECONDS} seconds')
-                          OR (${TABLE}.response IS NOT NULL
-                              AND ${TABLE}.created_at < NOW() - INTERVAL '${TTL_HOURS} hours')
+                       WHERE (${table()}.response IS NULL
+                              AND ${table()}.created_at < NOW() - INTERVAL '${PENDING_LEASE_SECONDS} seconds')
+                          OR (${table()}.response IS NOT NULL
+                              AND ${table()}.created_at < NOW() - INTERVAL '${TTL_HOURS} hours')
                      RETURNING 1 AS claimed`,
                     [key, owner, fingerprint]
                 );
@@ -336,7 +336,7 @@ export function createIdempotencyStore(
                 // once node-pg has turned both into JS `null` — hence the
                 // explicit `IS NULL` column.
                 const rows = await exec(
-                    `SELECT response, response IS NULL AS pending, fingerprint FROM ${TABLE}
+                    `SELECT response, response IS NULL AS pending, fingerprint FROM ${table()}
                      WHERE uid = $1 AND key = $2`,
                     [owner, key]
                 );
@@ -363,13 +363,13 @@ export function createIdempotencyStore(
             if (!key || !owner || !(await ensure())) return;
             try {
                 await exec(
-                    `UPDATE ${TABLE} SET response = $3::jsonb WHERE uid = $1 AND key = $2`,
+                    `UPDATE ${table()} SET response = $3::jsonb WHERE uid = $1 AND key = $2`,
                     [owner, key, JSON.stringify(response ?? null)]
                 );
                 // Cheap and unsynchronised on purpose: an occasional extra pass
                 // costs less than a scheduler this package cannot assume exists.
                 if (Math.random() < 0.01) {
-                    await exec(`DELETE FROM ${TABLE} WHERE created_at < NOW() - INTERVAL '${TTL_HOURS} hours'`);
+                    await exec(`DELETE FROM ${table()} WHERE created_at < NOW() - INTERVAL '${TTL_HOURS} hours'`);
                 }
             } catch {
                 /* Bookkeeping only — never fail the write it describes. */
@@ -383,7 +383,7 @@ export function createIdempotencyStore(
                 // Only an unanswered claim. A completed key must survive, or a
                 // later failure would erase a reply that is still owed.
                 await exec(
-                    `DELETE FROM ${TABLE} WHERE uid = $1 AND key = $2 AND response IS NULL`,
+                    `DELETE FROM ${table()} WHERE uid = $1 AND key = $2 AND response IS NULL`,
                     [owner, key]
                 );
             } catch {

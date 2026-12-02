@@ -3,6 +3,7 @@ import { Hono, type Context } from "hono";
 import {
     ADMIN_ROLE,
     ADMIN_SCOPES,
+    frameworkTableSchema,
     isAdminScope,
     isDataPlaneScope,
     parseScope,
@@ -69,7 +70,7 @@ export function createRolesStore(admin: SQLAdmin): RolesStore {
         try {
             const rows = await admin.executeSql(
                 `SELECT name, description, scopes, is_default, assignable, created_at, updated_at
-                   FROM "corabase"."roles"
+                   FROM "${frameworkTableSchema()}"."roles"
                   ORDER BY name ASC`
             );
             const roles: StoredRole[] = [];
@@ -107,11 +108,11 @@ export function createRolesStore(admin: SQLAdmin): RolesStore {
                     "INVALID_INPUT"
                 );
             }
-            await admin.executeSql(`UPDATE "corabase"."roles" SET is_default = false WHERE is_default = true AND name <> $1`, { params: [name] });
+            await admin.executeSql(`UPDATE "${frameworkTableSchema()}"."roles" SET is_default = false WHERE is_default = true AND name <> $1`, { params: [name] });
         }
 
         const rows = await admin.executeSql(
-            `INSERT INTO "corabase"."roles" (name, description, scopes, is_default, assignable)
+            `INSERT INTO "${frameworkTableSchema()}"."roles" (name, description, scopes, is_default, assignable)
              VALUES ($1, $2, $3::text[], $4, $5)
              ON CONFLICT (name) DO UPDATE SET
                  description = EXCLUDED.description,
@@ -132,7 +133,7 @@ export function createRolesStore(admin: SQLAdmin): RolesStore {
         if (name === "admin") {
             throw ApiError.badRequest("The built-in \"admin\" role cannot be deleted.", "INVALID_INPUT");
         }
-        const rows = await admin.executeSql(`DELETE FROM "corabase"."roles" WHERE name = $1 RETURNING name`, { params: [name] });
+        const rows = await admin.executeSql(`DELETE FROM "${frameworkTableSchema()}"."roles" WHERE name = $1 RETURNING name`, { params: [name] });
         const deleted = rows.length > 0;
         if (deleted) await notifySchemaChanged(admin, "role_deleted");
         return deleted;
@@ -415,7 +416,7 @@ export function createCronJobsStore(admin: SQLAdmin): CronJobsStore {
         try {
             const rows = await admin.executeSql(
                 `SELECT id, name, schedule, timezone, kind, config, enabled, created_at, updated_at
-                   FROM "corabase"."cron_jobs"
+                   FROM "${frameworkTableSchema()}"."cron_jobs"
                   ORDER BY name ASC`
             );
             const jobs: StoredCronJob[] = [];
@@ -509,7 +510,7 @@ export function createCronJobsStore(admin: SQLAdmin): CronJobsStore {
         const valid = validateInput(input);
         const id = randomUUID();
         const rows = await admin.executeSql(
-            `INSERT INTO "corabase"."cron_jobs" (id, name, schedule, timezone, kind, config, enabled)
+            `INSERT INTO "${frameworkTableSchema()}"."cron_jobs" (id, name, schedule, timezone, kind, config, enabled)
              VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)
              RETURNING id, name, schedule, timezone, kind, config, enabled, created_at, updated_at`,
             { params: [id, valid.name, valid.schedule, valid.timezone, valid.kind, JSON.stringify(valid.config), valid.enabled] }
@@ -533,7 +534,7 @@ export function createCronJobsStore(admin: SQLAdmin): CronJobsStore {
             enabled: patch.enabled ?? existing.enabled
         });
         const rows = await admin.executeSql(
-            `UPDATE "corabase"."cron_jobs"
+            `UPDATE "${frameworkTableSchema()}"."cron_jobs"
                 SET name = $2,
                     schedule = $3,
                     timezone = $4,
@@ -553,7 +554,7 @@ export function createCronJobsStore(admin: SQLAdmin): CronJobsStore {
     };
 
     const remove = async (id: string): Promise<boolean> => {
-        const rows = await admin.executeSql(`DELETE FROM "corabase"."cron_jobs" WHERE id = $1 RETURNING id`, { params: [id] });
+        const rows = await admin.executeSql(`DELETE FROM "${frameworkTableSchema()}"."cron_jobs" WHERE id = $1 RETURNING id`, { params: [id] });
         const deleted = rows.length > 0;
         if (deleted) {
             if (boundScheduler) await syncToScheduler(boundScheduler);

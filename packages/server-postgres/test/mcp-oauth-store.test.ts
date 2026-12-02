@@ -23,7 +23,7 @@ import { describe, expect, it, beforeEach, afterEach, jest } from "@jest/globals
 import { PGlite } from "@electric-sql/pglite";
 import type { DataDriver } from "@corabase/types";
 
-import { createOAuthStore, OAUTH_TABLES, type OAuthStore } from "../../server/src/mcp/oauth-store";
+import { createOAuthStore, oauthTables, type OAuthStore } from "../../server/src/mcp/oauth-store";
 
 /** A driver whose SQL escape hatch is a real database. */
 function pgliteDriver(db: PGlite): Pick<DataDriver, "admin"> {
@@ -99,7 +99,7 @@ describe("ensureTables", () => {
     it("actually creates all five tables", async () => {
         // The DDL bootstrapper logs failures instead of throwing, so "no error"
         // is not evidence. This asks the database.
-        for (const table of OAUTH_TABLES) {
+        for (const table of oauthTables()) {
             expect(await tableExists(table)).toBe(true);
         }
     });
@@ -107,7 +107,7 @@ describe("ensureTables", () => {
     it("is idempotent — a second boot changes nothing", async () => {
         await store.ensureTables();
         await store.ensureTables();
-        for (const table of OAUTH_TABLES) {
+        for (const table of oauthTables()) {
             expect(await tableExists(table)).toBe(true);
         }
     });

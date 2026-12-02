@@ -177,6 +177,12 @@ and a later release removes them. Change `schema: "cora"` to
 `schema: "corabase"` in `backend/schema/` and run `cora schema generate`. Keep
 `cora.` for the helper functions.
 
+A project deployed as a bundle that is not rebuilt (Corabase Cloud's managed
+runtime moving it onto this release's image) keeps running as it did: its
+bundle carries the 0.41 driver, which keeps the tables in `cora`, and the
+runtime serves them there. The move happens on the first boot of a build made
+with this release.
+
 During a rolling deploy a process of 0.41 keeps serving through the views:
 sign-in, reads and writes all work. Its realtime change events for tables that
 moved stop matching until it is replaced (events now name the `corabase`
@@ -189,23 +195,3 @@ prints the SQL for an owner to run; `cora db schema-rename --database-url
 <owner>` does the same. To go back to 0.41, stop the new release and run
 `cora db schema-rename --revert`: it moves the tables back to `cora` (run it
 again to go on back to `rebase`, for 0.39).
-
-## 154. A bundle built with 0.41 or earlier is refused by this release's image
-
-**Who this hits:** a project deployed as a bundle (Corabase Cloud's managed
-runtime, or `corabase-server` with a built bundle) that has not been rebuilt
-against this release.
-
-**What changed:** the bundle carries its own `@corabase/server-postgres`, and
-one of 0.41 or earlier keeps the tables in `cora` while this runtime looks for
-them in `corabase`. The runtime refuses such a driver before it opens a
-connection, rather than serving empty tables beside the real ones.
-
-**The symptom you would see:** the boot stops with
-
-```
-The database driver @corabase/server-postgres 0.41.0 keeps Corabase's tables in the "cora" schema, and this runtime keeps them in "corabase". Nothing was opened.
-```
-
-**What to do:** rebuild and redeploy the project (`cora build`, or a deploy from
-source). The new build's first boot moves the tables.

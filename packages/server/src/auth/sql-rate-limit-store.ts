@@ -52,15 +52,14 @@
  * code, the MFA budget, the platform door's one-use mark — limited nothing.
  */
 import type { DataDriver } from "@corabase/types";
-import { isSQLAdmin } from "@corabase/types";
+import { frameworkTableSchema, isSQLAdmin } from "@corabase/types";
 import { revokeInternalTableSql, firstSqlRow } from "@corabase/common";
 import { logger } from "../utils/logger.js";
 import { createDdlBootstrapper, provisioningExec } from "../boot/ddl-bootstrap.js";
 import { MemoryRateLimitStore, type RateLimitDecision, type RateLimitStore } from "./rate-limit-store.js";
 
-const SCHEMA = "corabase";
 const TABLE_NAME = "rate_limit_hits";
-const TABLE = `${SCHEMA}.${TABLE_NAME}`;
+const table = (): string => `${frameworkTableSchema()}.${TABLE_NAME}`;
 
 /** How often expired buckets are deleted. */
 const DEFAULT_SWEEP_MS = 5 * 60 * 1000;
@@ -156,9 +155,9 @@ export function createSqlRateLimitStore(
         if (!ready) {
             ready = (async () => {
                 try {
-                    await ddl.ensureObject("Creating schema corabase", "CREATE SCHEMA IF NOT EXISTS corabase");
-                    await ddl.ensureObject(`Creating ${TABLE}`, `
-                        CREATE TABLE IF NOT EXISTS ${TABLE} (
+                    await ddl.ensureObject(`Creating schema ${frameworkTableSchema()}`, `CREATE SCHEMA IF NOT EXISTS ${frameworkTableSchema()}`);
+                    await ddl.ensureObject(`Creating ${table()}`, `
+                        CREATE TABLE IF NOT EXISTS ${table()} (
                             key TEXT NOT NULL,
                             bucket BIGINT NOT NULL,
                             hits INTEGER NOT NULL DEFAULT 0,
@@ -172,20 +171,20 @@ export function createSqlRateLimitStore(
                     // anyone connects it to a rate limiter.
                     await ddl.ensureObject("Creating idx_rate_limit_hits_expiry", `
                         CREATE INDEX IF NOT EXISTS idx_rate_limit_hits_expiry
-                        ON ${TABLE}(expires_at)
+                        ON ${table()}(expires_at)
                     `);
 
                     // Keyed on what exists, not on whether this instance created
                     // it — the loser of a boot race must still revoke, or an
                     // end-user role keeps write access to the table that decides
                     // its own limits.
-                    const readable = await ddl.isReadable(TABLE);
+                    const readable = await ddl.isReadable(table());
                     if (readable) {
                         await ddl.step("Revoking end-user access to rate_limit_hits", () =>
-                            exec(revokeInternalTableSql(SCHEMA, TABLE_NAME)));
+                            exec(revokeInternalTableSql(frameworkTableSchema(), TABLE_NAME)));
                     } else if (options.provision === false) {
                         logger.error(
-                            `[rate-limit] ${TABLE} does not exist, and this backend changes nothing in its ` +
+                            `[rate-limit] ${table()} does not exist, and this backend changes nothing in its ` +
                             "database, so counts are kept in this process's memory. Every replica will enforce " +
                             "the limit independently until a provisioning run creates the table."
                         );
@@ -213,7 +212,7 @@ export function createSqlRateLimitStore(
     function startSweeping(): void {
         if (sweepTimer) return;
         sweepTimer = setInterval(() => {
-            void exec(`DELETE FROM ${TABLE} WHERE expires_at < now()`).catch((err: unknown) => {
+            void exec(`DELETE FROM ${table()} WHERE expires_at < now()`).catch((err: unknown) => {
                 // A failed sweep is not a failed request. Log and let the next
                 // one try: the rows are harmless until they are many.
                 logger.debug("[rate-limit] Bucket sweep failed", {
@@ -251,7 +250,7 @@ export function createSqlRateLimitStore(
             try {
                 const rows = await exec(
                     `WITH bumped AS (
-                         INSERT INTO ${TABLE} AS r (key, bucket, hits, expires_at)
+                         INSERT INTO ${table()} AS r (key, bucket, hits, expires_at)
                          VALUES ($1, $2, 1, $3)
                          ON CONFLICT (key, bucket)
                          DO UPDATE SET hits = r.hits + 1, expires_at = EXCLUDED.expires_at
@@ -259,7 +258,7 @@ export function createSqlRateLimitStore(
                      )
                      SELECT
                          (SELECT hits FROM bumped) AS current,
-                         COALESCE((SELECT hits FROM ${TABLE} WHERE key = $1 AND bucket = $4), 0) AS previous`,
+                         COALESCE((SELECT hits FROM ${table()} WHERE key = $1 AND bucket = $4), 0) AS previous`,
                     { params: [key, bucket, expiresAt, bucket - 1] }
                 );
                 const row = firstRow(rows);
@@ -278,7 +277,7 @@ export function createSqlRateLimitStore(
                 // Give back the hit this request was charged, so the store agrees
                 // with MemoryRateLimitStore about what a denial costs.
                 void exec(
-                    `UPDATE ${TABLE} SET hits = GREATEST(hits - 1, 0) WHERE key = $1 AND bucket = $2`,
+                    `UPDATE ${table()} SET hits = GREATEST(hits - 1, 0) WHERE key = $1 AND bucket = $2`,
                     { params: [key, bucket] }
                 ).catch(() => { /* the bucket expires on its own; never fail a request on this */ });
 

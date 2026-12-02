@@ -5,7 +5,7 @@ import {
     sampleSelf,
     requestDeltas,
     RETENTION_DAYS,
-    METRICS_HISTORY_TABLE,
+    metricsHistoryTable,
     METRIC_SERIES
 } from "../src/metrics/history-store";
 
@@ -24,7 +24,7 @@ describe("metrics history — the table", () => {
         const { exec, calls } = fakeExec();
         await ensureMetricsHistory(exec);
         const sql = calls.map(c => c.sql).join("\n");
-        expect(sql).toContain(`CREATE TABLE IF NOT EXISTS ${METRICS_HISTORY_TABLE}`);
+        expect(sql).toContain(`CREATE TABLE IF NOT EXISTS ${metricsHistoryTable()}`);
         // Descending, because every read is "this series, bounded by time,
         // newest end first". The primary key's ascending order makes that a
         // backwards scan.

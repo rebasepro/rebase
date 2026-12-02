@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Hono } from "hono";
-import type { SQLAdmin } from "@corabase/types";
+import { frameworkTableSchema, type SQLAdmin } from "@corabase/types";
 import { ApiError, errorHandler } from "../api/errors";
 import type { HonoEnv } from "../api/types";
 import type { WebhookConfig, WebhookDispatcher } from "../services/webhook-service";
@@ -150,7 +150,7 @@ export function createWebhooksStore(
         try {
             const rows = await admin.executeSql(
                 `SELECT id, name, table_slug, events, url, secret, headers, enabled, created_at, updated_at
-                   FROM "corabase"."webhooks"
+                   FROM "${frameworkTableSchema()}"."webhooks"
                   ORDER BY created_at ASC`
             );
             const items: StoredWebhook[] = [];
@@ -175,7 +175,7 @@ export function createWebhooksStore(
         const valid = validateWebhookInput(input);
         const id = randomUUID();
         const rows = await admin.executeSql(
-            `INSERT INTO "corabase"."webhooks"
+            `INSERT INTO "${frameworkTableSchema()}"."webhooks"
                 (id, name, table_slug, events, url, secret, headers, enabled)
              VALUES ($1, $2, $3, $4::text[], $5, $6, $7::jsonb, $8)
              RETURNING id, name, table_slug, events, url, secret, headers, enabled, created_at, updated_at`,
@@ -201,7 +201,7 @@ export function createWebhooksStore(
             enabled: patch.enabled ?? existing.enabled
         });
         const rows = await admin.executeSql(
-            `UPDATE "corabase"."webhooks"
+            `UPDATE "${frameworkTableSchema()}"."webhooks"
                 SET name = $2,
                     table_slug = $3,
                     events = $4::text[],
@@ -223,7 +223,7 @@ export function createWebhooksStore(
 
     const remove = async (id: string): Promise<boolean> => {
         const rows = await admin.executeSql(
-            `DELETE FROM "corabase"."webhooks" WHERE id = $1 RETURNING id`,
+            `DELETE FROM "${frameworkTableSchema()}"."webhooks" WHERE id = $1 RETURNING id`,
             { params: [id] }
         );
         const deleted = rows.length > 0;

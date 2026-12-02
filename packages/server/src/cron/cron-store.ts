@@ -1,6 +1,6 @@
 import type { CronJobLogEntry } from "@corabase/types";
 import type { DataDriver } from "@corabase/types";
-import { isSQLAdmin } from "@corabase/types";
+import { frameworkTableSchema, isSQLAdmin } from "@corabase/types";
 import { REQUEST_ROLE_CANDIDATES_SQL, revokeInternalTableSql } from "@corabase/common";
 import { logger } from "../utils/logger.js";
 import { createDdlBootstrapper, hasInCauseChain, provisioningExec } from "../boot/ddl-bootstrap.js";
@@ -172,9 +172,9 @@ export interface CronJobRunSummary {
 
 // ─── SQL-based implementation ────────────────────────────────────────
 
-const TABLE = "corabase.cron_logs";
-const CLAIMS_TABLE = "corabase.cron_claims";
-const STATE_TABLE = "corabase.cron_job_state";
+const logsTable = (): string => `${frameworkTableSchema()}.cron_logs`;
+const claimsTable = (): string => `${frameworkTableSchema()}.cron_claims`;
+const stateTable = (): string => `${frameworkTableSchema()}.cron_job_state`;
 
 /** `$1, $2, …` for `count` values, starting at `$first`. */
 function placeholders(count: number, first = 1): string {
@@ -230,7 +230,7 @@ const IS_NEWER_RUN = "(s.last_run_at IS NULL OR EXCLUDED.last_run_at >= s.last_r
  */
 function foldIntoCounters(runs: string): string {
     return `
-        INSERT INTO ${STATE_TABLE} AS s
+        INSERT INTO ${stateTable()} AS s
             (job_id, total_runs, total_failures, last_run_at, last_duration_ms, last_success, last_error)
         SELECT tally.job_id, tally.runs, tally.failures,
                latest.started_at, latest.duration_ms, latest.success, latest.error
@@ -338,7 +338,7 @@ export function createCronStore(
         try {
             const rows = await exec(
                 `SELECT 1 FROM information_schema.columns
-                 WHERE table_schema = 'corabase' AND table_name = $1 AND column_name = $2`,
+                 WHERE table_schema = '${frameworkTableSchema()}' AND table_name = $1 AND column_name = $2`,
                 { params: [table, column] }
             );
             return (rows ?? []).length > 0;
@@ -364,7 +364,7 @@ export function createCronStore(
             const rows = await exec(`
                 WITH objects AS (
                     SELECT c.oid, c.relname, c.relkind, c.relrowsecurity, c.relacl FROM pg_class c
-                    WHERE c.relnamespace = to_regnamespace('corabase')
+                    WHERE c.relnamespace = to_regnamespace('${frameworkTableSchema()}')
                 ), target AS (
                     SELECT unnest(${REQUEST_ROLE_CANDIDATES_SQL}) AS oid
                 )
@@ -372,7 +372,7 @@ export function createCronStore(
                     (SELECT count(*) FROM objects WHERE relname IN (${quoted(objects)}))::int AS present,
                     (SELECT count(*) FROM objects WHERE relname = 'idx_cron_logs_job_failures')::int AS stale,
                     (SELECT count(*) FROM information_schema.columns
-                     WHERE table_schema = 'corabase' AND table_name || '.' || column_name IN (${quoted(columns)}))::int AS columns,
+                     WHERE table_schema = '${frameworkTableSchema()}' AND table_name || '.' || column_name IN (${quoted(columns)}))::int AS columns,
                     (SELECT count(*) FROM objects o
                      WHERE o.relkind = 'r' AND o.relname IN ('cron_logs', 'cron_claims', 'cron_job_state')
                        AND NOT o.relrowsecurity AND EXISTS (SELECT 1 FROM target)
@@ -397,7 +397,7 @@ export function createCronStore(
      */
     const releaseFutureClaims = () => ddl.step("Future-slot claim sweep", async () => {
         const stranded = await exec(
-            `DELETE FROM ${CLAIMS_TABLE}
+            `DELETE FROM ${claimsTable()}
              WHERE slot > now() + make_interval(mins => $1)
              RETURNING job_id, slot`,
             { params: [FUTURE_CLAIM_SKEW_MINUTES] }
@@ -450,10 +450,10 @@ export function createCronStore(
         // One step each, so a hard failure on any one of them does not take
         // the others with it. The claims table in particular must not be
         // lost because an index on the *logs* table could not be built.
-        await ddl.ensureObject("Creating schema corabase", "CREATE SCHEMA IF NOT EXISTS corabase");
+        await ddl.ensureObject(`Creating schema ${frameworkTableSchema()}`, `CREATE SCHEMA IF NOT EXISTS ${frameworkTableSchema()}`);
 
-        await ddl.ensureObject(`Creating ${TABLE}`, `
-            CREATE TABLE IF NOT EXISTS ${TABLE} (
+        await ddl.ensureObject(`Creating ${logsTable()}`, `
+            CREATE TABLE IF NOT EXISTS ${logsTable()} (
                 id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
                 job_id TEXT NOT NULL,
                 started_at TIMESTAMPTZ NOT NULL,
@@ -469,7 +469,7 @@ export function createCronStore(
 
         await ddl.ensureObject("Creating idx_cron_logs_job", `
             CREATE INDEX IF NOT EXISTS idx_cron_logs_job
-            ON ${TABLE}(job_id, started_at DESC)
+            ON ${logsTable()}(job_id, started_at DESC)
         `);
 
         // Whether a run is in its job's counters. A run logged by this
@@ -479,8 +479,8 @@ export function createCronStore(
         // catalog first: `ADD COLUMN IF NOT EXISTS` takes an ACCESS
         // EXCLUSIVE lock on the table even when the column is there.
         if (!(await hasColumn("cron_logs", "counted"))) {
-            await ddl.ensureObject(`Adding ${TABLE}.counted`, `
-                ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS counted BOOLEAN
+            await ddl.ensureObject(`Adding ${logsTable()}.counted`, `
+                ALTER TABLE ${logsTable()} ADD COLUMN IF NOT EXISTS counted BOOLEAN
             `);
         }
 
@@ -489,23 +489,23 @@ export function createCronStore(
         // what a listing adds to the counters until it has.
         await ddl.ensureObject("Creating idx_cron_logs_uncounted", `
             CREATE INDEX IF NOT EXISTS idx_cron_logs_uncounted
-            ON ${TABLE}(job_id, started_at DESC) WHERE counted IS NULL
+            ON ${logsTable()}(job_id, started_at DESC) WHERE counted IS NULL
         `);
 
         // The retention sweep's index: it deletes the oldest rows first,
         // whatever job wrote them.
         await ddl.ensureObject("Creating idx_cron_logs_started", `
             CREATE INDEX IF NOT EXISTS idx_cron_logs_started
-            ON ${TABLE}(started_at)
+            ON ${logsTable()}(started_at)
         `);
 
         // It held the failed runs, for a failure count over the whole
         // history on every listing. The count is a counter now.
         await ddl.ensureObject("Dropping idx_cron_logs_job_failures",
-            "DROP INDEX IF EXISTS corabase.idx_cron_logs_job_failures");
+            `DROP INDEX IF EXISTS ${frameworkTableSchema()}.idx_cron_logs_job_failures`);
 
-        await ddl.ensureObject(`Creating ${CLAIMS_TABLE}`, `
-            CREATE TABLE IF NOT EXISTS ${CLAIMS_TABLE} (
+        await ddl.ensureObject(`Creating ${claimsTable()}`, `
+            CREATE TABLE IF NOT EXISTS ${claimsTable()} (
                 job_id TEXT NOT NULL,
                 slot TIMESTAMPTZ NOT NULL,
                 claimed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -518,8 +518,8 @@ export function createCronStore(
         // `updated_by` say who last set it, and stay NULL on a row that has
         // only ever held a lease. Created here rather than by a migration,
         // so a database that predates it gains it on its next boot.
-        await ddl.ensureObject(`Creating ${STATE_TABLE}`, `
-            CREATE TABLE IF NOT EXISTS ${STATE_TABLE} (
+        await ddl.ensureObject(`Creating ${stateTable()}`, `
+            CREATE TABLE IF NOT EXISTS ${stateTable()} (
                 job_id TEXT PRIMARY KEY,
                 enabled BOOLEAN,
                 updated_at TIMESTAMPTZ,
@@ -533,8 +533,8 @@ export function createCronStore(
         // statement that logs the run, so a listing is one row per job
         // however long the history — and outlives its retention.
         if (!(await hasColumn("cron_job_state", "total_runs"))) {
-            await ddl.ensureObject(`Adding the run counters to ${STATE_TABLE}`, `
-                ALTER TABLE ${STATE_TABLE}
+            await ddl.ensureObject(`Adding the run counters to ${stateTable()}`, `
+                ALTER TABLE ${stateTable()}
                     ADD COLUMN IF NOT EXISTS total_runs BIGINT NOT NULL DEFAULT 0,
                     ADD COLUMN IF NOT EXISTS total_failures BIGINT NOT NULL DEFAULT 0,
                     ADD COLUMN IF NOT EXISTS last_run_at TIMESTAMPTZ,
@@ -552,9 +552,9 @@ export function createCronStore(
         // users on an instance that reported nothing but a warning about
         // log persistence.
         const [logsReady, claimsReady, stateReady] = await Promise.all([
-            ddl.isReadable(TABLE),
-            ddl.isReadable(CLAIMS_TABLE),
-            ddl.isReadable(STATE_TABLE)
+            ddl.isReadable(logsTable()),
+            ddl.isReadable(claimsTable()),
+            ddl.isReadable(stateTable())
         ]);
 
         if (claimsReady) {
@@ -575,18 +575,18 @@ export function createCronStore(
         // by every instance on every boot, whatever else went wrong.
         if (logsReady) {
             await ddl.step("Revoking end-user access to cron_logs", () =>
-                exec(revokeInternalTableSql("corabase", "cron_logs")));
+                exec(revokeInternalTableSql(frameworkTableSchema(), "cron_logs")));
         }
         if (claimsReady) {
             await ddl.step("Revoking end-user access to cron_claims", () =>
-                exec(revokeInternalTableSql("corabase", "cron_claims")));
+                exec(revokeInternalTableSql(frameworkTableSchema(), "cron_claims")));
         }
         // A writable `cron_job_state` would let any signed-in user pause a
         // job for the whole fleet, or hold its run lease so that nothing
         // runs it.
         if (stateReady) {
             await ddl.step("Revoking end-user access to cron_job_state", () =>
-                exec(revokeInternalTableSql("corabase", "cron_job_state")));
+                exec(revokeInternalTableSql(frameworkTableSchema(), "cron_job_state")));
         }
 
         if (logsReady && claimsReady && stateReady) {
@@ -602,17 +602,17 @@ export function createCronStore(
             : "";
         if (!claimsReady) {
             logger.error(
-                `❌ [cron-store] ${CLAIMS_TABLE} is unavailable — scheduled runs cannot be coordinated. ` +
+                `❌ [cron-store] ${claimsTable()} is unavailable — scheduled runs cannot be coordinated. ` +
                 "With more than one app instance, every instance will now run every job on every tick." +
                 provisioningOff
             );
         }
         if (!logsReady) {
-            logger.warn(`⚠️ [cron-store] ${TABLE} is unavailable — cron run history will not be persisted.${provisioningOff}`);
+            logger.warn(`⚠️ [cron-store] ${logsTable()} is unavailable — cron run history will not be persisted.${provisioningOff}`);
         }
         if (!stateReady) {
             logger.warn(
-                `⚠️ [cron-store] ${STATE_TABLE} is unavailable — pausing a job reaches only the process ` +
+                `⚠️ [cron-store] ${stateTable()} is unavailable — pausing a job reaches only the process ` +
                 "that served the request, and jobs run as their code declares on every other one. " +
                 "A manual trigger is not kept off a run another process is making." +
                 provisioningOff
@@ -645,12 +645,12 @@ export function createCronStore(
             for (;;) {
                 const rows = await exec(
                     `WITH swept AS (
-                         DELETE FROM ${CLAIMS_TABLE}
+                         DELETE FROM ${claimsTable()}
                          WHERE (job_id, slot) IN (
-                             SELECT c.job_id, c.slot FROM ${CLAIMS_TABLE} AS c
+                             SELECT c.job_id, c.slot FROM ${claimsTable()} AS c
                              WHERE c.claimed_at < now() - make_interval(days => $1)
                                AND c.slot < (
-                                   SELECT max(latest.slot) FROM ${CLAIMS_TABLE} AS latest
+                                   SELECT max(latest.slot) FROM ${claimsTable()} AS latest
                                    WHERE latest.job_id = c.job_id
                                      AND latest.slot <= now() + make_interval(mins => $2)
                                )
@@ -682,9 +682,9 @@ export function createCronStore(
             // many of them, off the boot path, and never one long lock.
             const deleted = await inBatches(
                 `WITH gone AS (
-                     DELETE FROM ${TABLE}
+                     DELETE FROM ${logsTable()}
                      WHERE id IN (
-                         SELECT id FROM ${TABLE}
+                         SELECT id FROM ${logsTable()}
                          WHERE started_at < now() - make_interval(days => $1)
                          ORDER BY started_at
                          LIMIT $2
@@ -705,13 +705,13 @@ export function createCronStore(
             // Then the rest of the uncounted runs, newest first per job.
             const counted = await inBatches(
                 `WITH batch AS (
-                     SELECT id FROM ${TABLE}
+                     SELECT id FROM ${logsTable()}
                      WHERE counted IS NULL
                      ORDER BY job_id, started_at DESC
                      LIMIT $1
                      FOR UPDATE SKIP LOCKED
                  ), marked AS (
-                     UPDATE ${TABLE} AS l SET counted = true
+                     UPDATE ${logsTable()} AS l SET counted = true
                      FROM batch WHERE l.id = batch.id
                      RETURNING l.job_id, l.started_at, l.duration_ms, l.success, l.error
                  ), folded AS (
@@ -749,7 +749,7 @@ export function createCronStore(
                     // skip too, as it always has: it is a row of the history.
                     await exec(
                         `WITH logged AS (
-                             INSERT INTO ${TABLE} (${columns}, counted)
+                             INSERT INTO ${logsTable()} (${columns}, counted)
                              VALUES (${values}, true)
                              RETURNING job_id, started_at, duration_ms, success, error
                          )
@@ -763,7 +763,7 @@ export function createCronStore(
                     // The counters are not there to write to. Keep the run
                     // anyway, uncounted: a listing adds it to the counts, and
                     // the next sweep counts it.
-                    await exec(`INSERT INTO ${TABLE} (${columns}) VALUES (${values})`, { params });
+                    await exec(`INSERT INTO ${logsTable()} (${columns}) VALUES (${values})`, { params });
                 }
             } catch (err) {
                 // Non-blocking — log persistence should never crash the scheduler
@@ -774,7 +774,7 @@ export function createCronStore(
         async fetchLogs(jobId: string, limit = 50): Promise<CronJobLogEntry[]> {
             const rows = await exec(
                 `SELECT job_id, started_at, finished_at, duration_ms, success, error, result, logs, manual
-                 FROM ${TABLE}
+                 FROM ${logsTable()}
                  WHERE job_id = $1
                  ORDER BY started_at DESC
                  LIMIT $2`,
@@ -793,7 +793,7 @@ export function createCronStore(
                 // a listing adds them meanwhile.
                 const rows = await exec(`
                     SELECT job_id, total_runs, total_failures, last_run_at
-                    FROM ${STATE_TABLE}
+                    FROM ${stateTable()}
                     WHERE total_runs > 0
                 `);
 
@@ -813,7 +813,7 @@ export function createCronStore(
         async tryClaimRun(jobId: string, slot: string): Promise<boolean> {
             try {
                 const rows = await exec(
-                    `INSERT INTO ${CLAIMS_TABLE} (job_id, slot)
+                    `INSERT INTO ${claimsTable()} (job_id, slot)
                      VALUES ($1, $2)
                      ON CONFLICT (job_id, slot) DO NOTHING
                      RETURNING job_id`,
@@ -835,7 +835,7 @@ export function createCronStore(
 
         async saveEnabledOverride(jobId: string, enabled: boolean | null, updatedBy?: string): Promise<void> {
             await exec(
-                `INSERT INTO ${STATE_TABLE} (job_id, enabled, updated_at, updated_by)
+                `INSERT INTO ${stateTable()} (job_id, enabled, updated_at, updated_by)
                  VALUES ($1, $2::boolean, now(), $3)
                  ON CONFLICT (job_id) DO UPDATE
                      SET enabled = EXCLUDED.enabled, updated_at = now(), updated_by = EXCLUDED.updated_by`,
@@ -849,7 +849,7 @@ export function createCronStore(
             const rows = await exec(
                 `SELECT job_id, enabled,
                         CASE WHEN running_until > now() THEN running_by END AS running_by
-                 FROM ${STATE_TABLE}
+                 FROM ${stateTable()}
                  WHERE job_id IN (${placeholders(jobIds.length)})`,
                 { params: [...jobIds] }
             );
@@ -871,7 +871,7 @@ export function createCronStore(
             // this statement, which is exactly the holder that refused us.
             const rows = await exec(
                 `WITH attempt AS (
-                     INSERT INTO ${STATE_TABLE} AS s (job_id, running_until, running_by)
+                     INSERT INTO ${stateTable()} AS s (job_id, running_until, running_by)
                      VALUES ($1, now() + make_interval(secs => $2::double precision), $3)
                      ON CONFLICT (job_id) DO UPDATE
                          SET running_until = EXCLUDED.running_until, running_by = EXCLUDED.running_by
@@ -879,7 +879,7 @@ export function createCronStore(
                      RETURNING s.job_id
                  )
                  SELECT EXISTS (SELECT 1 FROM attempt) AS acquired,
-                        (SELECT running_by FROM ${STATE_TABLE}
+                        (SELECT running_by FROM ${stateTable()}
                          WHERE job_id = $1 AND running_until > now()) AS holder`,
                 { params: [jobId, ttlSeconds, holder] }
             );
@@ -896,7 +896,7 @@ export function createCronStore(
 
         async releaseRunLease(jobId: string, holder: string): Promise<void> {
             await exec(
-                `UPDATE ${STATE_TABLE}
+                `UPDATE ${stateTable()}
                  SET running_until = NULL, running_by = NULL
                  WHERE job_id = $1 AND running_by = $2`,
                 { params: [jobId, holder] }
@@ -925,15 +925,15 @@ export function createCronStore(
                         CASE WHEN newer.later THEN pending_last.success ELSE s.last_success END AS success,
                         CASE WHEN newer.later THEN pending_last.error ELSE s.last_error END AS error
                  FROM (VALUES ${jobIds.map((_, i) => `($${i + 1}::text)`).join(", ")}) AS j(job_id)
-                 LEFT JOIN ${STATE_TABLE} AS s ON s.job_id = j.job_id
+                 LEFT JOIN ${stateTable()} AS s ON s.job_id = j.job_id
                  LEFT JOIN LATERAL (
                      SELECT count(*) AS runs, count(*) FILTER (WHERE NOT l.success) AS failures
-                     FROM ${TABLE} l
+                     FROM ${logsTable()} l
                      WHERE l.job_id = j.job_id AND l.counted IS NULL
                  ) AS pending ON true
                  LEFT JOIN LATERAL (
                      SELECT l.started_at, l.duration_ms, l.success, l.error
-                     FROM ${TABLE} l
+                     FROM ${logsTable()} l
                      WHERE l.job_id = j.job_id AND l.counted IS NULL
                      ORDER BY l.started_at DESC
                      LIMIT 1

@@ -13,7 +13,7 @@
  * @module
  */
 import type { DataDriver } from "@corabase/types";
-import { hasAdminRole, isSQLAdmin } from "@corabase/types";
+import { frameworkTableSchema, hasAdminRole, isSQLAdmin } from "@corabase/types";
 import { revokeInternalTableSql } from "@corabase/common";
 import { createDdlBootstrapper, type SqlExec } from "../boot/ddl-bootstrap.js";
 
@@ -63,7 +63,7 @@ export interface SqlSnippetStore {
     remove(id: string, viewer: SqlSnippetViewer): Promise<boolean>;
 }
 
-const TABLE = "corabase.sql_snippets";
+const table = (): string => `${frameworkTableSchema()}.sql_snippets`;
 
 /** The most snippets one person keeps: a place for queries, not storage. */
 export const MAX_SQL_SNIPPETS_PER_OWNER = 500;
@@ -106,9 +106,9 @@ export function createSqlSnippetStore(exec: SqlExec): SqlSnippetStore {
 
     /** The table, made on first use, and closed to end users every time it is made ready. */
     const ensure = () => ready ??= (async () => {
-        await ddl.ensureObject("Creating schema corabase", "CREATE SCHEMA IF NOT EXISTS corabase");
-        await ddl.ensureObject(`Creating ${TABLE}`, `
-            CREATE TABLE IF NOT EXISTS ${TABLE} (
+        await ddl.ensureObject(`Creating schema ${frameworkTableSchema()}`, `CREATE SCHEMA IF NOT EXISTS ${frameworkTableSchema()}`);
+        await ddl.ensureObject(`Creating ${table()}`, `
+            CREATE TABLE IF NOT EXISTS ${table()} (
                 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                 name TEXT NOT NULL,
                 sql TEXT NOT NULL,
@@ -118,19 +118,19 @@ export function createSqlSnippetStore(exec: SqlExec): SqlSnippetStore {
                 created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
                 updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
             )`);
-        if (!await ddl.isReadable(TABLE)) {
+        if (!await ddl.isReadable(table())) {
             ready = undefined;
-            throw new SqlSnippetError("Saved snippets need the corabase.sql_snippets table, and this backend could not create it "
+            throw new SqlSnippetError(`Saved snippets need the ${table()} table, and this backend could not create it `
                 + "(is provisioning off?). Create it with the server's schema tooling, then try again.");
         }
-        await ddl.step("Revoking end-user access to sql_snippets", () => exec(revokeInternalTableSql("corabase", "sql_snippets")));
+        await ddl.step("Revoking end-user access to sql_snippets", () => exec(revokeInternalTableSql(frameworkTableSchema(), "sql_snippets")));
     })();
 
     return {
         async list(viewer) {
             await ensure();
             const rows = await exec(
-                `SELECT ${COLUMNS} FROM ${TABLE} WHERE ${VISIBLE} ORDER BY favorite DESC, updated_at DESC LIMIT ${MAX_SQL_SNIPPETS_PER_OWNER * 2}`,
+                `SELECT ${COLUMNS} FROM ${table()} WHERE ${VISIBLE} ORDER BY favorite DESC, updated_at DESC LIMIT ${MAX_SQL_SNIPPETS_PER_OWNER * 2}`,
                 { params: [viewer.uid] }
             );
             return (rows ?? []).map(snippetOf);
@@ -141,12 +141,12 @@ export function createSqlSnippetStore(exec: SqlExec): SqlSnippetStore {
             checkSql(input.sql);
             const visibility = input.visibility ?? "personal";
             await ensure();
-            const [{ n } = { n: 0 }] = await exec(`SELECT count(*)::int AS n FROM ${TABLE} WHERE owner_id = $1`, { params: [viewer.uid] });
+            const [{ n } = { n: 0 }] = await exec(`SELECT count(*)::int AS n FROM ${table()} WHERE owner_id = $1`, { params: [viewer.uid] });
             if (Number(n) >= MAX_SQL_SNIPPETS_PER_OWNER) {
                 throw new SqlSnippetError(`You have ${MAX_SQL_SNIPPETS_PER_OWNER} saved snippets, the most one person keeps. Delete one to save another.`);
             }
             const rows = await exec(`
-                INSERT INTO ${TABLE} (name, sql, visibility, favorite, owner_id)
+                INSERT INTO ${table()} (name, sql, visibility, favorite, owner_id)
                 VALUES ($1, $2, $3, $4, $5)
                 RETURNING ${COLUMNS}`,
             { params: [input.name.trim(), input.sql, visibility, input.favorite === true, viewer.uid] });
@@ -162,7 +162,7 @@ export function createSqlSnippetStore(exec: SqlExec): SqlSnippetStore {
             await ensure();
             // Its owner, or an admin, changes it; nobody else, whoever can see it.
             const rows = await exec(`
-                UPDATE ${TABLE} SET
+                UPDATE ${table()} SET
                     name = COALESCE($1, name),
                     sql = COALESCE($2, sql),
                     visibility = COALESCE($3, visibility),
@@ -179,7 +179,7 @@ export function createSqlSnippetStore(exec: SqlExec): SqlSnippetStore {
         async remove(id, viewer) {
             if (!isUuid(id)) return false;
             await ensure();
-            const rows = await exec(`DELETE FROM ${TABLE} WHERE id = $1 AND (owner_id = $2 OR $3) RETURNING id`,
+            const rows = await exec(`DELETE FROM ${table()} WHERE id = $1 AND (owner_id = $2 OR $3) RETURNING id`,
                 { params: [id, viewer.uid, hasAdminRole(viewer.roles)] });
             return (rows ?? []).length > 0;
         }

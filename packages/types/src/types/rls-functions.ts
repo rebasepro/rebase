@@ -89,6 +89,49 @@ export const CORABASE_TABLE_SCHEMA = "corabase";
  */
 export const PREVIOUS_CORABASE_TABLE_SCHEMA = CORABASE_FUNCTION_SCHEMA;
 
+/** The schemas the framework's tables can be in for the driver a process runs. */
+export type FrameworkTableSchema = typeof CORABASE_TABLE_SCHEMA | typeof PREVIOUS_CORABASE_TABLE_SCHEMA;
+
+/**
+ * Where {@link setFrameworkTableSchema} keeps its answer: on `globalThis`, not
+ * in this module, because this package is inlined into other packages' bundles
+ * and every copy must read what the runtime set.
+ */
+const TABLE_SCHEMA_KEY = Symbol.for("@corabase/types.frameworkTableSchema");
+
+const isFrameworkTableSchema = (value: unknown): value is FrameworkTableSchema =>
+    value === CORABASE_TABLE_SCHEMA || value === PREVIOUS_CORABASE_TABLE_SCHEMA;
+
+/**
+ * Where the framework's tables are for the database driver this process runs:
+ * `corabase`, or `cora` under a `@corabase/server-postgres` of 0.41 or earlier.
+ *
+ * The one place that answers it at runtime. On the managed runtime a bundle
+ * carries its own driver while this package, `@corabase/common` and
+ * `@corabase/server` are the image's, so a project built with 0.41 keeps
+ * running a driver that keeps its tables in `cora` and never moves them. The
+ * runtime sets this when it loads the driver (`setFrameworkTableSchema`), and
+ * everything in the image that names a framework table — the stores, a table
+ * declared in the framework's schema, the SQL rewrite — reads it here, so the
+ * tables are served where that driver keeps them. Once the project is rebuilt
+ * with a newer driver, that driver's first boot moves them to `corabase`.
+ * `corabase` until something says otherwise: a process that imports a current
+ * driver directly needs nothing.
+ */
+export function frameworkTableSchema(): FrameworkTableSchema {
+    const set: unknown = Reflect.get(globalThis, TABLE_SCHEMA_KEY);
+    return isFrameworkTableSchema(set) ? set : CORABASE_TABLE_SCHEMA;
+}
+
+/**
+ * Say where the framework's tables are for the driver just loaded. Called by
+ * the runtime once per driver it loads, before it compiles the project's
+ * tables. See {@link frameworkTableSchema}.
+ */
+export function setFrameworkTableSchema(schema: FrameworkTableSchema): void {
+    Reflect.set(globalThis, TABLE_SCHEMA_KEY, schema);
+}
+
 /**
  * @deprecated Use `CORABASE_FUNCTION_SCHEMA` (`cora`, the SQL helper API) or
  * `CORABASE_TABLE_SCHEMA` (`corabase`, the framework's tables). Its value is
@@ -439,10 +482,17 @@ export function requalifySchemaReferences(sql: string, from: string, to: string,
  * - `rebase.<function>(…)` → `cora`, the SQL helper API;
  * - `rebase.<table>` → `corabase`, the framework's tables;
  * - `cora.<table>` → `corabase`; `cora.<function>(…)` stays.
+ *
+ * `corabase` is {@link frameworkTableSchema}: under a driver that keeps the
+ * tables in `cora`, a table named through `rebase.` goes to `cora`, and one
+ * named through `cora.` stays.
  */
 function currentSchemaOf(reference: SchemaReference): string | undefined {
-    if (reference.schema === LEGACY_CORABASE_SCHEMA) return reference.call ? CORABASE_FUNCTION_SCHEMA : CORABASE_TABLE_SCHEMA;
-    return reference.call ? undefined : CORABASE_TABLE_SCHEMA;
+    const tables = frameworkTableSchema();
+    if (reference.schema === LEGACY_CORABASE_SCHEMA) return reference.call ? CORABASE_FUNCTION_SCHEMA : tables;
+    // Under a driver that keeps the tables in `cora`, a name there is current.
+    if (tables === PREVIOUS_CORABASE_TABLE_SCHEMA) return undefined;
+    return reference.call ? undefined : tables;
 }
 
 const OLD_SCHEMAS: readonly string[] = [LEGACY_CORABASE_SCHEMA, PREVIOUS_CORABASE_TABLE_SCHEMA];
@@ -507,9 +557,9 @@ export function inCurrentSchema(sql: string, warn?: (message: string) => void): 
         warnedStatements.add(sql);
         const shown = sql.replace(/\s+/g, " ").trim();
         warn(
-            `A query names ${names.join(", ")}. The framework's tables are in \`${CORABASE_TABLE_SCHEMA}\` and its SQL ` +
+            `A query names ${names.join(", ")}. The framework's tables are in \`${frameworkTableSchema()}\` and its SQL ` +
             `functions in \`${CORABASE_FUNCTION_SCHEMA}\`; it ran with each name where it lives now. Change the code to ` +
-            `say \`${CORABASE_TABLE_SCHEMA}.<table>\` and \`${CORABASE_FUNCTION_SCHEMA}.<function>()\` ` +
+            `say \`${frameworkTableSchema()}.<table>\` and \`${CORABASE_FUNCTION_SCHEMA}.<function>()\` ` +
             `(said once per statement): ${shown.length > 160 ? `${shown.slice(0, 160)}…` : shown}`
         );
     }

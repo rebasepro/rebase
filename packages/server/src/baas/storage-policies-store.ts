@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { Hono } from "hono";
-import type {
-    SQLAdmin,
-    StorageAuthorize,
-    StorageAuthorizeContext,
-    StorageOperation
+import {
+    frameworkTableSchema,
+    type SQLAdmin,
+    type StorageAuthorize,
+    type StorageAuthorizeContext,
+    type StorageOperation
 } from "@corabase/types";
 import { ApiError, errorHandler } from "../api/errors";
 import type { HonoEnv } from "../api/types";
@@ -216,7 +217,7 @@ export function createStoragePoliciesStore(
         try {
             const rows = await admin.executeSql(
                 `SELECT id, bucket, name, path_pattern, operations, rule, enabled, priority, created_at, updated_at
-                   FROM "corabase"."storage_policies"
+                   FROM "${frameworkTableSchema()}"."storage_policies"
                   ORDER BY priority DESC, created_at ASC`
             );
             const policies: StoredStoragePolicy[] = [];
@@ -270,7 +271,7 @@ export function createStoragePoliciesStore(
         const valid = validateInput(input);
         const id = randomUUID();
         const rows = await admin.executeSql(
-            `INSERT INTO "corabase"."storage_policies"
+            `INSERT INTO "${frameworkTableSchema()}"."storage_policies"
                 (id, bucket, name, path_pattern, operations, rule, enabled, priority)
              VALUES ($1, $2, $3, $4, $5::text[], $6::jsonb, $7, $8)
              RETURNING id, bucket, name, path_pattern, operations, rule, enabled, priority, created_at, updated_at`,
@@ -297,7 +298,7 @@ export function createStoragePoliciesStore(
             priority: patch.priority ?? current.priority
         });
         const rows = await admin.executeSql(
-            `UPDATE "corabase"."storage_policies"
+            `UPDATE "${frameworkTableSchema()}"."storage_policies"
                 SET bucket = $2,
                     name = $3,
                     path_pattern = $4,
@@ -319,7 +320,7 @@ export function createStoragePoliciesStore(
 
     const remove = async (id: string): Promise<boolean> => {
         const rows = await admin.executeSql(
-            `DELETE FROM "corabase"."storage_policies" WHERE id = $1 RETURNING id`,
+            `DELETE FROM "${frameworkTableSchema()}"."storage_policies" WHERE id = $1 RETURNING id`,
             { params: [id] }
         );
         const deleted = rows.length > 0;

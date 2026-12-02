@@ -1,17 +1,17 @@
 /**
- * The runtime refuses a Postgres driver that keeps Corabase's tables in `cora`.
+ * The runtime serves a Postgres driver's tables where that driver keeps them.
  *
  * On the managed runtime the image supplies `@corabase/server`, `types` and
  * `common`, and a bundle its own `@corabase/server-postgres`. A driver of 0.41
- * or earlier never moves the tables to `corabase` while everything around it
- * looks for them there, so a bundle not rebuilt is refused before it opens a
- * connection, with the remedy.
+ * or earlier keeps the tables in `cora` and never moves them; the image must
+ * then name them there, so a bundle that was not rebuilt keeps running. A
+ * driver that exports `DRIVER_TABLE_SCHEMA` keeps them in `corabase`.
  */
 import fs from "fs";
 import os from "os";
 import path from "path";
 import { initializeDataSource } from "./driver";
-import { BundleError } from "./bundle";
+import { frameworkTableSchema, setFrameworkTableSchema } from "@corabase/types";
 import type { ResolvedDataSourceConfig } from "./sources";
 
 let scratch: string;
@@ -22,6 +22,7 @@ beforeEach(() => {
 
 afterEach(() => {
     fs.rmSync(scratch, { recursive: true, force: true });
+    setFrameworkTableSchema("corabase");
 });
 
 /** A fake `@corabase/server-postgres` whose factories record that they ran. CommonJS, as `driver-import-failure.test.ts` explains. */
@@ -48,23 +49,27 @@ const source: ResolvedDataSourceConfig = {
 const opened = (): unknown => Reflect.get(globalThis, "__driverOpened");
 
 describe("a Postgres driver's table schema", () => {
-    it("refuses a 0.41 driver before it opens anything, naming the version and the remedy", async () => {
+    it("opens a 0.41 driver and serves its tables in cora", async () => {
         installDriver("0.41.0", undefined);
-        const failure = await initializeDataSource(source, undefined, [scratch]).then(() => undefined, (error: Error) => error);
-        expect(failure).toBeInstanceOf(BundleError);
-        expect(failure?.message).toContain("@corabase/server-postgres 0.41.0 keeps Corabase's tables in the \"cora\" schema");
-        expect(failure instanceof BundleError ? failure.hint : "").toMatch(/cora build/);
-        expect(opened()).toBe(false);
+        await initializeDataSource(source, undefined, [scratch]);
+        expect(opened()).toBe(true);
+        expect(frameworkTableSchema()).toBe("cora");
     });
 
-    it("refuses a driver that names another schema", async () => {
-        installDriver("9.9.9", "cora");
-        await expect(initializeDataSource(source, undefined, [scratch])).rejects.toThrow(/keeps Corabase's tables in the "cora" schema/);
-    });
-
-    it("opens a driver that keeps them in corabase", async () => {
+    it("opens a driver that keeps them in corabase, and says so", async () => {
+        setFrameworkTableSchema("cora");
         installDriver("0.42.0", "corabase");
         await initializeDataSource(source, undefined, [scratch]);
         expect(opened()).toBe(true);
+        expect(frameworkTableSchema()).toBe("corabase");
+    });
+
+    it("leaves the default alone for a driver that is not the Postgres one", async () => {
+        const dir = path.join(scratch, "node_modules", "other-driver");
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "other-driver", version: "1.0.0", main: "index.js" }));
+        fs.writeFileSync(path.join(dir, "index.js"), "exports.createDatabaseConnection = () => ({ db: {} }); exports.createAdapter = () => ({});");
+        await initializeDataSource({ ...source, driverPackage: "other-driver" }, undefined, [scratch]);
+        expect(frameworkTableSchema()).toBe("corabase");
     });
 });

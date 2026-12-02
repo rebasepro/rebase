@@ -17,7 +17,7 @@
  * @module
  */
 import type { DataDriver } from "@corabase/types";
-import { hasAdminRole, isSQLAdmin } from "@corabase/types";
+import { frameworkTableSchema, hasAdminRole, isSQLAdmin } from "@corabase/types";
 import { revokeInternalTableSql } from "@corabase/common";
 import { createDdlBootstrapper, type SqlExec } from "../boot/ddl-bootstrap.js";
 
@@ -67,7 +67,7 @@ export interface SavedAppStore {
     remove(id: string, viewer: AppViewer): Promise<boolean>;
 }
 
-const TABLE = "corabase.saved_apps";
+const table = (): string => `${frameworkTableSchema()}.saved_apps`;
 
 /** The rows a viewer may see: their own, their roles', and the team's. */
 const VISIBLE = `(owner_id = $1 OR visibility = 'team' OR (visibility = 'roles' AND roles && $2::text[]))`;
@@ -108,9 +108,9 @@ export function createSavedAppStore(exec: SqlExec): SavedAppStore {
 
     /** The table, made on first use, and closed to end users every time it is made ready. */
     const ensure = () => ready ??= (async () => {
-        await ddl.ensureObject("Creating schema corabase", "CREATE SCHEMA IF NOT EXISTS corabase");
-        await ddl.ensureObject(`Creating ${TABLE}`, `
-            CREATE TABLE IF NOT EXISTS ${TABLE} (
+        await ddl.ensureObject(`Creating schema ${frameworkTableSchema()}`, `CREATE SCHEMA IF NOT EXISTS ${frameworkTableSchema()}`);
+        await ddl.ensureObject(`Creating ${table()}`, `
+            CREATE TABLE IF NOT EXISTS ${table()} (
                 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                 title TEXT NOT NULL,
                 code TEXT NOT NULL,
@@ -121,12 +121,12 @@ export function createSavedAppStore(exec: SqlExec): SavedAppStore {
                 created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
                 updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
             )`);
-        if (!await ddl.isReadable(TABLE)) {
+        if (!await ddl.isReadable(table())) {
             ready = undefined;
-            throw new SavedAppError("Saved apps need the corabase.saved_apps table, and this backend could not create it "
+            throw new SavedAppError(`Saved apps need the ${table()} table, and this backend could not create it `
                 + "(is provisioning off?). Create it with the server's schema tooling, then try again.");
         }
-        await ddl.step("Revoking end-user access to saved_apps", () => exec(revokeInternalTableSql("corabase", "saved_apps")));
+        await ddl.step("Revoking end-user access to saved_apps", () => exec(revokeInternalTableSql(frameworkTableSchema(), "saved_apps")));
     })();
 
     const visibleTo = (viewer: AppViewer) => [viewer.uid, [...viewer.roles]];
@@ -134,7 +134,7 @@ export function createSavedAppStore(exec: SqlExec): SavedAppStore {
     return {
         async list(viewer) {
             await ensure();
-            const rows = await exec(`SELECT ${COLUMNS} FROM ${TABLE} WHERE ${VISIBLE} ORDER BY updated_at DESC LIMIT 200`,
+            const rows = await exec(`SELECT ${COLUMNS} FROM ${table()} WHERE ${VISIBLE} ORDER BY updated_at DESC LIMIT 200`,
                 { params: visibleTo(viewer) });
             return (rows ?? []).map(summaryOf);
         },
@@ -142,7 +142,7 @@ export function createSavedAppStore(exec: SqlExec): SavedAppStore {
         async get(id, viewer) {
             if (!isUuid(id)) return undefined;
             await ensure();
-            const rows = await exec(`SELECT ${COLUMNS}, code FROM ${TABLE} WHERE id = $3 AND ${VISIBLE}`,
+            const rows = await exec(`SELECT ${COLUMNS}, code FROM ${table()} WHERE id = $3 AND ${VISIBLE}`,
                 { params: [...visibleTo(viewer), id] });
             const row = rows?.[0];
             return row ? appOf(row) : undefined;
@@ -164,7 +164,7 @@ export function createSavedAppStore(exec: SqlExec): SavedAppStore {
                 if (!isUuid(input.id)) throw new SavedAppError(`No saved app with id "${input.id}".`);
                 // Its owner, or an admin, replaces it; nobody else, whoever can see it.
                 const rows = await exec(`
-                    UPDATE ${TABLE} SET title = $1, code = $2, collections = $3::text[], visibility = $4, roles = $5::text[], updated_at = now()
+                    UPDATE ${table()} SET title = $1, code = $2, collections = $3::text[], visibility = $4, roles = $5::text[], updated_at = now()
                     WHERE id = $6 AND (owner_id = $7 OR $8)
                     RETURNING ${COLUMNS}, code`,
                 { params: [input.title, input.code, input.collections, input.visibility, roles, input.id, viewer.uid, hasAdminRole(viewer.roles)] });
@@ -172,12 +172,12 @@ export function createSavedAppStore(exec: SqlExec): SavedAppStore {
                 if (!row) throw new SavedAppError(`No saved app with id "${input.id}" that you may change.`);
                 return appOf(row);
             }
-            const [{ n } = { n: 0 }] = await exec(`SELECT count(*)::int AS n FROM ${TABLE} WHERE owner_id = $1`, { params: [viewer.uid] });
+            const [{ n } = { n: 0 }] = await exec(`SELECT count(*)::int AS n FROM ${table()} WHERE owner_id = $1`, { params: [viewer.uid] });
             if (Number(n) >= MAX_APPS_PER_OWNER) {
                 throw new SavedAppError(`You have ${MAX_APPS_PER_OWNER} saved apps, the most one person keeps. Delete one to save another.`);
             }
             const rows = await exec(`
-                INSERT INTO ${TABLE} (title, code, collections, visibility, roles, owner_id)
+                INSERT INTO ${table()} (title, code, collections, visibility, roles, owner_id)
                 VALUES ($1, $2, $3::text[], $4, $5::text[], $6)
                 RETURNING ${COLUMNS}, code`,
             { params: [input.title, input.code, input.collections, input.visibility, roles, viewer.uid] });
@@ -189,7 +189,7 @@ export function createSavedAppStore(exec: SqlExec): SavedAppStore {
         async remove(id, viewer) {
             if (!isUuid(id)) return false;
             await ensure();
-            const rows = await exec(`DELETE FROM ${TABLE} WHERE id = $1 AND (owner_id = $2 OR $3) RETURNING id`,
+            const rows = await exec(`DELETE FROM ${table()} WHERE id = $1 AND (owner_id = $2 OR $3) RETURNING id`,
                 { params: [id, viewer.uid, hasAdminRole(viewer.roles)] });
             return (rows ?? []).length > 0;
         }

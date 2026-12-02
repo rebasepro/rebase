@@ -5,7 +5,7 @@
  * Used by both the server-side PostgresBackendDriver and the Studio RLS editor.
  */
 
-import { CORABASE_FUNCTION_SCHEMA, CORABASE_TABLE_SCHEMA, LEGACY_CORABASE_SCHEMA } from "@corabase/types";
+import { CORABASE_FUNCTION_SCHEMA, frameworkTableSchema, LEGACY_CORABASE_SCHEMA } from "@corabase/types";
 import { CORABASE_INTERNAL_TABLES } from "./util/internal-tables";
 
 /** Possible categories a database table can belong to. */
@@ -113,7 +113,7 @@ export function classifyTable(
 
   // Shared ground: Corabase's plumbing and the customer's collections both live
   // here, so the NAME decides, not the schema.
-  if (schemaName === CORABASE_TABLE_SCHEMA) {
+  if (schemaName === frameworkTableSchema()) {
     return INTERNAL_TABLE_NAMES.has(tableName) ? "corabase-internal" : "user";
   }
 
