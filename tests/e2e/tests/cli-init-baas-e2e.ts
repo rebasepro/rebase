@@ -93,7 +93,7 @@ SELECT 'Hello BaaS', 'published', 42, ARRAY['a','b'], id FROM authors;
 `;
 
 async function seedDatabase(container: PgContainer) {
-    await execa("docker", ["exec", "-i", container.containerName, "psql", "-U", "rebase", "-d", "rebase", "-c", SEED_SQL], {
+    await execa("docker", ["exec", "-i", container.containerName, "psql", "-U", "corabase", "-d", "corabase", "-c", SEED_SQL], {
         stdio: "inherit"
     });
 }
@@ -205,7 +205,7 @@ async function run() {
         // loads a second copy of @corabase/server, and module-level state like
         // the JWT config then lands in whichever copy called `configureJwt`.
         // See `projectCliBin` in cli-init-e2e.ts.
-        devProcess = execa(path.join(projectPath, "node_modules", ".bin", "rebase"), ["dev", "--port", String(backendPort)], {
+        devProcess = execa(path.join(projectPath, "node_modules", ".bin", "cora"), ["dev", "--port", String(backendPort)], {
             cwd: projectPath,
             env: cleanEnv,
             stdio: "inherit",
@@ -287,10 +287,10 @@ async function run() {
         fs.writeFileSync(sdkScript, `
 import { createCorabaseClient } from "@corabase/client";
 
-const rebase = createCorabaseClient({ baseUrl: "${base}", token: "${serviceKey}" });
+const corabase = createCorabaseClient({ baseUrl: "${base}", token: "${serviceKey}" });
 
 // No collections option, no config, no generated types — just a table name.
-const posts = await rebase.data.table("posts").find({ limit: 5 });
+const posts = await corabase.data.table("posts").find({ limit: 5 });
 const rows = (posts as { data?: unknown[] }).data ?? posts;
 const first = (Array.isArray(rows) ? rows[0] : undefined) as Record<string, unknown> | undefined;
 if (first?.title !== "Hello BaaS") {
@@ -299,11 +299,11 @@ if (first?.title !== "Hello BaaS") {
 }
 
 // A write, so this isn't read-only proof.
-const created = await rebase.data.table("authors").create({ name: "Grace Hopper" });
+const created = await corabase.data.table("authors").create({ name: "Grace Hopper" });
 if (!created) { console.error("SDK_FAIL create returned nothing"); process.exit(1); }
 
 // The typed proxy accessor, still with no collections map configured.
-const viaProxy = await rebase.data.posts.find({ limit: 1 });
+const viaProxy = await corabase.data.posts.find({ limit: 1 });
 if (!((viaProxy as { data?: unknown[] }).data ?? []).length) { console.error("SDK_FAIL proxy accessor"); process.exit(1); }
 
 console.log("SDK_OK");
@@ -328,7 +328,7 @@ process.exit(0);
             await new Promise((r) => setTimeout(r, 500));
         }
         await assertPortFree(backendPort);
-        devProcess = execa(path.join(projectPath, "node_modules", ".bin", "rebase"), ["dev", "--port", String(backendPort)], {
+        devProcess = execa(path.join(projectPath, "node_modules", ".bin", "cora"), ["dev", "--port", String(backendPort)], {
             cwd: projectPath,
             env: { ...cleanEnv, CORABASE_ENABLE_SWAGGER: "true" },
             stdio: "inherit",
