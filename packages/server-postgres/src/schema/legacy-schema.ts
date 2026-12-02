@@ -137,6 +137,13 @@ export const COMPAT_VIEWS_KEY = "compat_views";
 /** The `schema_meta` key listing the relations that got a `cora.<name>` view at the table move (a JSON array of names). */
 export const TABLE_COMPAT_VIEWS_KEY = "table_compat_views";
 
+/**
+ * How long the table move waits for one table's lock before it gives up and
+ * changes nothing. The move itself is catalogue work, done in well under a
+ * second; what it can wait on is a long transaction somewhere else.
+ */
+const MOVE_LOCK_TIMEOUT = "15s";
+
 /** The auth schema stamp that says "the schema is `cora`" (0.40). */
 const CORA_SCHEMA_STAMP = 3;
 /** The auth schema stamp that says "the tables are in `corabase`". */
@@ -705,6 +712,11 @@ export async function moveTablesToCorabase(session: RawSqlRunner): Promise<Table
         if (facts.state !== "pending") return null;
         const real = facts.conflicts.filter((c) => !c.emptyTable).map((c) => c.name);
         if (real.length > 0) throw new TableSchemaConflictError(real);
+        // `SET SCHEMA` takes each table's ACCESS EXCLUSIVE lock, and every
+        // query that arrives meanwhile queues behind the request. Bounded, so
+        // a long transaction of another process fails this boot (which the
+        // next one retries) rather than stalling the database behind it.
+        await session(`SET LOCAL lock_timeout = '${MOVE_LOCK_TIMEOUT}'`);
 
         const moved = new Set(facts.movable.map((o) => o.name));
         // Planned before anything moves: the definitions are read while the
