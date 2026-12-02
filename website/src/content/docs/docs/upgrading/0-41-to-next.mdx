@@ -2,7 +2,7 @@
 slug: docs/upgrading/0-41-to-next
 title: Upgrading 0.41 to the next release
 sidebar_label: 0.41 → next
-description: The breaking changes the next release carries for an app on 0.41 — rls-check's JSON output, the metric names and the MCP tool names say corabase.
+description: The breaking changes the next release carries for an app on 0.41 — rls-check's JSON output, the metric names and the MCP tool names say corabase, and the runtime image is corabase/server.
 ---
 
 # Upgrading 0.41 → next
@@ -64,3 +64,27 @@ had already allowed, because the allowlist names the old tools.
 **What to do:** replace `rebase_` with `corabase_` in the allowlist entries
 (`.claude/settings.json` and the like). The [tool reference](/docs/ai/mcp-tool-reference/)
 lists every name.
+
+## 150. The runtime image is corabase/server, and the chart corabase/corabase
+
+**Who this hits:** a self-hosted project whose `docker-compose.yml`,
+Dockerfile, Helm values or Terraform names `rebasepro/server`, or that installs
+the chart from `oci://registry-1.docker.io/rebasepro/rebase`. On Corabase Cloud
+there is nothing to do.
+
+**What changed:** the `rebasepro` Docker Hub namespace no longer exists. The
+image is `corabase/server` and the chart is
+`oci://registry-1.docker.io/corabase/corabase`, named `corabase` (it was
+`rebase`).
+
+**The symptom you would see:** `pull access denied for rebasepro/server`, or a
+`helm pull` / `helm upgrade` that cannot find the chart. A host that already
+has the image cached keeps running until it next pulls.
+
+**What to do:** replace `rebasepro/server` with `corabase/server` everywhere it
+appears: `image:` in the compose file, `FROM` in a Dockerfile,
+`image.repository` in Helm values. Upgrade a Helm release from the new chart
+with `--set nameOverride=rebase` so its objects keep their names
+([Kubernetes](/docs/deployment/kubernetes/)). The Hetzner module moved to
+`//infra/terraform-hcloud-corabase`, and its first apply replaces the server,
+keeping the database volume and the address ([Hetzner](/docs/deployment/hetzner/)).

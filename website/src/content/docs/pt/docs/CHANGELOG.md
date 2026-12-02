@@ -13,10 +13,10 @@ A tradução está pendente. O conteúdo abaixo está em inglês.
 
 ### Breaking
 
-- **The runtime image and the Helm chart moved to the corabase Docker Hub account.** The image is `corabase/server` and the chart `oci://registry-1.docker.io/corabase/corabase`. The `rebasepro` Docker Hub namespace (`rebasepro/server`, `rebasepro/rebase`) no longer exists, so a compose file, chart value, Terraform `image` or Dockerfile `FROM` that names it has to name `corabase/server` instead, for any version. New scaffolds, the self-host compose file, the chart and the Hetzner module already do.
 - **The rls-check JSON output names the platform Corabase.** `snapshot.platform` is `"corabase"` (was `"rebase"`), `remediation.apply` is `corabase-config` (was `rebase-config`), and the rule a fix needs is in `remediation.corabase`. `remediation.rebase` is still emitted beside it, with the same value.
 - **Metrics are named with the corabase prefix.** Every series the runtime exposes is `corabase_*` (`corabase_requests_total`, `corabase_db_pool_connections`, …). A scraper whose dashboards or alerts still name `rebase_*` sets `CORABASE_METRICS_LEGACY_NAMES=true`, and every family is repeated under its old name. Corabase Cloud reads either.
 - **The MCP server's tools are named with the corabase prefix.** `corabase_cloud_deploy`, `corabase_db_push`, `corabase_doctor` and the rest: only the new names are listed, and a call by the old `rebase_*` name still reaches the same tool. A permission allowlist that names the old tools asks again until it names the new ones.
+- **The runtime image and the Helm chart moved to the corabase Docker Hub account.** The image is `corabase/server` and the chart `oci://registry-1.docker.io/corabase/corabase`. The `rebasepro` Docker Hub namespace (`rebasepro/server`, `rebasepro/rebase`) no longer exists, so a compose file, chart value, Terraform `image` or Dockerfile `FROM` that names it has to name `corabase/server` instead, for any version. New scaffolds, the self-host compose file, the chart and the Hetzner module already do.
 
 ### Changed
 
