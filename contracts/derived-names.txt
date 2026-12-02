@@ -424,6 +424,7 @@ policy shop.inventory_items.inventory_items_insert_2faf7c9 (permissive insert) [
 policy shop.inventory_items.inventory_items_select_841c287 (permissive select) [boot,push]
 policy shop.inventory_items.inventory_items_update_2799dd8 (permissive update) [boot,push]
 schema cora [push]
+schema corabase [push]
 schema shop [push]
 table public.accounts [boot,push]
 table public.addresses [boot,push]
