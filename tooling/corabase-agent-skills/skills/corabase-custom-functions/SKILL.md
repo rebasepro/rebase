@@ -525,7 +525,7 @@ try {
 
 ```typescript
 // WRONG: Manual fetch with manual URL and manual token extraction
-const token = JSON.parse(localStorage.getItem('rebase_auth') || '{}').accessToken;
+const token = JSON.parse(localStorage.getItem('corabase_auth') || '{}').accessToken;
 const res = await fetch(`${apiUrl}/api/functions/extract-job`, {
     method: 'POST',
     headers: {

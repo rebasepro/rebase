@@ -460,9 +460,9 @@ Internet → ALB (HTTPS) → ECS Fargate (Corabase container) → RDS PostgreSQL
    that, and push it to ECR:
    ```bash
    cora build
-   docker build -t <account-id>.dkr.ecr.<region>.amazonaws.com/rebase-backend:latest .
+   docker build -t <account-id>.dkr.ecr.<region>.amazonaws.com/corabase-backend:latest .
    aws ecr get-login-password --region <region> | docker login --username AWS --password-stdin <account-id>.dkr.ecr.<region>.amazonaws.com
-   docker push <account-id>.dkr.ecr.<region>.amazonaws.com/rebase-backend:latest
+   docker push <account-id>.dkr.ecr.<region>.amazonaws.com/corabase-backend:latest
    ```
 3. **ECS Task Definition** — Define a Fargate task with the container image, port `8080`, and environment variables (see env var reference above). Use AWS Secrets Manager for `JWT_SECRET`, `CORABASE_SERVICE_KEY`, `CORABASE_ADMIN_PASSWORD` and `DATABASE_URL`.
 4. **ALB** — Create an Application Load Balancer with HTTPS listener (ACM certificate). Target group pointing to the ECS service on port `8080`. Configure the health check path to `/livez`.
@@ -507,8 +507,8 @@ Internet → Cloud Run (HTTPS, auto-scaling) → Cloud SQL PostgreSQL
 2. **Docker Image** — Push to Artifact Registry:
    ```bash
    # Build and tag
-   cora build && docker build -t rebase-backend .
-   docker tag rebase-backend:latest <region>-docker.pkg.dev/<project-id>/corabase/backend:latest
+   cora build && docker build -t corabase-backend .
+   docker tag corabase-backend:latest <region>-docker.pkg.dev/<project-id>/corabase/backend:latest
 
    # Push
    gcloud auth configure-docker <region>-docker.pkg.dev
@@ -572,8 +572,8 @@ Internet → Azure Container Apps (HTTPS, auto-scaling) → Azure Database for P
    az acr login --name YourRegistryName
 
    # Build and push
-   cora build && docker build -t yourregistryname.azurecr.io/rebase-backend:latest .
-   docker push yourregistryname.azurecr.io/rebase-backend:latest
+   cora build && docker build -t yourregistryname.azurecr.io/corabase-backend:latest .
+   docker push yourregistryname.azurecr.io/corabase-backend:latest
    ```
 3. **Container App** — Create a Container Apps Environment and deploy:
    - Point to your ACR image

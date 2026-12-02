@@ -267,7 +267,7 @@ function verifyWebhookSignature(
 const app = express();
 
 // IMPORTANT: Use raw body for signature verification
-app.post("/webhooks/rebase", express.raw({ type: "application/json" }), (req, res) => {
+app.post("/webhooks/corabase", express.raw({ type: "application/json" }), (req, res) => {
     const signature = req.headers["x-webhook-signature"] as string;
     const rawBody = req.body.toString("utf-8");
 
