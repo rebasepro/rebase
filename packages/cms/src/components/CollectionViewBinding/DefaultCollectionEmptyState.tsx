@@ -27,8 +27,8 @@ export function DefaultCollectionEmptyState({
                 <Button
                     onClick={onNewClick}
                     className="mt-4"
+                    startIcon={<PlusIcon/>}
                 >
-                    <PlusIcon/>
                     {t("create_your_first_entry")}
                 </Button>
             </div>

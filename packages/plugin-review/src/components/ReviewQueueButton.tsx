@@ -46,9 +46,9 @@ limit: 1 }).then(result => result.total);
     if (!review) return null;
     return (
         <>
-            <Button size="small" variant="text" color="neutral" onClick={() => setOpen(true)} data-testid="review-queue-button">
-                <ListTodoIcon size={iconSize.small}/>
-                <span className="ml-1 text-sm">
+            <Button size="small" variant="text" color="neutral" onClick={() => setOpen(true)} data-testid="review-queue-button"
+                startIcon={<ListTodoIcon/>}>
+                <span className="text-sm">
                     {count === undefined ? t("review_queue") : t("review_queue_count", { count })}
                 </span>
             </Button>

@@ -281,8 +281,8 @@ allEndpoints: [] };
                                 variant={tryItOpen ? "filled" : "outlined"}
                                 size="small"
                                 onClick={() => setTryItOpen((v) => !v)}
+                                startIcon={<PlayIcon/>}
                             >
-                                <PlayIcon size={iconSize.small} className="mr-1" />
                                 Try It
                             </Button>
                         </div>

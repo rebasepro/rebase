@@ -29,8 +29,7 @@ export function TableDdlSheet({ open, onOpenChange, title, ddl, loading }: {
                     ? <Typography variant="body2" color="secondary">{t("loading")}</Typography>
                     : <SqlBlock sql={ddl} className="flex-1 min-h-0" maxHeight="max-h-full h-full"/>}
                 <div className="flex justify-end">
-                    <Button variant="outlined" disabled={!ddl} onClick={() => ddl && navigate(sqlDraftLink(ddl))}>
-                        <TerminalIcon size={iconSize.smallest}/>
+                    <Button variant="outlined" disabled={!ddl} onClick={() => ddl && navigate(sqlDraftLink(ddl))} startIcon={<TerminalIcon/>}>
                         {t("studio_tables_ddl_open_in_sql")}
                     </Button>
                 </div>

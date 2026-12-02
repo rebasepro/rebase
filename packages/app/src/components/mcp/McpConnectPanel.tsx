@@ -289,8 +289,8 @@ export function McpConnectPanel({
         </IconButton>
     ) : (
         <Button variant="outlined" size="small" aria-label={t("mcp_connect")}
-                className={cls("rounded-full whitespace-nowrap", className)}>
-            <PlugIcon size={iconSize.smallest}/>
+                className={cls("rounded-full whitespace-nowrap", className)}
+                startIcon={<PlugIcon/>}>
             {t("mcp_connect")}
             {dot}
         </Button>

@@ -54,8 +54,13 @@ const ButtonInner = React.memo(React.forwardRef<
        ...props
    }: ButtonProps<React.ElementType>, ref) => {
 
+    // Every icon in a button is 16px beside the 14px label, at every size,
+    // whatever the call site passed: a CSS size outranks the `width`/`height`
+    // a lucide icon writes, so an unsized icon (lucide's 24px default) and an
+    // explicitly sized one end up the same. `shrink-0` keeps flex from
+    // squashing it.
     const baseClasses =
-        "typography-button h-fit rounded-lg whitespace-nowrap inline-flex items-center justify-center p-2 px-4 focus:outline-none transition-colors ease-in-out duration-150 gap-2";
+        "typography-button h-fit rounded-lg whitespace-nowrap inline-flex items-center justify-center p-2 px-4 focus:outline-none transition-colors ease-in-out duration-150 gap-2 [&>svg]:size-4 [&>svg]:shrink-0";
 
     const buttonClasses = cls({
         "w-full": fullWidth,

@@ -125,8 +125,9 @@ tint behind hue-coloured text. It is not a filled control, with one exception.
   is `neutral`, which paints `surface-raised`. The label is `typography-button`:
   14px, weight 500, sentence case, no tracking. Semibold and `tracking-wide` were
   the Rubik-era voice and made every control shout equally; emphasis is the
-  fill, not the letterforms. A `startIcon` is 16px beside the 14px label, and
-  `Button` pads it unevenly: the gap is the smallest space, the icon side
+  fill, not the letterforms. Every icon in a `Button` is 16px beside the 14px
+  label, at every size and whatever the call site passed, and a `startIcon` is
+  padded unevenly: the gap is the smallest space, the icon side
   next, the label side 4px more than the icon side.
 - **Chips are tinted by default.** `Chip` with a colour scheme paints the hue's
   solid stop at 10–26% alpha (by tone, four points higher in dark mode) behind

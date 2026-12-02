@@ -260,8 +260,7 @@ export function StoragePoliciesPanel() {
                             <RefreshCwIcon size={iconSize.small} />
                         </IconButton>
                     </Tooltip>
-                    <Button size="small" color="primary" variant="filled" onClick={openCreate}>
-                        <PlusIcon size={iconSize.small} />
+                    <Button size="small" color="primary" variant="filled" onClick={openCreate} startIcon={<PlusIcon/>}>
                         {t("studio_new_policy")}
                     </Button>
                 </div>
@@ -277,8 +276,7 @@ export function StoragePoliciesPanel() {
                     <Typography variant="body2" color="secondary">
                         {t("studio_storage_policies_empty")}
                     </Typography>
-                    <Button size="small" variant="filled" onClick={openCreate}>
-                        <PlusIcon size={iconSize.small} />
+                    <Button size="small" variant="filled" onClick={openCreate} startIcon={<PlusIcon/>}>
                         {t("studio_storage_policies_create_first")}
                     </Button>
                 </Card>

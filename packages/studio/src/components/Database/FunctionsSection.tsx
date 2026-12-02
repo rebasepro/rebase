@@ -135,8 +135,7 @@ export function FunctionsSection() {
                                         {fn.comment && <Typography variant="body2" color="secondary">{fn.comment}</Typography>}
                                         <SqlBlock sql={fn.definition}/>
                                         <div>
-                                            <Button size="small" onClick={() => navigate(sqlDraftLink(fn.definition))}>
-                                                <TerminalIcon size={iconSize.smallest}/>
+                                            <Button size="small" onClick={() => navigate(sqlDraftLink(fn.definition))} startIcon={<TerminalIcon/>}>
                                                 {t("studio_database_edit_in_sql")}
                                             </Button>
                                         </div>

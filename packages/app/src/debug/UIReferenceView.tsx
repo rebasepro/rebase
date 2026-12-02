@@ -746,8 +746,7 @@ selected: true }, { name: "Tags" }].map(c => (
                                     <Typography variant="label" className="text-center px-4">
                                         Select a property to edit it
                                     </Typography>
-                                    <Button>
-                                        <PlusIcon/>
+                                    <Button startIcon={<PlusIcon/>}>
                                         Add new property
                                     </Button>
                                 </div>
@@ -762,8 +761,7 @@ selected: true }, { name: "Tags" }].map(c => (
                                     <Typography variant="label" className="text-center px-4">
                                         Now you can add your first property
                                     </Typography>
-                                    <Button>
-                                        <PlusIcon/>
+                                    <Button startIcon={<PlusIcon/>}>
                                         Add new property
                                     </Button>
                                 </div>
@@ -778,8 +776,7 @@ selected: true }, { name: "Tags" }].map(c => (
                                     <Typography variant="label" className="text-center px-4">
                                         Select a collection or create a new one to start editing
                                     </Typography>
-                                    <Button>
-                                        <PlusIcon/>
+                                    <Button startIcon={<PlusIcon/>}>
                                         Add new collection
                                     </Button>
                                 </div>

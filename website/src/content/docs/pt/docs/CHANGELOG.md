@@ -22,7 +22,7 @@ A tradução está pendente. O conteúdo abaixo está em inglês.
 
 ### Changed
 
-- **A button with a start icon balances icon and label.** The gap is tighter (6px at small and medium) and the label side is padded 4px more than the icon side, at every size; the collection's add button draws its plus at 16px. Before, even padding and an 8px gap left the label pressed against the right edge.
+- **A button with a start icon balances icon and label.** The gap is tighter (6px at small and medium) and the label side is padded 4px more than the icon side, at every size. Every icon in a button is 16px, whatever size it was given, and the panel's and Studio's buttons pass their leading icon as the start icon rather than as a child, so all of them share that spacing. Before, even padding and an 8px gap left the label pressed against the right edge.
 - **The server singleton is called corabase.** `import { corabase } from "@corabase/server"` (or `@corabase/server/functions`), `backend.corabase`, and `{ corabase }` in function and cron contexts. `rebase` is still exported and handed over in every one of those places as the same object, marked deprecated.
 - **The console puts the new name in scope.** `cora console` and `cora console -e` bind `corabase`, keep `rebase` as the same object, and prompt with `corabase>`.
 - **The agent skills are renamed.** The bundle ships `corabase-*` skills (the plugin is `corabase`). `cora skills install` and `cora upgrade` remove the `rebase-*` skill folders an earlier install wrote (only files nobody edited), the install manifest is `.corabase-skills.json` (the old one is read once and removed), and `skill://rebase-<name>/…` still resolves.

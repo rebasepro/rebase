@@ -194,8 +194,7 @@ export function DbCronJobsPanel() {
                             <RefreshCwIcon size={iconSize.small} />
                         </IconButton>
                     </Tooltip>
-                    <Button size="small" color="primary" variant="filled" onClick={openCreate}>
-                        <PlusIcon size={iconSize.small} />
+                    <Button size="small" color="primary" variant="filled" onClick={openCreate} startIcon={<PlusIcon/>}>
                         {t("studio_cron_db_new")}
                     </Button>
                 </div>
@@ -210,8 +209,7 @@ export function DbCronJobsPanel() {
                     <Typography variant="body2" color="secondary">
                         {t("studio_cron_db_empty")}
                     </Typography>
-                    <Button size="small" variant="filled" onClick={openCreate}>
-                        <PlusIcon size={iconSize.small} />
+                    <Button size="small" variant="filled" onClick={openCreate} startIcon={<PlusIcon/>}>
                         {t("studio_cron_db_create")}
                     </Button>
                 </Card>

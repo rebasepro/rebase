@@ -268,8 +268,7 @@ export function WebhooksView() {
                         </IconButton>
                     </Tooltip>
                     {!notOffered && (
-                        <Button size="small" color="primary" variant="filled" onClick={openCreate}>
-                            <PlusIcon size={iconSize.smallest} />
+                        <Button size="small" color="primary" variant="filled" onClick={openCreate} startIcon={<PlusIcon/>}>
                             {t("studio_webhooks_new")}
                         </Button>
                     )}
@@ -293,8 +292,7 @@ export function WebhooksView() {
                         <Typography variant="body2" color="secondary">
                             {t("studio_webhooks_empty")}
                         </Typography>
-                        <Button size="small" variant="filled" onClick={openCreate}>
-                            <PlusIcon size={iconSize.small} />
+                        <Button size="small" variant="filled" onClick={openCreate} startIcon={<PlusIcon/>}>
                             {t("studio_webhooks_create")}
                         </Button>
                     </Card>

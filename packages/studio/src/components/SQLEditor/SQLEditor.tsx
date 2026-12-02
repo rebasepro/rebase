@@ -1804,8 +1804,8 @@ id: String(ra.entityId) })}
                                             size="small"
                                             variant="outlined"
                                             className="text-text-secondary dark:text-text-secondary-dark font-medium mr-2"
+                                            startIcon={<DatabaseIcon className="text-text-disabled dark:text-text-disabled-dark"/>}
                                         >
-                                            <DatabaseIcon size={iconSize.small} className="mr-1.5 text-text-disabled dark:text-text-disabled-dark"/>
                                             <span className="max-w-[160px] truncate">
                                                 {isLoadingConfig
                                                     ? "..."
@@ -1866,8 +1866,8 @@ id: String(ra.entityId) })}
                                         onClick={handleCancelRun}
                                         size="small"
                                         variant="text"
+                                        startIcon={<SquareIcon/>}
                                     >
-                                        <SquareIcon size={iconSize.smallest} className="mr-2"/>
                                         {t("studio_sql_cancel_run")}
                                     </Button>
                                 )}

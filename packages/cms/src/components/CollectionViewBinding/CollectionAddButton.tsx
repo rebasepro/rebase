@@ -57,7 +57,7 @@ export function CollectionAddButton(props: CollectionAddButtonProps) {
         ? <Button
             id={`add_entity_${path}`}
             onClick={onClick}
-            startIcon={<PlusIcon size={iconSize.smallest}/>}
+            startIcon={<PlusIcon/>}
             size="small"
             variant="filled"
             color="primary">

@@ -115,8 +115,8 @@ showDetails: false });
                                          color="neutral"
                                          size="small"
                                          className="mt-3 ml-2"
+                                         startIcon={<RefreshCwIcon/>}
                                          onClick={this.handleReload}>
-                    <RefreshCwIcon size={16}/>
                     Reload
                 </Button>}
             </div>
@@ -183,18 +183,18 @@ showDetails: false });
                             variant="outlined"
                             color="neutral"
                             size="medium"
+                            startIcon={<ArrowLeftIcon/>}
                             onClick={this.handleReset}
                         >
-                            <ArrowLeftIcon size={16}/>
                             Try again
                         </Button>}
                         <Button
                             variant="filled"
                             color="primary"
                             size="medium"
+                            startIcon={<RefreshCwIcon/>}
                             onClick={this.handleReload}
                         >
-                            <RefreshCwIcon size={16}/>
                             Reload page
                         </Button>
                     </div>

@@ -277,18 +277,9 @@ value: "" }])}
                 </div>
 
                 {/* Execute Button */}
-                <Button variant="filled" onClick={execute} disabled={loading} className="w-full">
-                    {loading ? (
-                        <span className="flex items-center gap-2">
-                            <LoaderIcon size={iconSize.small} className="animate-spin" />
-                            Sending…
-                        </span>
-                    ) : (
-                        <span className="flex items-center gap-2">
-                            <SendIcon size={iconSize.small} />
-                            Send Request
-                        </span>
-                    )}
+                <Button variant="filled" onClick={execute} disabled={loading} className="w-full"
+                    startIcon={loading ? <LoaderIcon className="animate-spin"/> : <SendIcon/>}>
+                    {loading ? "Sending…" : "Send Request"}
                 </Button>
 
                 {/* Response */}
@@ -405,8 +396,9 @@ function CustomKeyValueSection({
                     color="primary"
                     onClick={onAdd}
                     className="text-xs p-0 min-h-0"
+                    startIcon={<PlusIcon/>}
                 >
-                    <PlusIcon size={iconSize.small} className="mr-1" /> Add Header
+                    Add Header
                 </Button>
             </div>
             <div className="space-y-2">

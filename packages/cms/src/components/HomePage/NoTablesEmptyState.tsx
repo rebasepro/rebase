@@ -54,8 +54,8 @@ export function NoTablesEmptyState() {
                     target="_blank"
                     rel="noreferrer"
                     variant="outlined"
+                    startIcon={<BookOpenIcon/>}
                 >
-                    <BookOpenIcon size={iconSize.smallest}/>
                     {t("home_no_tables_docs")}
                 </Button>
             </div>

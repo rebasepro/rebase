@@ -21,4 +21,9 @@ describe("Button with a startIcon", () => {
         expect(classes).toContain("px-2");
         expect(classes).not.toContain("pr-3");
     });
+
+    it("draws every icon at 16px, whatever size it was given", () => {
+        render(<Button size="large" startIcon={<svg width="24" height="24"/>}>Add Product</Button>);
+        expect(screen.getByRole("button").className.split(/\s+/)).toContain("[&>svg]:size-4");
+    });
 });

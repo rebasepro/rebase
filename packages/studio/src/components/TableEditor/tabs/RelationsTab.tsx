@@ -5,7 +5,6 @@ import {
     Button,
     cls,
     defaultBorderMixin,
-    iconSize,
     Table,
     TableBody,
     TableCell,
@@ -56,8 +55,7 @@ function ForeignKeyTable({ title, foreignKeys, direction, empty }: {
                                         </TableCell>
                                         <TableCell>
                                             {direction === "outgoing"
-                                                ? <Button size="small" variant="text" onClick={() => navigate(tablesLink(otherKey, "relations"))}>
-                                                    <ArrowRightIcon size={iconSize.smallest}/>
+                                                ? <Button size="small" variant="text" onClick={() => navigate(tablesLink(otherKey, "relations"))} startIcon={<ArrowRightIcon/>}>
                                                     <Typography variant="mono" className="text-xs">{otherLabel}</Typography>
                                                 </Button>
                                                 : <Typography variant="mono" className="text-xs">{fk.toColumns.join(", ")}</Typography>}

@@ -250,8 +250,7 @@ export function TableEditorView() {
                                 <RefreshCwIcon size={iconSize.smallest}/>
                             </IconButton>
                         </Tooltip>
-                        <Button size="small" variant="outlined" onClick={() => setCreateOpen(true)}>
-                            <PlusIcon size={iconSize.smallest}/>
+                        <Button size="small" variant="outlined" onClick={() => setCreateOpen(true)} startIcon={<PlusIcon/>}>
                             {t("studio_api_keys_new")}
                         </Button>
                     </div>
@@ -283,8 +282,7 @@ export function TableEditorView() {
                                 {tables.length === 0 ? t("studio_tables_empty") : t("studio_tables_no_match")}
                             </Typography>
                             {tables.length === 0 && (
-                                <Button size="small" variant="outlined" onClick={() => setCreateOpen(true)}>
-                                    <PlusIcon size={iconSize.small}/>
+                                <Button size="small" variant="outlined" onClick={() => setCreateOpen(true)} startIcon={<PlusIcon/>}>
                                     {t("studio_tables_create_first")}
                                 </Button>
                             )}
@@ -343,8 +341,7 @@ export function TableEditorView() {
                             <Typography variant="h6">{t("studio_tables_intro_title")}</Typography>
                             <Typography variant="body2" color="secondary">{t("studio_tables_intro_body")}</Typography>
                         </div>
-                        <Button variant="filled" color="primary" onClick={() => setCreateOpen(true)}>
-                            <PlusIcon size={iconSize.small}/>
+                        <Button variant="filled" color="primary" onClick={() => setCreateOpen(true)} startIcon={<PlusIcon/>}>
                             {t("studio_tables_new_table")}
                         </Button>
                     </div>
@@ -375,8 +372,7 @@ export function TableEditorView() {
                                 )}
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                                <Button size="small" variant="text" onClick={() => setDdlOpen(true)}>
-                                    <CodeIcon size={iconSize.smallest}/>
+                                <Button size="small" variant="text" onClick={() => setDdlOpen(true)} startIcon={<CodeIcon/>}>
                                     {t("studio_tables_view_sql")}
                                 </Button>
                             </div>
@@ -401,8 +397,7 @@ export function TableEditorView() {
                                 <Alert color="warning" size="small">
                                     <div className="flex items-center justify-between gap-4">
                                         <span>{t("studio_tables_not_served", { reason: t(notServedReasonKey(selectedTable)) })}</span>
-                                        <Button size="small" variant="outlined" onClick={() => void handleEnableAndExpose(selectedTable)}>
-                                            <ShieldIcon size={iconSize.smallest}/>
+                                        <Button size="small" variant="outlined" onClick={() => void handleEnableAndExpose(selectedTable)} startIcon={<ShieldIcon/>}>
                                             {t("studio_tables_enable_and_expose")}
                                         </Button>
                                     </div>

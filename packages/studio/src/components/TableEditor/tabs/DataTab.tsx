@@ -478,8 +478,7 @@ export function DataTab({ table }: DataTabProps) {
                         </div>
                     )}
                     {writable && selectedRows.length > 0 && (
-                        <Button size="small" variant="outlined" color="error" onClick={() => setConfirmDelete(selectedRows)}>
-                            <Trash2Icon size={iconSize.smallest}/>
+                        <Button size="small" variant="outlined" color="error" onClick={() => setConfirmDelete(selectedRows)} startIcon={<Trash2Icon/>}>
                             {t("studio_tables_delete_selected", { count: selectedRows.length })}
                         </Button>
                     )}
@@ -503,8 +502,7 @@ export function DataTab({ table }: DataTabProps) {
                         </Tooltip>
                     )}
                     {writable && (
-                        <Button size="small" color="primary" variant="filled" onClick={() => setRowDialog({ mode: "insert" })}>
-                            <PlusIcon size={iconSize.smallest}/>
+                        <Button size="small" color="primary" variant="filled" onClick={() => setRowDialog({ mode: "insert" })} startIcon={<PlusIcon/>}>
                             {t("studio_tables_add_row")}
                         </Button>
                     )}
@@ -538,8 +536,7 @@ export function DataTab({ table }: DataTabProps) {
                                 {filters.length > 0 ? t("studio_tables_no_matching_rows") : t("studio_tables_no_rows", { name: table.name })}
                             </Typography>
                             {writable && filters.length === 0 && (
-                                <Button size="small" variant="outlined" onClick={() => setRowDialog({ mode: "insert" })}>
-                                    <PlusIcon size={iconSize.small}/>
+                                <Button size="small" variant="outlined" onClick={() => setRowDialog({ mode: "insert" })} startIcon={<PlusIcon/>}>
                                     {t("studio_tables_insert_first_row")}
                                 </Button>
                             )}
@@ -688,8 +685,7 @@ function FilterBar({ columns, filters, onChange }: {
                 onOpenChange={setOpen}
                 align="start"
                 trigger={
-                    <Button size="small" variant="text">
-                        <FilterIcon size={iconSize.smallest}/>
+                    <Button size="small" variant="text" startIcon={<FilterIcon/>}>
                         {t("studio_tables_add_filter")}
                     </Button>
                 }
@@ -920,8 +916,7 @@ function ImportDialog({ table, columns, onClose, onImported }: {
             <DialogTitle>{t("studio_tables_import_into", { name: table.name })}</DialogTitle>
             <DialogContent className="flex flex-col gap-3">
                 <Typography variant="body2" color="secondary">{t("studio_tables_import_help")}</Typography>
-                <Button variant="outlined" component="label" className="self-start">
-                    <UploadIcon size={iconSize.smallest}/>
+                <Button variant="outlined" component="label" className="self-start" startIcon={<UploadIcon/>}>
                     {fileName ?? t("studio_tables_import_choose")}
                     <input type="file" accept=".csv,text/csv" className="hidden"
                         onChange={(event) => {

@@ -1369,12 +1369,10 @@ message: e instanceof Error ? e.message : String(e) });
                         {t("studio_storage_empty")}
                     </Typography>
                     <div className="flex items-center gap-2">
-                        <Button size="small" variant="outlined" onClick={openNewFolder}>
-                            <FolderPlusIcon size={iconSize.smallest}/>
+                        <Button size="small" variant="outlined" onClick={openNewFolder} startIcon={<FolderPlusIcon/>}>
                             {t("studio_storage_new_folder")}
                         </Button>
-                        <Button size="small" variant="outlined" onClick={() => setUploadDialogOpen(true)}>
-                            <UploadCloudIcon size={iconSize.smallest}/>
+                        <Button size="small" variant="outlined" onClick={() => setUploadDialogOpen(true)} startIcon={<UploadCloudIcon/>}>
                             {t("studio_storage_upload_files")}
                         </Button>
                     </div>
@@ -1829,8 +1827,8 @@ message: e instanceof Error ? e.message : String(e) });
                                                     setDeleteDialogTarget("selection");
                                                     setDeleteDialogOpen(true);
                                                 }}
+                                                startIcon={<Trash2Icon/>}
                                             >
-                                                <Trash2Icon size={iconSize.smallest}/>
                                                 {t("studio_storage_delete")}
                                             </Button>
                                             <Button size="small" variant="text" onClick={clearSelection}>
@@ -1840,12 +1838,10 @@ message: e instanceof Error ? e.message : String(e) });
                                     )}
                                 </div>
                                 <div className="flex items-center gap-2 shrink-0">
-                                    <Button size="small" variant="outlined" onClick={openNewFolder}>
-                                        <FolderPlusIcon size={iconSize.smallest}/>
+                                    <Button size="small" variant="outlined" onClick={openNewFolder} startIcon={<FolderPlusIcon/>}>
                                         {t("studio_storage_new_folder")}
                                     </Button>
-                                    <Button size="small" color="primary" variant="filled" onClick={() => setUploadDialogOpen(true)}>
-                                        <UploadCloudIcon size={iconSize.smallest}/>
+                                    <Button size="small" color="primary" variant="filled" onClick={() => setUploadDialogOpen(true)} startIcon={<UploadCloudIcon/>}>
                                         {t("studio_storage_upload")}
                                     </Button>
                                 </div>

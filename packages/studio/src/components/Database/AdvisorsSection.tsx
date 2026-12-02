@@ -178,20 +178,17 @@ export function AdvisorsSection({ onCount }: { onCount?: (count: number) => void
                                         {finding.remediationSql && <SqlBlock sql={finding.remediationSql}/>}
                                         <div className="flex items-center gap-2 flex-wrap">
                                             {finding.remediationSql && (
-                                                <Button size="small" onClick={() => navigate(sqlDraftLink(finding.remediationSql ?? ""))}>
-                                                    <TerminalIcon size={iconSize.smallest}/>
+                                                <Button size="small" onClick={() => navigate(sqlDraftLink(finding.remediationSql ?? ""))} startIcon={<TerminalIcon/>}>
                                                     {t("studio_database_open_in_sql")}
                                                 </Button>
                                             )}
                                             {finding.table && (
-                                                <Button size="small" variant="text" onClick={() => navigate(tableLink(finding.table ?? ""))}>
-                                                    <TableIcon size={iconSize.smallest}/>
+                                                <Button size="small" variant="text" onClick={() => navigate(tableLink(finding.table ?? ""))} startIcon={<TableIcon/>}>
                                                     {t("studio_database_open_table", { table: finding.table })}
                                                 </Button>
                                             )}
                                             {finding.docs && (
-                                                <Button size="small" variant="text" component="a" href={finding.docs} target="_blank" rel="noreferrer">
-                                                    <ExternalLinkIcon size={iconSize.smallest}/>
+                                                <Button size="small" variant="text" component="a" href={finding.docs} target="_blank" rel="noreferrer" startIcon={<ExternalLinkIcon/>}>
                                                     {t("studio_database_docs")}
                                                 </Button>
                                             )}

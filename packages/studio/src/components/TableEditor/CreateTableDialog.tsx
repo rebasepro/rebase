@@ -147,8 +147,8 @@ export function CreateTableDialog({ open, onOpenChange, schema, onCreated }: {
                     <div className="flex items-center justify-between">
                         <Typography variant="subtitle2">{t("studio_columns")}</Typography>
                         <Button size="small" variant="outlined"
-                            onClick={() => setColumns(prev => [...prev, { name: "", type: "text", primaryKey: false, nullable: true, unique: false, defaultExpr: "" }])}>
-                            <PlusIcon size={iconSize.small}/>
+                            onClick={() => setColumns(prev => [...prev, { name: "", type: "text", primaryKey: false, nullable: true, unique: false, defaultExpr: "" }])}
+                            startIcon={<PlusIcon/>}>
                             {t("studio_tables_add_column")}
                         </Button>
                     </div>

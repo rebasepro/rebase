@@ -217,8 +217,7 @@ export function RolesView() {
                             <RefreshCwIcon size={iconSize.smallest} />
                         </IconButton>
                     </Tooltip>
-                    <Button size="small" color="primary" variant="filled" onClick={openCreateRole}>
-                        <PlusIcon size={iconSize.smallest} />
+                    <Button size="small" color="primary" variant="filled" onClick={openCreateRole} startIcon={<PlusIcon/>}>
                         {t("studio_users_new_role")}
                     </Button>
                 </div>
@@ -236,8 +235,7 @@ export function RolesView() {
                                 <Typography variant="body2" color="secondary">
                                     {t("studio_users_roles_empty")}
                                 </Typography>
-                                <Button size="small" variant="filled" onClick={openCreateRole}>
-                                    <PlusIcon size={iconSize.small} />
+                                <Button size="small" variant="filled" onClick={openCreateRole} startIcon={<PlusIcon/>}>
                                     {t("studio_users_new_role")}
                                 </Button>
                             </Card>

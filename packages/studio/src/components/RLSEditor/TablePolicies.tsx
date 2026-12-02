@@ -441,8 +441,7 @@ export function TablePolicies({ schemaName, tableName, rlsEnabled, policies, isJ
                     >
                         {rlsEnabled ? t("studio_rls_disable_rls") : t("studio_rls_enable_rls")}
                     </Button>
-                    <Button size="small" color="primary" variant="filled" onClick={() => setEditingPolicy("new")}>
-                        <PlusIcon size={iconSize.smallest} />
+                    <Button size="small" color="primary" variant="filled" onClick={() => setEditingPolicy("new")} startIcon={<PlusIcon/>}>
                         {t("studio_rls_create_policy")}
                     </Button>
                 </div>

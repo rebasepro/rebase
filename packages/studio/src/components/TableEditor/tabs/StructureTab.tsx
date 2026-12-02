@@ -128,8 +128,7 @@ CREATE TRIGGER ${table.name}_before_update
                 <SectionHeader
                     title={t("studio_tables_columns_heading", { count: columns.length })}
                     action={!isView && (
-                        <Button size="small" variant="outlined" onClick={() => setColumnDialog({ mode: "add" })}>
-                            <PlusIcon size={iconSize.smallest}/>
+                        <Button size="small" variant="outlined" onClick={() => setColumnDialog({ mode: "add" })} startIcon={<PlusIcon/>}>
                             {t("studio_tables_add_column")}
                         </Button>
                     )}
@@ -201,8 +200,7 @@ CREATE TRIGGER ${table.name}_before_update
                 <SectionHeader
                     title={t("studio_tables_indexes_heading", { count: details?.indexes.length ?? table.indexes.length })}
                     action={table.kind === "table" && (
-                        <Button size="small" variant="outlined" onClick={() => setIndexOpen(true)}>
-                            <PlusIcon size={iconSize.smallest}/>
+                        <Button size="small" variant="outlined" onClick={() => setIndexOpen(true)} startIcon={<PlusIcon/>}>
                             {t("studio_tables_add_index")}
                         </Button>
                     )}
@@ -258,8 +256,7 @@ CREATE TRIGGER ${table.name}_before_update
                     <SectionHeader
                         title={t("studio_tables_constraints_heading", { count: constraints.length })}
                         action={
-                            <Button size="small" variant="outlined" onClick={() => setConstraintOpen(true)}>
-                                <PlusIcon size={iconSize.smallest}/>
+                            <Button size="small" variant="outlined" onClick={() => setConstraintOpen(true)} startIcon={<PlusIcon/>}>
                                 {t("studio_tables_add_constraint")}
                             </Button>
                         }
@@ -314,8 +311,7 @@ CREATE TRIGGER ${table.name}_before_update
                     <SectionHeader
                         title={t("studio_tables_triggers_heading", { count: details.triggers.length })}
                         action={
-                            <Button size="small" variant="outlined" onClick={() => navigate(sqlDraftLink(triggerTemplate))}>
-                                <PlusIcon size={iconSize.smallest}/>
+                            <Button size="small" variant="outlined" onClick={() => navigate(sqlDraftLink(triggerTemplate))} startIcon={<PlusIcon/>}>
                                 {t("studio_tables_new_trigger")}
                             </Button>
                         }

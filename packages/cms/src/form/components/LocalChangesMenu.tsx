@@ -94,8 +94,8 @@ export function LocalChangesMenu<M extends Record<string, unknown>>({
                             "font-semibold text-xs rounded-full px-4 py-1 bg-yellow-200 dark:bg-yellow-900 hover:bg-yellow-300 dark:hover:bg-yellow-800 text-yellow-800 dark:text-yellow-200"
                         }
                         onClick={handleOpenMenu}
+                        startIcon={<AlertTriangleIcon className="text-yellow-600 dark:text-yellow-400"/>}
                     >
-                        <AlertTriangleIcon size={iconSize.smallest} className={"mr-1 text-yellow-600 dark:text-yellow-400"}/>
                         {t("unsaved_local_changes")}
                         <ChevronDownIcon size={iconSize.smallest}/>
                     </Button>

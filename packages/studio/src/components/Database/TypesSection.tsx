@@ -138,8 +138,7 @@ export function TypesSection() {
                                 {type.protected ? (
                                     <LockIcon size={iconSize.smallest} className="text-text-disabled dark:text-text-disabled-dark" aria-label={t("studio_database_protected")}/>
                                 ) : type.kind === "enum" && (
-                                    <Button size="small" onClick={() => openAdd(type)}>
-                                        <PlusIcon size={iconSize.smallest}/>
+                                    <Button size="small" onClick={() => openAdd(type)} startIcon={<PlusIcon/>}>
                                         {t("studio_database_types_add_value")}
                                     </Button>
                                 )}

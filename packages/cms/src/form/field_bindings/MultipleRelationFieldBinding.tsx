@@ -141,8 +141,8 @@ export function MultipleRelationFieldBinding({
                 variant="text"
                 color="primary"
                 disabled={disabled || isSubmitting}
-                onClick={onEntryClick}>
-                <PencilIcon size={16}/>
+                onClick={onEntryClick}
+                startIcon={<PencilIcon/>}>
                 {t("edit_name", { name: property.name ?? propertyKey })}
             </Button>
         </div>}

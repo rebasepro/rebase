@@ -135,8 +135,8 @@ export function ArrayOfReferencesFieldBinding({
                 className="ml-3.5 my-4 justify-center text-left"
                 variant="text"
                 disabled={disabled || isSubmitting}
-                onClick={onEntryClick}>
-                <PencilIcon size={16}/>
+                onClick={onEntryClick}
+                startIcon={<PencilIcon/>}>
                 {t("edit_name", { name: property.name ?? propertyKey })}
             </Button>
         </div>}

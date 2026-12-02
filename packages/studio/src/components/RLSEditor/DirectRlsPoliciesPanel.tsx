@@ -237,8 +237,7 @@ export function DirectRlsPoliciesPanel() {
                                     {selected.rlsEnabled ? t("studio_rls_enabled") : t("studio_rls_disabled")}
                                 </Chip>
                             </div>
-                            <Button size="small" color="primary" variant="filled" onClick={() => setDialogOpen(true)}>
-                                <PlusIcon size={iconSize.smallest} />
+                            <Button size="small" color="primary" variant="filled" onClick={() => setDialogOpen(true)} startIcon={<PlusIcon/>}>
                                 {t("studio_new_policy")}
                             </Button>
                         </div>
@@ -257,8 +256,7 @@ export function DirectRlsPoliciesPanel() {
                                 <Typography variant="body2" color="secondary">
                                     {t("studio_rls_direct_no_policies", { name: selected.name })}
                                 </Typography>
-                                <Button size="small" color="primary" variant="filled" onClick={() => setDialogOpen(true)}>
-                                    <PlusIcon size={iconSize.small} />
+                                <Button size="small" color="primary" variant="filled" onClick={() => setDialogOpen(true)} startIcon={<PlusIcon/>}>
                                     {t("studio_rls_direct_add_first_policy")}
                                 </Button>
                             </Card>
