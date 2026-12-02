@@ -5,6 +5,7 @@ import { IconForView, useApiConfig, useNavigationGroupLabel, useCorabaseContext,
 import { useNavigate } from "react-router";
 import { useStudioBreadcrumbs, SchemaDriftBanner } from "@corabase/app";
 import { isRecord, useAdminFetch } from "../utils/adminFetch";
+import { adoptLegacyStoredValue } from "@corabase/utils";
 
 interface LiveSchemaStats {
     tables: number;
@@ -89,11 +90,12 @@ tools: byGroup.get(label)! }));
 
 /* ═══════════════════════════════════════════════════════════════ */
 
-const COLLAPSED_STORAGE_KEY = "rebase-studio-home-collapsed";
+const COLLAPSED_STORAGE_KEY = "corabase-studio-home-collapsed";
 
 function useStudioCollapsedGroups(groupNames: string[]) {
     const [collapsed, setCollapsed] = useState<Set<string>>(() => {
         try {
+            adoptLegacyStoredValue(COLLAPSED_STORAGE_KEY, localStorage);
             const stored = localStorage.getItem(COLLAPSED_STORAGE_KEY);
             return stored ? new Set(JSON.parse(stored)) : new Set<string>();
         } catch {

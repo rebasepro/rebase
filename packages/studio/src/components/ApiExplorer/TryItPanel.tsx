@@ -18,6 +18,7 @@ import { AuthSimulationSelector } from "../AuthSimulationSelector";
 import { useRunAsUsers } from "../useRunAsUsers";
 import type { ParsedEndpoint } from "./types";
 import { impersonationHeaders, type User } from "@corabase/types";
+import { adoptLegacyStoredValue } from "@corabase/utils";
 
 interface TryItPanelProps {
     endpoint: ParsedEndpoint;
@@ -46,23 +47,23 @@ export function TryItPanel({ endpoint, apiUrl, getAuthToken, user, basePath = ""
     const { t } = useTranslation();
     const capabilities = useStudioCapabilities();
     const serviceIdentity = capabilities.requestIdentity !== undefined;
-    const storageKey = `rebase_apiexplorer_${endpoint.method}_${endpoint.path}`;
+    const storageKey = `corabase_apiexplorer_${endpoint.method}_${endpoint.path}`;
 
     const [pathParams, setPathParams] = useState<Record<string, string>>(() => {
-        try { const v = localStorage.getItem(`${storageKey}_path`); if (v) return JSON.parse(v); } catch { /* ignore */ }
+        try { adoptLegacyStoredValue(`${storageKey}_path`, localStorage); const v = localStorage.getItem(`${storageKey}_path`); if (v) return JSON.parse(v); } catch { /* ignore */ }
         return {};
     });
     const [queryParams, setQueryParams] = useState<Record<string, string>>(() => {
-        try { const v = localStorage.getItem(`${storageKey}_query`); if (v) return JSON.parse(v); } catch { /* ignore */ }
+        try { adoptLegacyStoredValue(`${storageKey}_query`, localStorage); const v = localStorage.getItem(`${storageKey}_query`); if (v) return JSON.parse(v); } catch { /* ignore */ }
         return {};
     });
     const [customHeaders, setCustomHeaders] = useState<Array<{ key: string; value: string }>>(() => {
-        try { const v = localStorage.getItem(`${storageKey}_headers`); if (v) return JSON.parse(v); } catch { /* ignore */ }
+        try { adoptLegacyStoredValue(`${storageKey}_headers`, localStorage); const v = localStorage.getItem(`${storageKey}_headers`); if (v) return JSON.parse(v); } catch { /* ignore */ }
         // None until the caller adds one: every header here is sent.
         return [];
     });
     const [body, setBody] = useState(() => {
-        try { const v = localStorage.getItem(`${storageKey}_body`); if (v) return JSON.parse(v); } catch { /* ignore */ }
+        try { adoptLegacyStoredValue(`${storageKey}_body`, localStorage); const v = localStorage.getItem(`${storageKey}_body`); if (v) return JSON.parse(v); } catch { /* ignore */ }
         return buildBodyTemplate(endpoint);
     });
     const [response, setResponse] = useState<{ status: number; statusText: string; body: string; time: number } | null>(

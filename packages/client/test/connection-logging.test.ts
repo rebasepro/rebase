@@ -9,15 +9,16 @@ import { FaultServer } from "./support/fault-socket";
  * "WebSocket auto-authenticated" with `console.debug` on every page load, so a
  * public site printed them to each visitor's console — noise, and the name of
  * its backend. They are written now only with `debug: true`, or when one
- * browser asks with `localStorage.rebase_debug`, or with
- * `globalThis.__REBASE_DEBUG__`. Warnings and errors are not affected.
+ * browser asks with `localStorage.corabase_debug`, or with
+ * `globalThis.__CORABASE_DEBUG__` (or either's name from before the rename).
+ * Warnings and errors are not affected.
  *
  * The suite runs in Node; each test stands in for a browser by defining
  * `window`, `localStorage` and `WebSocket` on `globalThis`, the globals the
  * client reads.
  */
 
-const GLOBALS = ["window", "localStorage", "WebSocket", "__REBASE_DEBUG__"] as const;
+const GLOBALS = ["window", "localStorage", "WebSocket", "__CORABASE_DEBUG__", "__REBASE_DEBUG__"] as const;
 let saved: Map<string, PropertyDescriptor | undefined>;
 let clients: { close: () => void }[] = [];
 
@@ -102,14 +103,14 @@ describe("connection logging", () => {
         expect(log).not.toHaveBeenCalled();
     });
 
-    it("`localStorage.rebase_debug` turns it on in one browser, with no code change", async () => {
-        defineGlobal("localStorage", storageWith({ rebase_debug: "1" }));
+    it.each(["corabase_debug", "rebase_debug"])("`localStorage.%s` turns it on in one browser, with no code change", async (key) => {
+        defineGlobal("localStorage", storageWith({ [key]: "1" }));
         await connectSignInAndRedial();
         expect(debugLines(debug)).toContain("Connected to PostgreSQL backend");
     });
 
-    it("any other `rebase_debug` value leaves it off", async () => {
-        defineGlobal("localStorage", storageWith({ rebase_debug: "0" }));
+    it("any other `corabase_debug` value leaves it off", async () => {
+        defineGlobal("localStorage", storageWith({ corabase_debug: "0" }));
         await connectSignInAndRedial();
         expect(debug).not.toHaveBeenCalled();
     });
@@ -124,8 +125,8 @@ describe("connection logging", () => {
         expect(debug).not.toHaveBeenCalled();
     });
 
-    it("`globalThis.__REBASE_DEBUG__` turns it on", async () => {
-        defineGlobal("__REBASE_DEBUG__", true);
+    it.each(["__CORABASE_DEBUG__", "__REBASE_DEBUG__"] as const)("`globalThis.%s` turns it on", async (name) => {
+        defineGlobal(name, true);
         await connectSignInAndRedial();
         expect(debugLines(debug)).toContain("WebSocket auto-authenticated");
     });

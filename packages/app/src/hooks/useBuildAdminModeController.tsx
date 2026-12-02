@@ -18,13 +18,13 @@ export function useBuildAdminModeController(): AdminModeController {
     // reason, rather than being cast to a mode: the union used to carry a third
     // value, `"settings"`, that nothing set and nothing read, and a cast is how
     // a value outside the union reaches state in the first place.
-    const stored = readStoredString("rebase-admin-mode");
+    const stored = readStoredString("corabase-admin-mode");
     const migrated = stored === "content" ? "cms" : stored;
     const savedMode = migrated === "cms" || migrated === "studio" ? migrated : null;
     const [mode, setMode] = useState<"cms" | "studio">(savedMode ?? "cms");
 
     const setModeInternal = useCallback((newMode: "cms" | "studio") => {
-        writeStoredString("rebase-admin-mode", newMode);
+        writeStoredString("corabase-admin-mode", newMode);
         setMode(newMode);
     }, []);
 

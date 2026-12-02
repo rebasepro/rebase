@@ -31,6 +31,7 @@ export const RLS_TABLE_PARAM = "table";
 // Re-exported for the components that used to import it from here.
 export type { PostgresPolicy } from "@corabase/types";
 import type { PostgresPolicy } from "@corabase/types";
+import { adoptLegacyStoredValue } from "@corabase/utils";
 
 interface TableRLSStatus {
     schemaName: string;
@@ -172,7 +173,8 @@ const RLSEditorInspector = ({ apiUrl: _apiUrl = "" }: { apiUrl?: string }) => {
 
     const [sidebarSize, setSidebarSize] = useState(() => {
         try {
-            const saved = localStorage.getItem("rebase_rls_editor_sidebar_size");
+            adoptLegacyStoredValue("corabase_rls_editor_sidebar_size", localStorage);
+            const saved = localStorage.getItem("corabase_rls_editor_sidebar_size");
             return saved !== null ? parseFloat(saved) : 20;
         } catch (e) {
             return 20;
@@ -190,7 +192,7 @@ const RLSEditorInspector = ({ apiUrl: _apiUrl = "" }: { apiUrl?: string }) => {
 
     useEffect(() => {
         try {
-            localStorage.setItem("rebase_rls_editor_sidebar_size", sidebarSize.toString());
+            localStorage.setItem("corabase_rls_editor_sidebar_size", sidebarSize.toString());
         } catch (e) { /* ignore */ }
     }, [sidebarSize]);
 

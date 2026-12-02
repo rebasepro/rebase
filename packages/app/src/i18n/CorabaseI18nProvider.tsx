@@ -6,8 +6,9 @@ import { en } from "../locales/en";
 import { CorabaseTranslations } from "@corabase/cms-types";
 import { readStoredString, writeStoredString } from "../util/local_storage";
 import { useTranslation } from "../hooks/useTranslation";
+import { warnDeprecated } from "@corabase/common";
 
-const CORABASE_NS = "rebase_core";
+const CORABASE_NS = "corabase_core";
 
 /**
  * The translations Corabase ships besides English, each its own chunk.
@@ -39,7 +40,7 @@ const LOCALE_LOADERS: Partial<Record<string, () => Promise<CorabaseTranslations>
  */
 const loadedTables: Record<string, CorabaseTranslations> = { en };
 
-export const CORABASE_LOCALE_STORAGE_KEY = "rebase_locale";
+export const CORABASE_LOCALE_STORAGE_KEY = "corabase_locale";
 
 /**
  * Every language the admin can be shown in: English, the ones Corabase ships,
@@ -272,13 +273,36 @@ function overridesFor(
     language: string
 ): TranslationTable | undefined | Promise<TranslationTable> {
     const entry = translations?.[language];
-    if (typeof entry !== "function") return entry;
+    if (typeof entry !== "function") return entry && withRenamedKeys(entry);
     const resolved = resolvedLoaders.get(entry);
     if (resolved) return resolved;
     return loadChunk(entry).then(table => {
-        resolvedLoaders.set(entry, table);
-        return table;
+        const renamed = withRenamedKeys(table);
+        resolvedLoaders.set(entry, renamed);
+        return renamed;
     });
+}
+
+/** Translation keys renamed since they shipped: the old key, and the key it is now. */
+const RENAMED_TRANSLATION_KEYS = [
+    ["studio_policy_help_role_rebase_user", "studio_policy_help_role_cora_user"]
+] as const;
+
+/**
+ * `table` with each override written under a renamed key's old name carried to
+ * its new one (unless the new one is set too), warning once per key. The same
+ * object when there is nothing to carry.
+ */
+function withRenamedKeys(table: TranslationTable): TranslationTable {
+    let renamed: TranslationTable | undefined;
+    for (const [from, to] of RENAMED_TRANSLATION_KEYS) {
+        const value = table[from];
+        if (value === undefined) continue;
+        warnDeprecated(`translations.${from}`, `The translation key "${from}" is renamed to "${to}"; the override is applied there.`);
+        if (table[to] !== undefined) continue;
+        renamed = { ...(renamed ?? table), [to]: value };
+    }
+    return renamed ?? table;
 }
 
 /** The overrides for a language if they are in hand — a loader not resolved yet has none. */

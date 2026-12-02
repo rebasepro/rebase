@@ -24,6 +24,8 @@
  * appearance instead of a blank page.
  */
 
+import { adoptLegacyStoredValue } from "@corabase/utils";
+
 /** The Storage object, or null when it is absent, blocked, or not usable. */
 function usableStorage(): Storage | null {
     try {
@@ -38,10 +40,16 @@ function usableStorage(): Storage | null {
     }
 }
 
-/** The stored string for `key`, or null if it is unset or unreadable. */
+/**
+ * The stored string for `key`, or null if it is unset or unreadable. A value
+ * kept under the key's name from before the rename to Corabase (`rebase_…`
+ * for `corabase_…`) is moved to the key first.
+ */
 export function readStoredString(key: string): string | null {
     try {
-        return usableStorage()?.getItem(key) ?? null;
+        const storage = usableStorage();
+        if (storage) adoptLegacyStoredValue(key, storage);
+        return storage?.getItem(key) ?? null;
     } catch {
         return null;
     }

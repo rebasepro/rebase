@@ -259,6 +259,12 @@ export class MemoryOfflineStore implements OfflineStore {
 
 // ─── IndexedDB ───────────────────────────────────────────────────────────────
 
+/**
+ * The database's name, frozen from before the rename to Corabase: it holds
+ * the writes queued while offline, and a tab still running an older build
+ * reads and syncs that same queue. A database under a new name would strand
+ * those writes, or have two tabs replay them.
+ */
 const IDB_NAME = "rebase-offline";
 /**
  * The layout of the database, bumped whenever a store's contents change shape.

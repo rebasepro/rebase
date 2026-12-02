@@ -90,7 +90,7 @@ describe("SplitListView — on the kit's SplitView", () => {
         act(() => {
             fireEvent.keyDown(screen.getByRole("separator"), { key: "ArrowRight" });
         });
-        expect(Number(localStorage.getItem("rebase_split_list_panel_size_products"))).toBeGreaterThan(22);
+        expect(Number(localStorage.getItem("corabase_split_list_panel_size_products"))).toBeGreaterThan(22);
     });
 
     it("moves to the next record on j", () => {

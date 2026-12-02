@@ -453,7 +453,7 @@ describe("running right after an edit", () => {
         editThen("select 'fresh'", () => run.click());
 
         await waitFor(() => expect(sent()).toHaveLength(1));
-        await waitFor(() => expect(JSON.parse(localStorage.getItem("rebase_sql_history_default") ?? "[]")).toEqual(["select 'fresh'"]));
+        await waitFor(() => expect(JSON.parse(localStorage.getItem("corabase_sql_history_default") ?? "[]")).toEqual(["select 'fresh'"]));
     });
 
     it("explains the text the editor holds", async () => {
@@ -486,13 +486,13 @@ describe("running right after an edit", () => {
  */
 describe("a stored active tab that names no tab", () => {
     it("opens the first tab and keeps what is typed in it", async () => {
-        localStorage.setItem("rebase_sql_tabs_default", JSON.stringify([{ id: "1", name: "Query 1", sql: "SELECT 'stored'" }]));
-        localStorage.setItem("rebase_sql_active_tab_default", "gone");
+        localStorage.setItem("corabase_sql_tabs_default", JSON.stringify([{ id: "1", name: "Query 1", sql: "SELECT 'stored'" }]));
+        localStorage.setItem("corabase_sql_active_tab_default", "gone");
         render(<SQLEditor/>);
 
         await typeSql("SELECT 'typed'");
 
         expect((screen.getByLabelText("SQL") as HTMLTextAreaElement).value).toBe("SELECT 'typed'");
-        await waitFor(() => expect(JSON.parse(localStorage.getItem("rebase_sql_tabs_default") ?? "[]")[0].sql).toBe("SELECT 'typed'"));
+        await waitFor(() => expect(JSON.parse(localStorage.getItem("corabase_sql_tabs_default") ?? "[]")[0].sql).toBe("SELECT 'typed'"));
     });
 });

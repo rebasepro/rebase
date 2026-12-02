@@ -37,7 +37,7 @@ function isStoredSnippet(value: unknown): value is Snippet {
  * uploaded on the next visit.
  */
 export function useSqlSnippets(projectPrefix: string, remote: SqlSnippetRemote | undefined) {
-    const storageKey = `rebase_sql_snippets_${projectPrefix}`;
+    const storageKey = `corabase_sql_snippets_${projectPrefix}`;
     const [serverSnippets, setServerSnippets] = useState<Snippet[]>([]);
     const [localSnippets, setLocalSnippets] = useState<Snippet[]>([]);
     const [storage, setStorage] = useState<SnippetStorage>(remote ? "loading" : "local");

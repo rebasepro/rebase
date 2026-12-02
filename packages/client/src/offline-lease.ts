@@ -88,7 +88,7 @@ export function browserLeaseStorage(): LeaseStorage | undefined {
         if (typeof window === "undefined" || typeof localStorage === "undefined") return undefined;
         const storage: LeaseStorage = localStorage;
         // Safari in some private modes exposes the object and throws on write.
-        const probe = "rebase-lease-probe";
+        const probe = "corabase-lease-probe";
         storage.setItem(probe, "1");
         storage.removeItem(probe);
         return storage;

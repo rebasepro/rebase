@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, useMemo } from "react";
+import { adoptLegacyStoredValue } from "@corabase/utils";
 
-const STORAGE_KEY_PREFIX = "rebase-collapsed-groups";
+const STORAGE_KEY_PREFIX = "corabase-collapsed-groups";
 
 /**
  * Custom hook for managing collapsed/expanded state of navigation groups
@@ -24,6 +25,7 @@ export function useCollapsedGroups(
     // Load collapsed groups from localStorage on mount
     const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>(() => {
         try {
+            adoptLegacyStoredValue(storageKey, localStorage);
             const stored = localStorage.getItem(storageKey);
             return stored ? JSON.parse(stored) : {};
         } catch {

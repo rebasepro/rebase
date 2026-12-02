@@ -1172,7 +1172,7 @@ export const hi: CorabaseTranslations = {
     studio_policy_help_step2_title: "2. लक्षित भूमिकाएँ",
     studio_policy_help_step2_desc: "वे डेटाबेस रोल चुनें जिन पर पॉलिसी लागू होती है। हर API अनुरोध एक ही रोल से चलता है, साइन इन हो या नहीं, इसलिए कॉल करने वाला कौन है यह USING एक्सप्रेशन में जाता है:",
     studio_policy_help_role_public: "हर रोल, यानी हर अनुरोध। टेम्पलेट और Corabase की अपनी पॉलिसियाँ इसी को लक्षित करती हैं।",
-    studio_policy_help_role_rebase_user: "वह रोल जिससे API अनुरोध चलते हैं। यह public से केवल उन कनेक्शनों के लिए अलग है जो सीधे किसी दूसरे रोल से बनाए जाते हैं।",
+    studio_policy_help_role_cora_user: "वह रोल जिससे API अनुरोध चलते हैं। यह public से केवल उन कनेक्शनों के लिए अलग है जो सीधे किसी दूसरे रोल से बनाए जाते हैं।",
     studio_policy_help_roles_not_users: "साइन-इन उपयोगकर्ता, गुमनाम विज़िटर और एडमिन यहाँ डेटाबेस रोल नहीं हैं। public चुनें और एक्सप्रेशन में cora.uid() या cora.roles() जाँचें, जैसा टेम्पलेट करते हैं।",
     studio_policy_help_step3_title: "3. USING एक्सप्रेशन",
     studio_policy_help_step3_desc: "एक SQL शर्त जो सत्य होने पर ही मौजूदा पंक्तियाँ दिखती या बदली जा सकती हैं (SELECT, UPDATE, DELETE)।",

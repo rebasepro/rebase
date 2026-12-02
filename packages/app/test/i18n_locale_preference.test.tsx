@@ -14,7 +14,7 @@ import { CORABASE_LOCALE_STORAGE_KEY, CorabaseI18nProvider } from "../src/i18n/C
 const seen: { current?: { language: string; changeLanguage: (lng: string) => Promise<unknown> } } = {};
 
 function Probe() {
-    const { t, i18n } = useTranslation("rebase_core");
+    const { t, i18n } = useTranslation("corabase_core");
     seen.current = i18n;
     return <span data-testid="probe">{`${i18n.language}:${t("save")}`}</span>;
 }
@@ -71,6 +71,14 @@ describe("CorabaseI18nProvider and the locale prop", () => {
         const reloaded = renderWithLocale("de");
         expect(await reloaded.find()).toBe("fr:Enregistrer");
     });
+
+    it("keeps a language the user picked before the rename, stored as rebase_locale", async () => {
+        window.localStorage.setItem("rebase_locale", "fr");
+        const view = renderWithLocale("de");
+        expect(await view.find()).toBe("fr:Enregistrer");
+        expect(window.localStorage.getItem(CORABASE_LOCALE_STORAGE_KEY)).toBe("fr");
+        expect(window.localStorage.getItem("rebase_locale")).toBeNull();
+    });
 });
 
 /**
@@ -90,7 +98,7 @@ describe("CorabaseI18nProvider loads a translation before it shows it", () => {
         window.localStorage.setItem(CORABASE_LOCALE_STORAGE_KEY, "de");
         const painted: string[] = [];
         function Recorder() {
-            const { t, i18n } = useTranslation("rebase_core");
+            const { t, i18n } = useTranslation("corabase_core");
             painted.push(`${i18n.language}:${t("save")}`);
             return null;
         }
@@ -169,7 +177,7 @@ describe("CorabaseI18nProvider and translations given as loaders", () => {
         window.localStorage.setItem(CORABASE_LOCALE_STORAGE_KEY, "es");
         const painted: string[] = [];
         function Recorder() {
-            const { t, i18n } = useTranslation("rebase_core");
+            const { t, i18n } = useTranslation("corabase_core");
             painted.push(`${i18n.language}:${t("save")}`);
             return null;
         }

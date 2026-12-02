@@ -202,7 +202,7 @@ describe("snippets the project keeps", () => {
         return { remote, stored };
     }
     const local = (id: string, name: string): Snippet => ({ id, name, sql: `SELECT '${name}'`, createdAt: 1 });
-    const key = "rebase_sql_snippets_default";
+    const key = "corabase_sql_snippets_default";
 
     it("uploads the snippets this browser kept once, and keeps none locally after", async () => {
         localStorage.setItem(key, JSON.stringify([local("a", "first"), local("b", "second")]));

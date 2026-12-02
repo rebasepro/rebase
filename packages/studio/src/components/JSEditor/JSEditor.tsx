@@ -45,6 +45,8 @@ import { AuthSimulationSelector } from "../AuthSimulationSelector";
 import { useRunAsUsers } from "../useRunAsUsers";
 import { toCsv } from "../../utils/sql_utils";
 import { slugOfProperty, tableInfosOf, type TableInfo } from "./table_access";
+import { adoptLegacyStoredValue } from "@corabase/utils";
+
 type StudioBridgeCollection = NonNullable<ReturnType<ReturnType<typeof useStudioCollectionRegistry>["getCollection"]>>;
 
 // ─── Types ───────────────────────────────────────────────────────────
@@ -81,7 +83,7 @@ interface EditorTab {
 
 // ─── Constants ───────────────────────────────────────────────────────
 
-const STORAGE_PREFIX = "rebase_js_";
+const STORAGE_PREFIX = "corabase_js_";
 const MAX_HISTORY = 50;
 
 /**
@@ -129,6 +131,7 @@ function runOnlyAuth(): CreateAuthOptions {
 
 function loadFromStorage<T>(key: string, fallback: T): T {
     try {
+        adoptLegacyStoredValue(STORAGE_PREFIX + key, localStorage);
         const raw = localStorage.getItem(STORAGE_PREFIX + key);
         return raw ? JSON.parse(raw) : fallback;
     } catch {
@@ -284,12 +287,14 @@ code: DEFAULT_CODE }])
 
     const [sidebarSize, setSidebarSize] = useState<number>(() => {
         try {
+            adoptLegacyStoredValue(STORAGE_PREFIX + "sidebar_size", localStorage);
             const stored = localStorage.getItem(STORAGE_PREFIX + "sidebar_size");
             return stored ? Number(stored) : 18;
         } catch { return 18; }
     });
     const [editorHeight, setEditorHeight] = useState<number>(() => {
         try {
+            adoptLegacyStoredValue(STORAGE_PREFIX + "editor_height", localStorage);
             const stored = localStorage.getItem(STORAGE_PREFIX + "editor_height");
             return stored ? Number(stored) : 55;
         } catch { return 55; }
@@ -576,7 +581,7 @@ message: "Snippet saved" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `rebase-result-${Date.now()}.json`;
+        a.download = `corabase-result-${Date.now()}.json`;
         a.click();
         URL.revokeObjectURL(url);
     }, [result]);

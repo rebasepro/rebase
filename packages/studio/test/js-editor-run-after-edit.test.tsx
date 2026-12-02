@@ -136,6 +136,7 @@ describe("running a script right after an edit", () => {
 
 describe("a stored active tab that names no tab", () => {
     it("opens the first tab and keeps what is typed in it", async () => {
+        // Stored by a build from before the rename, under the old keys: read all the same.
         localStorage.setItem("rebase_js_tabs", JSON.stringify([{ id: "1", name: "Script 1", code: "// stored" }]));
         localStorage.setItem("rebase_js_activeTab", JSON.stringify("gone"));
         render(<JSEditor/>);

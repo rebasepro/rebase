@@ -11,14 +11,14 @@ import { readStoredString, removeStoredString, writeStoredString } from "../util
  */
 export function useEffectiveRoleState(): EffectiveRoleController {
 
-    const savedRole = readStoredString("rebase-effective-role");
+    const savedRole = readStoredString("corabase-effective-role");
     const [effectiveRole, setEffectiveRole] = useState<string | null>(savedRole ?? null);
 
     const setRoleInternal = useCallback((newRole: string | null) => {
         if (newRole) {
-            writeStoredString("rebase-effective-role", newRole);
+            writeStoredString("corabase-effective-role", newRole);
         } else {
-            removeStoredString("rebase-effective-role");
+            removeStoredString("corabase-effective-role");
         }
         setEffectiveRole(newRole);
     }, []);

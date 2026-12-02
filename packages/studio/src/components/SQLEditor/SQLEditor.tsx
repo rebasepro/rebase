@@ -112,8 +112,8 @@ const QueryLoadingView = () => {
     );
 };
 
-const STORAGE_KEY_TABS = "rebase_sql_tabs";
-const STORAGE_KEY_ACTIVE_TAB = "rebase_sql_active_tab";
+const STORAGE_KEY_TABS = "corabase_sql_tabs";
+const STORAGE_KEY_ACTIVE_TAB = "corabase_sql_active_tab";
 
 // The box a result cell is edited in, shared with the Table Editor's rows grid.
 export { FixedEditorOverlay };
@@ -230,11 +230,11 @@ export const SQLEditor = ({ incomingDraft, onDraftConsumed, snippetRemote }: SQL
     // Connection state
     const [selectedDatabase, setSelectedDatabase] = useState<string | undefined>(() => {
         const projectPrefixSync = client?.baseUrl ? client.baseUrl.replace(/^https?:\/\//, "").replace(/[^a-zA-Z0-9]/g, "_") : "default";
-        return readStoredString(`rebase_sql_selected_db_${projectPrefixSync}`) || undefined;
+        return readStoredString(`corabase_sql_selected_db_${projectPrefixSync}`) || undefined;
     });
     const [selectedRole, setSelectedRole] = useState<string | undefined>(() => {
         const projectPrefixSync = client?.baseUrl ? client.baseUrl.replace(/^https?:\/\//, "").replace(/[^a-zA-Z0-9]/g, "_") : "default";
-        return readStoredString(`rebase_sql_selected_role_${projectPrefixSync}`) || undefined;
+        return readStoredString(`corabase_sql_selected_role_${projectPrefixSync}`) || undefined;
     });
 
     const [availableDatabases, setAvailableDatabases] = useState<string[]>([]);
@@ -313,7 +313,7 @@ export const SQLEditor = ({ incomingDraft, onDraftConsumed, snippetRemote }: SQL
         // individual entries an older release wrote differently: a tab with no
         // `id` never matches the active tab and cannot be closed.
         const saved = readStoredJson<unknown[]>(
-            `rebase_sql_tabs_${projectPrefixSync}`,
+            `corabase_sql_tabs_${projectPrefixSync}`,
             { fallback: [], accept: isArrayValue }
         );
         const restored = saved.filter(isStoredTab).map(t => ({
@@ -325,13 +325,13 @@ export const SQLEditor = ({ incomingDraft, onDraftConsumed, snippetRemote }: SQL
             id: "1",
             name: "Query 1",
             sql: "SELECT * FROM ",
-            database: readStoredString(`rebase_sql_selected_db_${projectPrefixSync}`) || undefined,
-            role: readStoredString(`rebase_sql_selected_role_${projectPrefixSync}`) || undefined,
+            database: readStoredString(`corabase_sql_selected_db_${projectPrefixSync}`) || undefined,
+            role: readStoredString(`corabase_sql_selected_role_${projectPrefixSync}`) || undefined,
             ...noRun()
         }];
     });
     const [activeTabId, setActiveTabId] = useState<string>(() => {
-        const stored = readStoredString(`rebase_sql_active_tab_${getStoragePrefix(client?.baseUrl)}`);
+        const stored = readStoredString(`corabase_sql_active_tab_${getStoragePrefix(client?.baseUrl)}`);
         // A stored id that names none of the tabs — the tabs' own write did
         // not land — would leave the editor on the first tab while every edit
         // went to a tab that is not there.
@@ -385,16 +385,16 @@ export const SQLEditor = ({ incomingDraft, onDraftConsumed, snippetRemote }: SQL
                     setAvailableRoles(roles);
                     setAppDatabase(currentDbFromApi);
 
-                    const loadedDb = readStoredString(`rebase_sql_selected_db_${projectPrefix}`) || undefined;
-                    const loadedRole = readStoredString(`rebase_sql_selected_role_${projectPrefix}`) || undefined;
+                    const loadedDb = readStoredString(`corabase_sql_selected_db_${projectPrefix}`) || undefined;
+                    const loadedRole = readStoredString(`corabase_sql_selected_role_${projectPrefix}`) || undefined;
 
-                    const initialActiveTabId = readStoredString(`rebase_sql_active_tab_${projectPrefix}`) || "1";
+                    const initialActiveTabId = readStoredString(`corabase_sql_active_tab_${projectPrefix}`) || "1";
                     // The old guard caught a parse failure but not a parse
                     // *success* of the wrong shape, and the `.find` below sat
                     // outside it — so an object where an array was expected
                     // still threw.
                     const initialTabs = readStoredJson<Array<{ id?: string; database?: string; role?: string }>>(
-                        `rebase_sql_tabs_${projectPrefix}`,
+                        `corabase_sql_tabs_${projectPrefix}`,
                         { fallback: [], accept: isArrayValue }
                     );
                     const currentActiveTab = initialTabs.find(t => t.id === initialActiveTabId);
@@ -407,7 +407,7 @@ export const SQLEditor = ({ incomingDraft, onDraftConsumed, snippetRemote }: SQL
 
                     if (actualDb) {
                         setSelectedDatabase(actualDb);
-                        writeStoredString(`rebase_sql_selected_db_${projectPrefix}`, actualDb);
+                        writeStoredString(`corabase_sql_selected_db_${projectPrefix}`, actualDb);
                         setTabs(prev => prev.map(t => t.id === initialActiveTabId && (!t.database || !dbs.includes(t.database)) ? { ...t,
 database: actualDb } : t));
                     }
@@ -426,7 +426,7 @@ database: actualDb } : t));
 
                     if (actualRole) {
                         setSelectedRole(actualRole);
-                        writeStoredString(`rebase_sql_selected_role_${projectPrefix}`, actualRole);
+                        writeStoredString(`corabase_sql_selected_role_${projectPrefix}`, actualRole);
                         setTabs(prev => prev.map(t => t.id === initialActiveTabId && (!t.role || !roles.includes(t.role)) ? { ...t,
 role: actualRole } : t));
                     }
@@ -451,7 +451,7 @@ role: actualRole } : t));
 
     const handleDatabaseChange = (db: string, tabId?: string) => {
         setSelectedDatabase(db);
-        writeStoredString(`rebase_sql_selected_db_${projectPrefix}`, db);
+        writeStoredString(`corabase_sql_selected_db_${projectPrefix}`, db);
         setTabs(prev => prev.map(t => t.id === (tabId || activeTabId) ? { ...t,
 database: db } : t));
         // Reset so the schema will be re-fetched for the new database
@@ -460,7 +460,7 @@ database: db } : t));
 
     const handleRoleChange = (role: string, tabId?: string) => {
         setSelectedRole(role);
-        writeStoredString(`rebase_sql_selected_role_${projectPrefix}`, role);
+        writeStoredString(`corabase_sql_selected_role_${projectPrefix}`, role);
         setTabs(prev => prev.map(t => t.id === (tabId || activeTabId) ? { ...t,
 role } : t));
     };
@@ -471,7 +471,7 @@ role } : t));
         if (newTab) {
             if (newTab.database && newTab.database !== selectedDatabase) {
                 setSelectedDatabase(newTab.database);
-                writeStoredString(`rebase_sql_selected_db_${projectPrefix}`, newTab.database);
+                writeStoredString(`corabase_sql_selected_db_${projectPrefix}`, newTab.database);
                 schemaFetchedRef.current = false;
             } else if (!newTab.database && selectedDatabase) {
                 setTabs(prev => prev.map(t => t.id === newTabId ? { ...t,
@@ -480,7 +480,7 @@ database: selectedDatabase } : t));
 
             if (newTab.role && newTab.role !== selectedRole) {
                 setSelectedRole(newTab.role);
-                writeStoredString(`rebase_sql_selected_role_${projectPrefix}`, newTab.role);
+                writeStoredString(`corabase_sql_selected_role_${projectPrefix}`, newTab.role);
             } else if (!newTab.role && selectedRole) {
                 setTabs(prev => prev.map(t => t.id === newTabId ? { ...t,
 role: selectedRole } : t));
@@ -733,7 +733,7 @@ role: connection.role });
         // Trimmed on the way in too: a store written before the bound may
         // hold every query ever resized.
         return keepLatestColumnWidths(readStoredJson<Record<string, unknown>>(
-            `rebase_sql_column_widths_${projectPrefixSync}`,
+            `corabase_sql_column_widths_${projectPrefixSync}`,
             { fallback: {}, accept: isRecordValue }
         ));
     });
@@ -746,7 +746,7 @@ role: connection.role });
     // History stays in this browser.
     useEffect(() => {
         setHistory(readStoredJson<string[]>(
-            `rebase_sql_history_${projectPrefix}`,
+            `corabase_sql_history_${projectPrefix}`,
             { fallback: [], accept: isArrayValue }
         ));
     }, [projectPrefix]);
@@ -763,16 +763,16 @@ role: connection.role });
             database: t.database,
             role: t.role
         }));
-        writeStoredJson(`rebase_sql_tabs_${projectPrefix}`, sanitizedTabs);
+        writeStoredJson(`corabase_sql_tabs_${projectPrefix}`, sanitizedTabs);
     }, [tabs, projectPrefix]);
 
     useEffect(() => {
-        writeStoredString(`rebase_sql_active_tab_${projectPrefix}`, activeTabId);
+        writeStoredString(`corabase_sql_active_tab_${projectPrefix}`, activeTabId);
     }, [activeTabId, projectPrefix]);
 
     const saveHistory = (newHistory: string[]) => {
         setHistory(newHistory);
-        writeStoredJson(`rebase_sql_history_${projectPrefix}`, newHistory.slice(-50));
+        writeStoredJson(`corabase_sql_history_${projectPrefix}`, newHistory.slice(-50));
     };
 
     /** A snippet store's refusal, said rather than lost. */
@@ -848,7 +848,7 @@ role: connection.role });
     const handleColumnResize = useCallback(({ key, width }: { key: string, width: number }) => {
         setColumnWidths(prev => {
             const newWidths = rememberColumnWidth(prev, resultSql, key, width);
-            writeStoredJson(`rebase_sql_column_widths_${projectPrefix}`, newWidths);
+            writeStoredJson(`corabase_sql_column_widths_${projectPrefix}`, newWidths);
             return newWidths;
         });
     }, [resultSql, projectPrefix]);
@@ -1621,15 +1621,15 @@ id: String(ra.entityId) })}
         return Number.isFinite(parsed) ? parsed : fallback;
     };
 
-    const [sidebarSize, setSidebarSize] = useState(() => readStoredSize("rebase_sql_editor_sidebar_size", 20));
-    const [editorHeight, setEditorHeight] = useState(() => readStoredSize("rebase_sql_editor_height", 50));
+    const [sidebarSize, setSidebarSize] = useState(() => readStoredSize("corabase_sql_editor_sidebar_size", 20));
+    const [editorHeight, setEditorHeight] = useState(() => readStoredSize("corabase_sql_editor_height", 50));
 
     useEffect(() => {
-        writeStoredString(`rebase_sql_editor_sidebar_size_${projectPrefix}`, sidebarSize.toString());
+        writeStoredString(`corabase_sql_editor_sidebar_size_${projectPrefix}`, sidebarSize.toString());
     }, [sidebarSize, projectPrefix]);
 
     useEffect(() => {
-        writeStoredString(`rebase_sql_editor_height_${projectPrefix}`, editorHeight.toString());
+        writeStoredString(`corabase_sql_editor_height_${projectPrefix}`, editorHeight.toString());
     }, [editorHeight, projectPrefix]);
 
     // The editor's placeholders, from the tab's text — which follows every edit.

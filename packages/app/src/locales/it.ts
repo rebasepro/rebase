@@ -1172,7 +1172,7 @@ export const it: CorabaseTranslations = {
     studio_policy_help_step2_title: "2. Ruoli destinatari",
     studio_policy_help_step2_desc: "Scegli i ruoli del database a cui si applica la policy. Ogni richiesta API gira con lo stesso ruolo, con o senza accesso, quindi chi è il chiamante va nell'espressione USING:",
     studio_policy_help_role_public: "Tutti i ruoli, quindi ogni richiesta. È ciò a cui puntano i modelli e le policy di Corabase stesso.",
-    studio_policy_help_role_rebase_user: "Il ruolo con cui girano le richieste API. Si distingue da public solo per le connessioni aperte direttamente con un altro ruolo.",
+    studio_policy_help_role_cora_user: "Il ruolo con cui girano le richieste API. Si distingue da public solo per le connessioni aperte direttamente con un altro ruolo.",
     studio_policy_help_roles_not_users: "Utenti autenticati, visitatori anonimi e amministratori qui non sono ruoli del database. Scegli public e verifica cora.uid() o cora.roles() nell'espressione, come fanno i modelli.",
     studio_policy_help_step3_title: "3. Espressione USING",
     studio_policy_help_step3_desc: "Una condizione SQL che deve risultare vera perché le righe esistenti siano visibili o modificabili (SELECT, UPDATE, DELETE).",

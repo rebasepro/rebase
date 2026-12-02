@@ -1180,7 +1180,7 @@ export const es: CorabaseTranslations = {
     studio_policy_help_step2_title: "2. Roles destinatarios",
     studio_policy_help_step2_desc: "Elige los roles de base de datos a los que se aplica la política. Toda petición a la API se ejecuta con el mismo rol, haya sesión iniciada o no, así que quién es el llamante va en la expresión USING:",
     studio_policy_help_role_public: "Todos los roles, es decir, todas las peticiones. Es lo que usan las plantillas y las políticas propias de Corabase.",
-    studio_policy_help_role_rebase_user: "El rol con el que se ejecutan las peticiones a la API. Solo difiere de public en las conexiones hechas directamente con otro rol.",
+    studio_policy_help_role_cora_user: "El rol con el que se ejecutan las peticiones a la API. Solo difiere de public en las conexiones hechas directamente con otro rol.",
     studio_policy_help_roles_not_users: "Los usuarios con sesión iniciada, los visitantes anónimos y los administradores no son roles de base de datos aquí. Elige public y comprueba cora.uid() o cora.roles() en la expresión, como hacen las plantillas.",
     studio_policy_help_step3_title: "3. Expresión USING",
     studio_policy_help_step3_desc: "Una condición SQL que debe evaluarse como verdadera para que las filas existentes sean visibles o actualizables (SELECT, UPDATE, DELETE).",

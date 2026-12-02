@@ -1172,7 +1172,7 @@ export const fr: CorabaseTranslations = {
     studio_policy_help_step2_title: "2. Rôles ciblés",
     studio_policy_help_step2_desc: "Choisissez les rôles de base de données auxquels la politique s'applique. Chaque requête API s'exécute sous le même rôle, connecté ou non : qui est l'appelant se vérifie donc dans l'expression USING :",
     studio_policy_help_role_public: "Tous les rôles, donc toutes les requêtes. C'est ce que ciblent les modèles et les politiques propres à Corabase.",
-    studio_policy_help_role_rebase_user: "Le rôle sous lequel s'exécutent les requêtes API. Il ne diffère de public que pour les connexions ouvertes directement sous un autre rôle.",
+    studio_policy_help_role_cora_user: "Le rôle sous lequel s'exécutent les requêtes API. Il ne diffère de public que pour les connexions ouvertes directement sous un autre rôle.",
     studio_policy_help_roles_not_users: "Les utilisateurs connectés, les visiteurs anonymes et les administrateurs ne sont pas des rôles de base de données ici. Ciblez public et vérifiez cora.uid() ou cora.roles() dans l'expression, comme le font les modèles.",
     studio_policy_help_step3_title: "3. Expression USING",
     studio_policy_help_step3_desc: "Une condition SQL qui doit être vraie pour que les lignes existantes soient visibles ou modifiables (SELECT, UPDATE, DELETE).",

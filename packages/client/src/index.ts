@@ -239,8 +239,9 @@ export interface CreateCorabaseClientOptions extends CorabaseClientConfig {
      * are written either way.
      *
      * Without a code change, one browser can turn it on from its console with
-     * `localStorage.setItem("rebase_debug", "1")` (remove the key to stop), and
-     * any runtime with `globalThis.__REBASE_DEBUG__ = true`.
+     * `localStorage.setItem("corabase_debug", "1")` (remove the key to stop), and
+     * any runtime with `globalThis.__CORABASE_DEBUG__ = true`. The names from
+     * before the rename (`rebase_debug`, `__REBASE_DEBUG__`) still work.
      */
     debug?: boolean;
 }

@@ -80,7 +80,7 @@ let requests: Array<{ url: string; headers: Headers }>;
 
 beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("rebase_auth", STORED_SESSION);
+    localStorage.setItem("corabase_auth", STORED_SESSION);
     requests = [];
     globalThis.fetch = jest.fn<typeof fetch>(async (input, init) => {
         requests.push({ url: String(input), headers: new Headers(init?.headers) });
@@ -114,7 +114,7 @@ describe("a run's own client", () => {
         expect(requests).toHaveLength(1);
         expect(requests[0].url).toBe("http://api.test/api/data/posts?limit=1");
         expect(requests[0].headers.get("Authorization")).toBeNull();
-        expect(localStorage.getItem("rebase_auth")).toBe(STORED_SESSION);
+        expect(localStorage.getItem("corabase_auth")).toBe(STORED_SESSION);
     });
 
     it("as another user sends the administrator's token naming that user, and carries no session of its own", async () => {
@@ -127,6 +127,6 @@ describe("a run's own client", () => {
         await waitFor(() => expect(requests).toHaveLength(1));
         expect(requests[0].headers.get("Authorization")).toBe("Bearer admin-token");
         expect(requests[0].headers.get("x-corabase-impersonate")).toBe("user-b");
-        expect(localStorage.getItem("rebase_auth")).toBe(STORED_SESSION);
+        expect(localStorage.getItem("corabase_auth")).toBe(STORED_SESSION);
     });
 });

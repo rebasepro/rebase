@@ -15,6 +15,7 @@ import { useUrlController } from "../../hooks/navigation/contexts/UrlContext";
 import { ErrorBoundary } from "@corabase/ui";
 import { withListState } from "../../util/view_mode";
 import { SplitViewProvider } from "./SplitViewContext";
+import { adoptLegacyStoredValue } from "@corabase/utils";
 
 export type SplitListViewProps<M extends Record<string, unknown> = Record<string, unknown>> = {
     collection: AdminCollection<M>;
@@ -55,7 +56,7 @@ export type SplitListViewProps<M extends Record<string, unknown> = Record<string
     children: React.ReactNode;
 };
 
-const PANEL_SIZE_KEY = "rebase_split_list_panel_size";
+const PANEL_SIZE_KEY = "corabase_split_list_panel_size";
 
 /**
  * Whether the element accepts text, and therefore owns the keystroke.
@@ -99,6 +100,7 @@ const DEFAULT_PANEL_SIZE = 22;
 
 function getSavedPanelSize(path: string): number {
     try {
+        adoptLegacyStoredValue(`${PANEL_SIZE_KEY}_${path}`, localStorage);
         const saved = localStorage.getItem(`${PANEL_SIZE_KEY}_${path}`);
         if (saved !== null) {
             const val = parseFloat(saved);

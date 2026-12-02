@@ -1177,7 +1177,7 @@ export const pt: CorabaseTranslations = {
     studio_policy_help_step2_title: "2. Funções alvo",
     studio_policy_help_step2_desc: "Escolha os papéis da base de dados a que a política se aplica. Cada pedido à API corre com o mesmo papel, com sessão iniciada ou não, por isso quem é o chamador vai na expressão USING:",
     studio_policy_help_role_public: "Todos os papéis, ou seja, todos os pedidos. É o que os modelos e as políticas do próprio Corabase visam.",
-    studio_policy_help_role_rebase_user: "O papel com que correm os pedidos à API. Só difere de public em ligações feitas diretamente com outro papel.",
+    studio_policy_help_role_cora_user: "O papel com que correm os pedidos à API. Só difere de public em ligações feitas diretamente com outro papel.",
     studio_policy_help_roles_not_users: "Utilizadores com sessão iniciada, visitantes anónimos e administradores não são papéis da base de dados aqui. Escolha public e verifique cora.uid() ou cora.roles() na expressão, como fazem os modelos.",
     studio_policy_help_step3_title: "3. Expressão USING",
     studio_policy_help_step3_desc: "Uma condição SQL que tem de ser verdadeira para que as linhas existentes sejam visíveis ou atualizáveis (SELECT, UPDATE, DELETE).",

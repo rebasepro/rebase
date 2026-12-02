@@ -335,7 +335,7 @@ export const PolicyEditor = ({
                                 — they are conditions, and the templates write them as such. */}
                             <ul className="list-disc pl-5 space-y-1 text-sm text-text-secondary dark:text-text-secondary-dark">
                                 <li><strong>public</strong>: {t("studio_policy_help_role_public")}</li>
-                                <li><strong>{CORABASE_USER_ROLE}</strong>: {t("studio_policy_help_role_rebase_user")}</li>
+                                <li><strong>{CORABASE_USER_ROLE}</strong>: {t("studio_policy_help_role_cora_user")}</li>
                             </ul>
                             <Typography variant="body2" className="text-text-secondary dark:text-text-secondary-dark mt-1">
                                 {t("studio_policy_help_roles_not_users")}

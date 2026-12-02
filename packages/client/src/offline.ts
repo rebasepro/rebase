@@ -621,6 +621,7 @@ const MAX_REPLAY_BATCH = 1_000;
  * In the cache area but under no user's scope, so clearing one user's data
  * leaves it alone.
  */
+/** Kept in the offline database, whose names stay as they were before the rename (`offline-store.ts`). */
 const LAST_USER_KEY = "rebase-offline:last-user";
 
 export class OfflineManager {
@@ -762,6 +763,8 @@ export class OfflineManager {
         const crossTab = config.crossTab ?? this.store instanceof IndexedDBOfflineStore;
         if (crossTab && typeof BroadcastChannel !== "undefined") {
             try {
+                // Named as the database is, which keeps its name from before the
+                // rename: a tab on an older build listens on this one.
                 this.channel = new BroadcastChannel("rebase-offline");
                 this.channel.onmessage = (event: MessageEvent) => this.onBroadcast(event.data);
                 // Node's BroadcastChannel is ref'd, and a script that opened a
@@ -3556,6 +3559,8 @@ data: u.data as AnyRow })),
         // waiting for it.
         let started = false;
         try {
+            // The lock keeps its name from before the rename, with the database
+            // it guards: a tab on an older build takes this same one.
             return await locks.request(`rebase-offline-sync:${this.scope}`, () => {
                 started = true;
                 return fn();

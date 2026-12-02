@@ -1180,7 +1180,7 @@ export const en: CorabaseTranslations = {
     studio_policy_help_step2_title: "2. Target Roles",
     studio_policy_help_step2_desc: "Choose the database roles the policy applies to. Every API request runs as the same role, signed in or not, so who the caller is goes in the USING expression:",
     studio_policy_help_role_public: "Every role, so every request. What the templates and Corabase's own policies target.",
-    studio_policy_help_role_rebase_user: "The role API requests run as. It differs from public only for connections made directly as another role.",
+    studio_policy_help_role_cora_user: "The role API requests run as. It differs from public only for connections made directly as another role.",
     studio_policy_help_roles_not_users: "Signed-in users, anonymous visitors and admins are not database roles here. Target public and check cora.uid() or cora.roles() in the expression, as the templates do.",
     studio_policy_help_step3_title: "3. USING Expression",
     studio_policy_help_step3_desc: "A SQL condition that must evaluate to true for existing rows to be visible or updatable (SELECT, UPDATE, DELETE).",

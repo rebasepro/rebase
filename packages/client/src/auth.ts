@@ -121,8 +121,8 @@ function detectStorage(): AuthStorage {
         // warns ("`--localstorage-file` was provided without a valid path") the
         // moment it is touched, so every script using the SDK printed it.
         if (typeof window !== "undefined" && typeof localStorage !== "undefined") {
-            localStorage.setItem("__rebase_test__", "1");
-            localStorage.removeItem("__rebase_test__");
+            localStorage.setItem("__corabase_test__", "1");
+            localStorage.removeItem("__corabase_test__");
             return localStorage;
         }
     } catch (e) { /* ignore */ }
@@ -964,7 +964,7 @@ redirectUri });
      * take within the timeout is simply not taken, and the refresh proceeds
      * unserialised, exactly as it did before.
      */
-    const REFRESH_LOCK_NAME = "rebase-auth-refresh";
+    const REFRESH_LOCK_NAME = "corabase-auth-refresh";
     const REFRESH_LOCK_TIMEOUT_MS = 5000;
 
     async function withRefreshLock<T>(fn: () => Promise<T>): Promise<T> {

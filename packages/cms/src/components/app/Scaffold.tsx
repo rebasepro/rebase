@@ -6,6 +6,7 @@ import { deepEqual as equal } from "fast-equals"
 import { ConnectionLostBanner, RlsSimulationBanner, useLargeLayout, useTranslation } from "@corabase/app";
 import { useUrlController } from "../../hooks/navigation/contexts/UrlContext";
 import { AppContext } from "./useApp";
+import { adoptLegacyStoredValue } from "@corabase/utils";
 
 export const DRAWER_WIDTH = 280;
 
@@ -14,13 +15,14 @@ export const DRAWER_WIDTH = 280;
  * navigations, and a single key would have them overwrite each other's drawer.
  */
 export function drawerOpenStorageKey(basePath: string | undefined) {
-    return `rebase-drawer-open:${basePath || "/"}`;
+    return `corabase-drawer-open:${basePath || "/"}`;
 }
 
 /** `null` when the user has never toggled the drawer, or storage is unavailable. */
 function readStoredDrawerOpen(key: string): boolean | null {
     if (typeof window === "undefined") return null;
     try {
+        adoptLegacyStoredValue(key, window.localStorage);
         const stored = window.localStorage.getItem(key);
         return stored === null ? null : stored === "true";
     } catch (e) {

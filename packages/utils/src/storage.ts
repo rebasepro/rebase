@@ -43,6 +43,37 @@ export function getWebStorage(): WebStorageLike | null {
     }
 }
 
+/**
+ * The name a key had before the rename to Corabase: `corabase_x` was
+ * `rebase_x`, `corabase-x` was `rebase-x` (and the same before `:` and `.`).
+ * `null` for a key that never had another name.
+ */
+export function legacyStorageKeyOf(key: string): string | null {
+    return /^corabase[_\-:.]/.test(key) ? `rebase${key.slice("corabase".length)}` : null;
+}
+
+/**
+ * Carry a value stored under the key's name from before the rename to Corabase
+ * ({@link legacyStorageKeyOf}) over to the key, once: when the key holds
+ * nothing and the old one holds something, the value is copied to the key and
+ * the old one removed. So a user keeps their tabs, sizes and preferences
+ * across the upgrade. A no-op for a key that never had another name, where
+ * there is no storage, and when either step throws.
+ */
+export function adoptLegacyStoredValue(key: string, storage: WebStorageLike | null = getWebStorage()): void {
+    const legacy = legacyStorageKeyOf(key);
+    if (!legacy || !storage) return;
+    try {
+        if (storage.getItem(key) !== null) return;
+        const value = storage.getItem(legacy);
+        if (value === null) return;
+        storage.setItem(key, value);
+        storage.removeItem(legacy);
+    } catch {
+        // Unreadable or full storage: the value stays where it was.
+    }
+}
+
 export type ReadStoredJsonOptions<T> = {
     /** Returned whenever the stored value is missing, unreadable or rejected. */
     fallback: T;
@@ -67,6 +98,7 @@ export type ReadStoredJsonOptions<T> = {
 export function readStoredJson<T>(key: string, options: ReadStoredJsonOptions<T>): T {
     const storage = options.storage === undefined ? getWebStorage() : options.storage;
     if (!storage) return options.fallback;
+    adoptLegacyStoredValue(key, storage);
 
     let raw: string | null;
     try {
@@ -133,6 +165,7 @@ export function readStoredString(
 ): string | null {
     const storage = options.storage === undefined ? getWebStorage() : options.storage;
     if (!storage) return null;
+    adoptLegacyStoredValue(key, storage);
     try {
         return storage.getItem(key);
     } catch {

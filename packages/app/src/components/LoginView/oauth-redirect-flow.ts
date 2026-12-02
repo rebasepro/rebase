@@ -16,8 +16,10 @@
  * without them.
  */
 
+import { adoptLegacyStoredValue } from "@corabase/utils";
+
 /** sessionStorage, not localStorage: a login attempt belongs to one tab. */
-const STORAGE_KEY = "rebase_oauth_redirect";
+const STORAGE_KEY = "corabase_oauth_redirect";
 
 /** How long a started authorization stays valid. */
 const PENDING_TTL_MS = 10 * 60 * 1000;
@@ -88,6 +90,7 @@ async function pkceChallenge(verifier: string): Promise<string> {
 
 export function readPendingOAuthRedirect(storage: Storage | null = defaultStorage()): PendingOAuthRedirect | null {
     if (!storage) return null;
+    adoptLegacyStoredValue(STORAGE_KEY, storage);
     const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return null;
     try {

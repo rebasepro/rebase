@@ -2,18 +2,20 @@ import { clearFetchCache } from "../hooks/data/useFetch";
 import { clearCollectionScrollCache } from "../components/common/useScrollRestoration";
 import { clearEntityDrafts, clearEntityMemoryCache } from "../util/entity_cache";
 import { getSharedEntityDisplayCache } from "../collections/entity-display-cache";
+import { adoptLegacyStoredValue } from "@corabase/utils";
 
 /**
  * Who the tab's cached state was read or written as. Kept in `sessionStorage`
  * as well as in memory because the local-changes backup is: a reload keeps the
  * drafts, so it has to keep the name of the user they belong to.
  */
-const OWNER_STORAGE_KEY = "rebase::session_cache_owner";
+const OWNER_STORAGE_KEY = "corabase::session_cache_owner";
 let ownerInMemory: string | undefined;
 
 function readOwner(): string | undefined {
     try {
         if (typeof sessionStorage !== "undefined") {
+            adoptLegacyStoredValue(OWNER_STORAGE_KEY, sessionStorage);
             return sessionStorage.getItem(OWNER_STORAGE_KEY) ?? ownerInMemory;
         }
     } catch {

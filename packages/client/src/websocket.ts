@@ -112,37 +112,46 @@ function isSocketCeilingRefusal(error: unknown): error is CorabaseApiError {
     return error instanceof CorabaseApiError && error.code === "TOO_MANY_SOCKETS";
 }
 
+/** A global debugging switch, under its name or the one it had before the rename to Corabase. */
+function globalSwitchOn(name: string, legacyName: string): boolean {
+    return Reflect.get(globalThis, name) === true || Reflect.get(globalThis, legacyName) === true;
+}
+
 /**
- * Whether realtime debugging is on: `globalThis.__REBASE_DEBUG_REALTIME__ = true`,
- * set from a console or a test. While it is, each refetched row that differs
- * from the one held is explained key by key with `console.debug`.
+ * Whether realtime debugging is on: `globalThis.__CORABASE_DEBUG_REALTIME__ = true`
+ * (or the old `__REBASE_DEBUG_REALTIME__`), set from a console or a test. While
+ * it is, each refetched row that differs from the one held is explained key by
+ * key with `console.debug`.
  */
 function realtimeDebugOn(): boolean {
-    return Reflect.get(globalThis, "__REBASE_DEBUG_REALTIME__") === true;
+    return globalSwitchOn("__CORABASE_DEBUG_REALTIME__", "__REBASE_DEBUG_REALTIME__");
 }
 
 /**
  * The `localStorage` key that turns connection logging on for one browser,
- * without a code change or a rebuild: `localStorage.setItem("rebase_debug", "1")`
+ * without a code change or a rebuild: `localStorage.setItem("corabase_debug", "1")`
  * in its console. For a page that loads the client as a plain script, where
  * `createCorabaseClient({ debug: true })` means editing and redeploying the site.
  */
-const DEBUG_STORAGE_KEY = "rebase_debug";
+const DEBUG_STORAGE_KEY = "corabase_debug";
+
+/** {@link DEBUG_STORAGE_KEY} before the rename to Corabase, still read. */
+const LEGACY_DEBUG_STORAGE_KEY = "rebase_debug";
 
 /**
  * Whether connection logging was switched on from outside the code:
- * `globalThis.__REBASE_DEBUG__`, `globalThis.__REBASE_DEBUG_REALTIME__` (which
+ * `globalThis.__CORABASE_DEBUG__`, `globalThis.__CORABASE_DEBUG_REALTIME__` (which
  * also explains refetched rows), or {@link DEBUG_STORAGE_KEY} in this
- * browser's `localStorage`. Read at each line, so it can be switched on in a
+ * browser's `localStorage` — or any of them under its old `rebase` name. Read at each line, so it can be switched on in a
  * console without reloading a page whose socket is already open.
  */
 function debugSwitchedOn(): boolean {
-    if (Reflect.get(globalThis, "__REBASE_DEBUG__") === true || realtimeDebugOn()) return true;
+    if (globalSwitchOn("__CORABASE_DEBUG__", "__REBASE_DEBUG__") || realtimeDebugOn()) return true;
     // Only a browser's: Node 25 has a `localStorage` of its own, which warns
     // when it is touched without `--localstorage-file`.
     if (typeof window === "undefined" || typeof localStorage === "undefined") return false;
     try {
-        const value = localStorage.getItem(DEBUG_STORAGE_KEY);
+        const value = localStorage.getItem(DEBUG_STORAGE_KEY) ?? localStorage.getItem(LEGACY_DEBUG_STORAGE_KEY);
         return value === "1" || value === "true";
     } catch {
         // Storage refused: a sandboxed frame, blocked site data.

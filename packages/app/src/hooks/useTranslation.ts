@@ -1,12 +1,12 @@
 import { useTranslation as useI18nTranslation } from "react-i18next";
 import { useCallback, useMemo } from "react";
 
-const CORABASE_NS = "rebase_core";
+const CORABASE_NS = "corabase_core";
 
 /**
  * Internal hook for translating Corabase UI strings.
  *
- * Uses the `rebase_core` i18next namespace that is initialised by
+ * Uses the `corabase_core` i18next namespace that is initialised by
  * `CorabaseI18nProvider`. Do NOT use `react-i18next` directly in internal
  * components — always go through this hook so the namespace is consistent.
  *

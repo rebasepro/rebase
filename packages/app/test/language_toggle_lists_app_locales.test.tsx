@@ -19,7 +19,7 @@ function Locales() {
 }
 
 function Language() {
-    const { i18n } = useTranslation("rebase_core");
+    const { i18n } = useTranslation("corabase_core");
     return <span data-testid="language">{i18n.language}</span>;
 }
 

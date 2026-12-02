@@ -30,7 +30,7 @@ function memoryStorage() {
 }
 
 function store(storage: ReturnType<typeof memoryStorage>, pending: PendingOAuthRedirect) {
-    storage.setItem("rebase_oauth_redirect", JSON.stringify(pending));
+    storage.setItem("corabase_oauth_redirect", JSON.stringify(pending));
 }
 
 const REDIRECT = "https://admin.example.com/";

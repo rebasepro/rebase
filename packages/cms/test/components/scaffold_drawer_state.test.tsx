@@ -44,7 +44,7 @@ import { useApp } from "../../src/components/app/useApp";
 import { UrlContext } from "../../src/hooks/navigation/contexts/UrlContext";
 import { fakeUrlController } from "../helpers/fakes";
 
-const STORAGE_KEY = "rebase-drawer-open:/";
+const STORAGE_KEY = "corabase-drawer-open:/";
 
 const DrawerStub: any = () => <div data-testid="drawer"/>;
 DrawerStub.componentType = "Drawer";
@@ -166,7 +166,7 @@ describe("Scaffold drawer open state", () => {
     });
 
     test("two admins on one origin do not share a drawer", () => {
-        window.localStorage.setItem("rebase-drawer-open:/admin", "true");
+        window.localStorage.setItem("corabase-drawer-open:/admin", "true");
 
         render(
             <UrlContext.Provider value={fakeUrlController({ basePath: "/admin" })}>

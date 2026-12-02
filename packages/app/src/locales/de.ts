@@ -1172,7 +1172,7 @@ export const de: CorabaseTranslations = {
     studio_policy_help_step2_title: "2. Zielrollen",
     studio_policy_help_step2_desc: "Wählen Sie die Datenbankrollen, für die die Policy gilt. Jede API-Anfrage läuft unter derselben Rolle, angemeldet oder nicht – wer der Aufrufer ist, gehört daher in den USING-Ausdruck:",
     studio_policy_help_role_public: "Jede Rolle, also jede Anfrage. Darauf zielen die Vorlagen und die eigenen Policies von Corabase.",
-    studio_policy_help_role_rebase_user: "Die Rolle, unter der API-Anfragen laufen. Sie unterscheidet sich von public nur bei Verbindungen, die direkt als eine andere Rolle aufgebaut werden.",
+    studio_policy_help_role_cora_user: "Die Rolle, unter der API-Anfragen laufen. Sie unterscheidet sich von public nur bei Verbindungen, die direkt als eine andere Rolle aufgebaut werden.",
     studio_policy_help_roles_not_users: "Angemeldete Benutzer, anonyme Besucher und Admins sind hier keine Datenbankrollen. Wählen Sie public und prüfen Sie cora.uid() oder cora.roles() im Ausdruck, wie es die Vorlagen tun.",
     studio_policy_help_step3_title: "3. USING-Ausdruck",
     studio_policy_help_step3_desc: "Eine SQL-Bedingung, die wahr sein muss, damit vorhandene Zeilen sichtbar oder änderbar sind (SELECT, UPDATE, DELETE).",

@@ -19,12 +19,12 @@ import { deliverFrame, heldRows, seedCollectionSubscription, SEEDED_SUBSCRIPTION
  *   frame, most of which then compared equal.
  *
  * The diff is now written only while realtime debugging is switched on
- * (`globalThis.__REBASE_DEBUG_REALTIME__ = true`), and rows are compared in
+ * (`globalThis.__CORABASE_DEBUG_REALTIME__ = true`), and rows are compared in
  * place.
  */
 
 const ID_PKS = [{ fieldName: "id", type: "number" as const }];
-const DEBUG_FLAG = "__REBASE_DEBUG_REALTIME__";
+const DEBUG_FLAG = "__CORABASE_DEBUG_REALTIME__";
 
 /** A client holding `cached` under one collection subscription. */
 function holding(cached: Record<string, unknown>[]) {
