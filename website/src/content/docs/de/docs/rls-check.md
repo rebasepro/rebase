@@ -1,5 +1,5 @@
 ---
-sourceHash: 0110fd85872b3c7c
+sourceHash: 05eba47e11534e9b
 slug: de/docs/rls-check
 title: rls-check
 description: Überprüfen Sie Row-Level Security auf jeder PostgreSQL-Datenbank – Supabase, Neon, RDS oder Ihrem eigenen Server. Schreibgeschützt, keine Registrierung, kein Corabase erforderlich.
@@ -140,11 +140,11 @@ nur die halbe Antwort zu lesen.
 
 `--format agent` gibt ein einzelnes JSON-Dokument für einen Coding-Agenten aus, der das Gefundene behebt.
 Jeder Befund nennt seine Prüfungs-ID und das fehlerhafte Objekt (`target.table`, `target.policy`, …) und
-enthält eine `remediation`: `apply` (`sql`; `rebase-config`, wenn Corabase die Policy bei jedem Booten aus
+enthält eine `remediation`: `apply` (`sql`; <span class="since-badge" data-since="0.42">Seit 0.42</span> `corabase-config`, wenn Corabase die Policy bei jedem Booten aus
 dem `rls` einer Tabelle neu erstellt; oder `manual`), ausführbares `sql`, das pro Prüfung generiert wird,
-die `placeholders`, die zuerst ausgefüllt werden müssen, und `rebase` – derselbe Fix als `rls` der Tabelle
+die `placeholders`, die zuerst ausgefüllt werden müssen, und `corabase` – derselbe Fix als `rls` der Tabelle
 mit einem Auszug von `defineTable(…, { rls })` für `backend/schema/`, oder die Begründung, warum Regeln
-dies nicht ausdrücken können. Seit Version 0.31 lautet dieser Schlüssel `rebase.rls` (zuvor `rebase.securityRules`)
+dies nicht ausdrücken können. Seit Version 0.31 lautet dieser Schlüssel `corabase.rls` (zuvor `rebase.securityRules`)
 und die Formatversion des Dokuments ist 2. Der `key` jedes Befunds ist über Durchläufe hinweg stabil, sodass
 ein erneuter Durchlauf zeigt, was behoben wurde. `--json` bleibt unverändert.
 

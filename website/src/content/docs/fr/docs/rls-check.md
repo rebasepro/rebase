@@ -1,5 +1,5 @@
 ---
-sourceHash: 0110fd85872b3c7c
+sourceHash: 05eba47e11534e9b
 slug: fr/docs/rls-check
 title: rls-check
 description: Auditez la sécurité au niveau des lignes (RLS) sur n'importe quelle base PostgreSQL — Supabase, Neon, RDS ou votre propre serveur. En lecture seule, sans inscription, sans Corabase requis.
@@ -134,11 +134,11 @@ d'un "l'analyseur n'a pas pu vérifier". Lire `findings: []` sans ces deux champ
 
 `--format agent` affiche un document JSON unique conçu pour un agent de codage qui corrige ce qu'il trouve. Chaque
 constatation indique l'id de la vérification et l'objet défaillant (`target.table`, `target.policy`, …) et contient
-une `remediation` : `apply` (`sql` ; `rebase-config` lorsque Corabase régénère la politique à partir du `rls`
+une `remediation` : `apply` (`sql` ; <span class="since-badge" data-since="0.42">Depuis 0.42</span> `corabase-config` lorsque Corabase régénère la politique à partir du `rls`
 d'une table à chaque démarrage ; ou `manual`), du code `sql` exécutable rédigé par vérification, les
-`placeholders` à renseigner au préalable, et `rebase` — le correctif équivalent sous forme de `rls` pour la table, avec un
+`placeholders` à renseigner au préalable, et `corabase` — le correctif équivalent sous forme de `rls` pour la table, avec un
 extrait `defineTable(…, { rls })` pour `backend/schema/`, ou la raison pour laquelle les règles ne peuvent pas l'exprimer. Depuis
-la version 0.31, cette clé est `rebase.rls` (auparavant `rebase.securityRules`) et la version du format du document est 2. La
+la version 0.31, cette clé est `corabase.rls` (auparavant `rebase.securityRules`) et la version du format du document est 2. La
 `key` de chaque constatation est stable d'une exécution à l'autre, ce qui permet à une ré-exécution de montrer ce qui a été résolu. `--json` reste inchangé.
 
 ## Planifier son exécution
