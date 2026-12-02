@@ -1,5 +1,5 @@
 ---
-sourceHash: ef8a33c5146b669e
+sourceHash: 9327212ea7f28bcd
 title: Despliegue de Corabase en Hetzner Cloud
 description: Despliega un proyecto de Corabase en un único servidor de Hetzner Cloud con su propio archivo Docker Compose y Caddy para HTTPS, o aprovisiónalo con Terraform, para alojamiento basado en la UE.
 sidebar_label: Hetzner Cloud
@@ -118,13 +118,15 @@ Copiar un directorio a una máquina manualmente está bien para un solo servidor
 
 ## Terraform
 
-El módulo `terraform-hcloud-rebase` aprovisiona el servidor, un firewall, una IP estable y —la parte más importante— un volumen que contiene los datos de Postgres, de modo que reemplazar el host no destruye la base de datos. Ejecuta el runtime publicado bajo Docker Compose con Caddy al frente, y descarga tu bundle desde una URL.
+El módulo `terraform-hcloud-corabase` aprovisiona el servidor, un firewall, una IP estable y —la parte más importante— un volumen que contiene los datos de Postgres, de modo que reemplazar el host no destruye la base de datos. Ejecuta el runtime publicado bajo Docker Compose con Caddy al frente, y descarga tu bundle desde una URL.
 
 El módulo no está en el Terraform Registry. Úsalo directamente desde el repositorio de Corabase, fijado a una versión:
 
+<span class="since-badge" data-since="0.42">Desde 0.42</span> Hasta la 0.41 el módulo estaba en `//infra/terraform-hcloud-rebase`, así que un `ref` de `v0.41.0` o anterior necesita esa ruta. Un estado creado con el bloque `module "rebase"` se traslada sin destroy en cuanto añades un bloque `moved` con `from = module.rebase` y `to = module.corabase`.
+
 ```hcl
 module "corabase" {
-  source = "git::https://github.com/corabase/corabase.git//infra/terraform-hcloud-rebase?ref=v0.41.0"
+  source = "git::https://github.com/corabase/corabase.git//infra/terraform-hcloud-corabase?ref=v0.41.0"
 
   domain          = "api.example.com"
   cors_origins    = ["https://app.example.com"]
@@ -142,7 +144,7 @@ module "corabase" {
 
 Un detalle a tener en cuenta antes del primer apply: el registro A para `domain` ya debe apuntar al servidor, o de lo contrario el desafío de Let's Encrypt de Caddy fallará. La dirección se crea de forma independiente al servidor, por lo que puedes obtenerla primero con `terraform apply -target=module.corabase.hcloud_primary_ip.ipv4`, configurar el DNS y luego aplicar los cambios por completo.
 
-El [README](https://github.com/corabase/corabase/tree/main/infra/terraform-hcloud-rebase) del módulo lista todas las variables.
+El [README](https://github.com/corabase/corabase/tree/main/infra/terraform-hcloud-corabase) del módulo lista todas las variables.
 
 ## Almacenamiento de archivos
 

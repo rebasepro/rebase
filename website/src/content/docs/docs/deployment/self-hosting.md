@@ -356,17 +356,18 @@ Point the service at the derived image, set the environment variables, and set
 the health check path to `/livez`.
 
 ### A plain VPS
+<span class="since-badge" data-since="0.42">Since 0.42</span>
 
 ```bash
 npm install -g @corabase/server @corabase/server-postgres
-rebase-server /srv/myapp/dist-bundle
+corabase-server /srv/myapp/dist-bundle
 ```
 
-`rebase-server --help` lists the variables it reads. Under systemd:
+`corabase-server --help` lists the variables it reads. Up to 0.41 the command is `rebase-server`, which later releases still install as the same program. Under systemd:
 
 ```ini title="/etc/systemd/system/corabase.service"
 [Service]
-ExecStart=/usr/bin/rebase-server /srv/myapp/dist-bundle
+ExecStart=/usr/bin/corabase-server /srv/myapp/dist-bundle
 Restart=always
 Environment=NODE_ENV=production
 Environment=DATABASE_URL=postgresql://rebase:...@127.0.0.1:5432/rebase

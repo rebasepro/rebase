@@ -19,7 +19,7 @@ Corabase supports multiple deployment strategies — from fully managed Corabase
 | **Scaleway** | Serverless Containers with Managed PostgreSQL (EU-only) | ⭐⭐⭐ Advanced |
 | **Hetzner** | Cost-effective VPS with Docker Compose | ⭐⭐ Medium |
 | **PaaS** | Railway, Render, Fly.io — Docker-based platforms | ⭐⭐ Medium |
-| **Kubernetes** | The `infra/charts/rebase` Helm chart — one process or several | ⭐⭐⭐ Advanced |
+| **Kubernetes** | The `infra/charts/corabase` Helm chart — one process or several | ⭐⭐⭐ Advanced |
 
 ## Corabase Cloud
 
@@ -822,11 +822,11 @@ collection subscriptions are unaffected — those travel through Postgres CDC.
 
 ## Kubernetes (Helm)
 
-`infra/charts/rebase` is the Kubernetes peer of the self-hosting Compose setup: same
+`infra/charts/corabase` is the Kubernetes peer of the self-hosting Compose setup: same
 image, same bundle, and upgrading Corabase is a tag change.
 
 ```bash
-helm install rebase oci://registry-1.docker.io/rebasepro/rebase \
+helm install corabase oci://registry-1.docker.io/rebasepro/rebase \
   --set config.databaseUrl='postgres://user:pass@host:5432/db' \
   --set config.jwtSecret="$(openssl rand -hex 32)" \
   --set config.serviceKey="$(openssl rand -hex 32)" \
@@ -838,8 +838,8 @@ helm install rebase oci://registry-1.docker.io/rebasepro/rebase \
 
 The chart ships with self-registration off and refuses to render without the
 admin pair (or an `existingSecret` carrying `CORABASE_ADMIN_EMAIL` /
-`CORABASE_ADMIN_PASSWORD`). From a checkout, `helm install rebase ./charts/rebase`
-(in `infra/`) takes the same values.
+`CORABASE_ADMIN_PASSWORD`). From a checkout, `helm install corabase ./infra/charts/corabase`
+takes the same values.
 
 It deploys the **runtime only** — point `config.databaseUrl` at CloudNativePG, a
 managed database, or your own StatefulSet.
@@ -948,7 +948,7 @@ process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 - **Compose file a project gets:** `packages/cli/templates/template/docker-compose.yml`
 - **Compose file the acceptance gate boots:** `infra/docker/docker-compose.selfhost.yml`
 - **Env Schema:** `packages/server/src/env.ts`
-- **Helm chart:** `infra/charts/rebase` (see `infra/charts/rebase/README.md`)
+- **Helm chart:** `infra/charts/corabase` (see `infra/charts/corabase/README.md`)
 - **Role resolution:** `packages/server/src/boot/role.ts`
 - **serveSPA:** `packages/server/src/serve-spa.ts`
 - **.env.example:** the project root`s own `.env.example`, written by `cora init`

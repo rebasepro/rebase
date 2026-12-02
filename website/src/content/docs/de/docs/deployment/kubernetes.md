@@ -1,5 +1,5 @@
 ---
-sourceHash: 22bb699b37c1ced6
+sourceHash: 9617f180f21af1c6
 title: Kubernetes
 sidebar_label: Kubernetes
 description: Bereitstellung von Corabase auf einem Kubernetes-Cluster mit dem offiziellen Helm-Chart – ein Deployment oder mehrere, ein Migrations-Job, der das Schema verwaltet, und statische Apps auf demselben Host.
@@ -30,7 +30,9 @@ Das Chart stellt **ausschließlich die Runtime** bereit. Es stellt kein Postgres
 
 > **Reifegrad.** Zwei separate Aspekte werden in der CI geprüft, ein dritter nicht. Das Chart wird mit Helm v4.2.4 gelintet und gerendert – jede auf dieser Seite dokumentierte Topologie, einschließlich des obigen Installationsbefehls sowie Tests für alle unten aufgeführten Ablehnungsfälle. Das vom Chart bereitgestellte Runtime-Image wird gebaut und gegen ein echtes Postgres gestartet, und zwar für beide Arten, wie ein Bundle bereitgestellt werden kann. Was **nie ausgeführt wurde, ist das Chart gegen einen Live-Cluster**: Nichts hat diese Manifeste bisher geschedult, daher sind die Probes, die Reihenfolge des Pre-Install-Migrations-Jobs und das Ingress als YAML syntaktisch korrekt, aber als echtes Deployment unerprobt. Betrachten Sie es als gut getesteten Ausgangspunkt und nicht als praxiserprobten Standard, und lesen Sie [Self-Hosting](/docs/deployment/self-hosting) für den bewährten Weg.
 
-Um stattdessen aus einem Checkout heraus zu arbeiten – für ein modifiziertes Chart oder eine Air-Gapped-Installation – akzeptiert `helm install corabase ./infra/charts/rebase` dieselben Values.
+Um stattdessen aus einem Checkout heraus zu arbeiten – für ein modifiziertes Chart oder eine Air-Gapped-Installation – akzeptiert `helm install corabase ./infra/charts/corabase` dieselben Values.
+
+Dieses Chart heißt `corabase`, das veröffentlichte `rebase`, und der Name des Charts steckt in jedem Objekt, das es rendert (`<release>-rebase-api`, der Selector `app.kubernetes.io/name`). Um ein Release vom einen zum anderen zu bewegen, ohne seine Deployments und Services zu ersetzen, behalten Sie den Namen, mit dem es installiert wurde: `--set nameOverride=rebase`.
 
 ## Das Projekt in den Pod bringen
 

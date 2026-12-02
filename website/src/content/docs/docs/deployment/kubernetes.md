@@ -58,7 +58,11 @@ backups and your failover, which is a much larger promise than "run the app".
 > [Self-Hosting](/docs/deployment/self-hosting) for the path that is.
 
 To work from a checkout instead — a modified chart, or an air-gapped install —
-`helm install corabase ./infra/charts/rebase` takes the same values.
+`helm install corabase ./infra/charts/corabase` takes the same values. That chart is named
+corabase and the published one rebase, and the chart's name is part of every object it
+renders (`<release>-rebase-api`, the `app.kubernetes.io/name` selector). To move a release
+from one to the other without replacing its Deployments and Services, keep the name it was
+installed with: `--set nameOverride=rebase`.
 
 ## Getting your project into the pod
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 00830ebef7e8f0e1
+sourceHash: 9ce66b18ed5c4cbc
 title: Self-Hosting
 sidebar_label: Self-Hosting
 description: Führen Sie Corabase überall mit dem offiziellen Runtime-Image und Ihrem Projekt-Bundle aus – Docker Compose, Fly, Railway oder auf einem einfachen VPS.
@@ -216,13 +216,16 @@ Verwenden Sie die oben gezeigte abgeleitete Image-Form, damit das Bundle mit der
 Verweisen Sie den Dienst auf das abgeleitete Image, setzen Sie die Umgebungsvariablen und legen Sie den Healthcheck-Pfad auf `/livez` fest.
 
 ### Ein einfacher VPS
+<span class="since-badge" data-since="0.42">Seit 0.42</span>
 
 ```bash
 npm install -g @corabase/server @corabase/server-postgres
-rebase-server /srv/myapp/dist-bundle
+corabase-server /srv/myapp/dist-bundle
 ```
 
-`rebase-server --help` listet die Variablen auf, die gelesen werden. Unter systemd:
+Bis 0.41 heißt der Befehl `rebase-server`; spätere Releases installieren ihn weiterhin als dasselbe Programm.
+
+`corabase-server --help` listet die Variablen auf, die gelesen werden. Unter systemd:
 
 ```ini title="/etc/systemd/system/corabase.service"
 [Service]

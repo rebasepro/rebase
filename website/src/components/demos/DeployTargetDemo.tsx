@@ -83,8 +83,8 @@ const TARGETS: Target[] = [
             { kind: "cmd", text: "rsync -a dist-bundle/ deploy@rack.internal:/srv/myapp/dist-bundle/" },
             { kind: "cmd", text: "ssh deploy@rack.internal 'systemctl start corabase'" },
             { kind: "note", text: "# corabase.service" },
-            { kind: "note", text: "#   ExecStart=rebase-server /srv/myapp/dist-bundle" },
-            { kind: "out", text: "rebase-server   listening on :8080" },
+            { kind: "note", text: "#   ExecStart=corabase-server /srv/myapp/dist-bundle" },
+            { kind: "out", text: "corabase-server   listening on :8080" },
             { kind: "ok", text: "GET /livez → 200 · liveness never touches the database" }
         ]
     }

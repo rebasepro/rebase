@@ -117,13 +117,15 @@ Copying a directory to a box by hand is fine for one server. Past that, use one 
 
 ## Terraform
 
-The `terraform-hcloud-rebase` module provisions the server, a firewall, a stable IP and — the part that matters — a volume that holds Postgres data, so replacing the host does not destroy the database. It runs the published runtime under Docker Compose with Caddy in front, and fetches your bundle from a URL.
+The `terraform-hcloud-corabase` module provisions the server, a firewall, a stable IP and — the part that matters — a volume that holds Postgres data, so replacing the host does not destroy the database. It runs the published runtime under Docker Compose with Caddy in front, and fetches your bundle from a URL.
 
 The module is not on the Terraform Registry. Use it from the Corabase repository, pinned to a release:
 
+<span class="since-badge" data-since="0.42">Since 0.42</span> Up to 0.41 the module lived at `//infra/terraform-hcloud-rebase`, so a `ref` of `v0.41.0` or earlier needs that path. A state created with the block named `module "rebase"` moves without a destroy once you add a `moved` block with `from = module.rebase` and `to = module.corabase`.
+
 ```hcl
 module "corabase" {
-  source = "git::https://github.com/corabase/corabase.git//infra/terraform-hcloud-rebase?ref=v0.41.0"
+  source = "git::https://github.com/corabase/corabase.git//infra/terraform-hcloud-corabase?ref=v0.41.0"
 
   domain          = "api.example.com"
   cors_origins    = ["https://app.example.com"]
@@ -141,7 +143,7 @@ module "corabase" {
 
 One thing to get right before the first apply: the A record for `domain` must already point at the server, or Caddy's Let's Encrypt challenge fails. The address is created independently of the server, so you can get it first with `terraform apply -target=module.corabase.hcloud_primary_ip.ipv4`, set DNS, then apply properly.
 
-The module's [README](https://github.com/corabase/corabase/tree/main/infra/terraform-hcloud-rebase) lists every variable.
+The module's [README](https://github.com/corabase/corabase/tree/main/infra/terraform-hcloud-corabase) lists every variable.
 
 ## File storage
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 22bb699b37c1ced6
+sourceHash: 9617f180f21af1c6
 title: Kubernetes
 sidebar_label: Kubernetes
 description: Despliega Corabase en un clúster de Kubernetes con el chart oficial de Helm — un Deployment o varios, un Job de migración que gestiona el esquema y aplicaciones estáticas en el mismo host.
@@ -61,8 +61,10 @@ datos asumiría la gestión de tus copias de seguridad y de tu conmutación por 
 > y consulta [Autoalojamiento](/docs/deployment/self-hosting) para conocer la vía que sí lo está.
 
 Para trabajar en su lugar desde un repositorio clonado (checkout) —un chart modificado
-o una instalación aislada (air-gapped)—, `helm install corabase ./infra/charts/rebase`
+o una instalación aislada (air-gapped)—, `helm install corabase ./infra/charts/corabase`
 acepta los mismos valores.
+
+Ese chart se llama `corabase` y el publicado `rebase`, y el nombre del chart forma parte de cada objeto que renderiza (`<release>-rebase-api`, el selector `app.kubernetes.io/name`). Para pasar un release de uno a otro sin reemplazar sus Deployments y Services, conserva el nombre con el que se instaló: `--set nameOverride=rebase`.
 
 ## Cómo incorporar tu proyecto al pod
 

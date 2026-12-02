@@ -1,5 +1,5 @@
 ---
-sourceHash: 00830ebef7e8f0e1
+sourceHash: 9ce66b18ed5c4cbc
 title: Autoalojamiento
 sidebar_label: Autoalojamiento
 description: Ejecuta Corabase en cualquier lugar con la imagen oficial del runtime y el bundle de tu proyecto — Docker Compose, Fly, Railway o un VPS estándar.
@@ -217,13 +217,16 @@ Usa el formato de imagen derivada mostrado arriba para que el bundle se distribu
 Apunta el servicio a la imagen derivada, configura las variables de entorno y define la ruta del health check en `/livez`.
 
 ### Un VPS estándar
+<span class="since-badge" data-since="0.42">Desde 0.42</span>
 
 ```bash
 npm install -g @corabase/server @corabase/server-postgres
-rebase-server /srv/myapp/dist-bundle
+corabase-server /srv/myapp/dist-bundle
 ```
 
-`rebase-server --help` lista las variables que lee. En systemd:
+Hasta la 0.41 el comando es `rebase-server`, que las versiones posteriores siguen instalando como el mismo programa.
+
+`corabase-server --help` lista las variables que lee. En systemd:
 
 ```ini title="/etc/systemd/system/corabase.service"
 [Service]
