@@ -517,6 +517,11 @@ function insideTarget(targetBase: string, relPath: string): boolean {
     return relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative);
 }
 
+/** An index rule's name from before the rename to Corabase: `corabase.mdc` → `rebase.mdc`. */
+function legacyIndexFileOf(indexFile: string): string {
+    return indexFile.replace(/^corabase\./, "rebase.");
+}
+
 function readManifest(targetBase: string): SkillsManifest | null {
     try {
         const current = path.join(targetBase, SKILLS_MANIFEST);
@@ -657,6 +662,20 @@ export function installForAgent(
         for (let dir = path.dirname(target); dir.startsWith(targetBase + path.sep); dir = path.dirname(dir)) {
             if (fs.readdirSync(dir).length > 0) break;
             fs.rmdirSync(dir);
+        }
+    }
+
+    // The index rule under its name from before the rename (`rebase.mdc`,
+    // `rebase.md`, `rebase.instructions.md`) when no manifest recorded it: an
+    // install from before manifests wrote it. Removed only when its front
+    // matter is the index's own, so a rule someone wrote under that name stays.
+    if (agent.flatLayout && agent.indexFile) {
+        const legacyIndex = legacyIndexFileOf(agent.indexFile);
+        const target = path.join(targetBase, legacyIndex);
+        if (!(legacyIndex in recorded) && !(legacyIndex in (previous?.files ?? {})) && fs.existsSync(target)
+            && /^description:.*the skills index\./m.test(fs.readFileSync(target, "utf-8").split("---")[1] ?? "")) {
+            fs.rmSync(target);
+            removed.push(legacyIndex);
         }
     }
 

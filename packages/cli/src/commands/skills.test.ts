@@ -24,7 +24,7 @@ import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { detectAgents, installForAgent, loadSkills, renderSkillIndex, SKILLS_MANIFEST } from "./skills";
+import { detectAgents, installForAgent, LEGACY_SKILLS_MANIFEST, loadSkills, renderSkillIndex, SKILLS_MANIFEST } from "./skills";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** The bundle in this repository — `packages/cli/src/commands` → root. */
@@ -242,6 +242,44 @@ describe("re-running the install", () => {
         expect(fs.readFileSync(own, "utf-8")).toContain("# Ours");
         expect(fs.existsSync(extra)).toBe(true);
         expect(result.removed).toEqual([]);
+    });
+
+    it("replaces the index rule a pre-rename install recorded as rebase.mdc", () => {
+        const dir = path.join(scratch, "project-legacy-index");
+        const rules = path.join(dir, ".cursor/rules");
+        installForAgent("cursor", loadSkills(fixture()), dir);
+        // What a pre-rename install left: the index under its old name, recorded in the old manifest.
+        const index = fs.readFileSync(path.join(rules, "corabase.mdc"));
+        fs.renameSync(path.join(rules, "corabase.mdc"), path.join(rules, "rebase.mdc"));
+        const manifest = JSON.parse(fs.readFileSync(path.join(rules, SKILLS_MANIFEST), "utf-8")) as { files: Record<string, string> };
+        manifest.files["rebase.mdc"] = manifest.files["corabase.mdc"];
+        delete manifest.files["corabase.mdc"];
+        fs.writeFileSync(path.join(rules, LEGACY_SKILLS_MANIFEST), JSON.stringify(manifest));
+        fs.rmSync(path.join(rules, SKILLS_MANIFEST));
+
+        const again = installForAgent("cursor", loadSkills(fixture()), dir);
+
+        expect(fs.readFileSync(path.join(rules, "corabase.mdc"))).toEqual(index);
+        expect(fs.existsSync(path.join(rules, "rebase.mdc"))).toBe(false);
+        expect(fs.existsSync(path.join(rules, LEGACY_SKILLS_MANIFEST))).toBe(false);
+        expect(again.removed).toContain("rebase.mdc");
+    });
+
+    it("removes an unrecorded rebase.mdc index from before manifests, and keeps a rule someone wrote under that name", () => {
+        const dir = path.join(scratch, "project-unrecorded-index");
+        const rules = path.join(dir, ".cursor/rules");
+        fs.mkdirSync(rules, { recursive: true });
+        fs.writeFileSync(path.join(rules, "rebase.mdc"), "---\ndescription: Rebase — the skills index. Read the file named for the task.\nalwaysApply: true\n---\n");
+
+        const first = installForAgent("cursor", loadSkills(fixture()), dir);
+        expect(first.removed).toEqual(["rebase.mdc"]);
+        expect(fs.existsSync(path.join(rules, "corabase.mdc"))).toBe(true);
+
+        const other = path.join(scratch, "project-own-rule");
+        fs.mkdirSync(path.join(other, ".cursor/rules"), { recursive: true });
+        fs.writeFileSync(path.join(other, ".cursor/rules/rebase.mdc"), "---\ndescription: How we rebase branches.\n---\n");
+        installForAgent("cursor", loadSkills(fixture()), other);
+        expect(fs.existsSync(path.join(other, ".cursor/rules/rebase.mdc"))).toBe(true);
     });
 
     it("leaves files it never installed alone", () => {
