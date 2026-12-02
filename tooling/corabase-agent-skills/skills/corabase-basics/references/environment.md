@@ -6,7 +6,7 @@ Corabase provides `loadEnv()` from `@corabase/server` to validate and load envir
 
 ### Behavior
 
-- **Auto-generates** `JWT_SECRET` and `CORABASE_SERVICE_KEY` in non-production mode so developers can start without manual setup, cached in `.rebase-dev-secrets.json` so a restart keeps them
+- **Auto-generates** `JWT_SECRET` and `CORABASE_SERVICE_KEY` in non-production mode so developers can start without manual setup, cached in `.corabase-dev-secrets.json` so a restart keeps them
 - **Generates nothing** in production: an unset `JWT_SECRET` fails validation (`JWT_SECRET: is required`)
 - Returns a fully typed, validated env object
 
@@ -112,7 +112,7 @@ Everything `corabaseEnvSchema` declares — what an **ejected** project's own
 
 ### Auto-Generated Dev Secrets
 
-In non-production mode, `loadEnv()` automatically generates cryptographically secure random values for `JWT_SECRET` and `CORABASE_SERVICE_KEY` using `crypto.randomBytes(48).toString("hex")` when they are not set, and caches them in `.rebase-dev-secrets.json`. This means:
+In non-production mode, `loadEnv()` automatically generates cryptographically secure random values for `JWT_SECRET` and `CORABASE_SERVICE_KEY` using `crypto.randomBytes(48).toString("hex")` when they are not set, and caches them in `.corabase-dev-secrets.json`. This means:
 
 - **Developers can start immediately** without creating a `.env` file
 - **Sessions survive a restart**: the next boot reads the same secrets back out of the cache (an info line names the file the first time)

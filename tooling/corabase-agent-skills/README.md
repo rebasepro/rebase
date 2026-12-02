@@ -54,10 +54,10 @@ Common destinations:
 | Claude Code | `.claude/skills/<name>/SKILL.md` | one directory per skill |
 | Gemini CLI / Antigravity | `.agents/skills/<name>/SKILL.md` | one directory per skill |
 | Codex CLI | `.agents/skills/<name>/SKILL.md` | one directory per skill |
-| Cursor | `.cursor/rules/rebase.mdc` + `<name>/SKILL.md` | index rule + bodies |
-| Windsurf | `.windsurf/rules/rebase.md` + `<name>/SKILL.md` | index rule + bodies |
-| Kiro | `.kiro/steering/rebase.md` + `<name>/SKILL.md` | index rule + bodies |
-| GitHub Copilot | `.github/instructions/rebase.instructions.md` + `<name>/SKILL.md` | index rule + bodies |
+| Cursor | `.cursor/rules/corabase.mdc` + `<name>/SKILL.md` | index rule + bodies |
+| Windsurf | `.windsurf/rules/corabase.md` + `<name>/SKILL.md` | index rule + bodies |
+| Kiro | `.kiro/steering/corabase.md` + `<name>/SKILL.md` | index rule + bodies |
+| GitHub Copilot | `.github/instructions/corabase.instructions.md` + `<name>/SKILL.md` | index rule + bodies |
 
 The last four load their whole rules directory into every request, so they get
 one ~3 KB `alwaysApply` index naming the skills, and read a body when they need

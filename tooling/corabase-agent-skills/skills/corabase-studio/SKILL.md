@@ -17,7 +17,7 @@ Corabase Studio (`@corabase/studio`) is the developer tools layer for Corabase. 
 
 > **IMPORTANT FOR AGENTS:** The Studio uses a **bi-state** mode system: `"cms"` | `"studio"`. It is NOT `"developer"` / `"editor"`, and there is no `"settings"` mode — the union carried one briefly, nothing set it and nothing read it, and it is gone. These two are the only valid values.
 
-The admin mode is controlled by `AdminModeController` and persisted in `localStorage` under the key `rebase-admin-mode`. Default mode is `"cms"`. A browser that used the panel before 0.17.0 still holds `"content"`; it is migrated on read.
+The admin mode is controlled by `AdminModeController` and persisted in `localStorage` under the key `corabase-admin-mode`. Default mode is `"cms"`. A browser that used the panel before 0.17.0 still holds `"content"`; it is migrated on read.
 
 ### Mode Values
 

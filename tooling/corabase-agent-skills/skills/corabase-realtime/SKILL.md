@@ -24,7 +24,7 @@ The realtime pipeline has three stages:
 2. **Server fan-out** — The `RealtimeService` detects the change and fans out to every active WebSocket subscription matching the affected table or entity.
 3. **Client callback** — The client SDK fires the registered `onUpdate` callback with fresh data.
 
-For multi-instance deployments, PostgreSQL `LISTEN/NOTIFY` broadcasts **row changes** across server instances: on the `rebase_cdc` channel when database-level change capture is active (the default wherever the database role can create triggers), otherwise via the `rebase_entity_changes` channel.
+For multi-instance deployments, PostgreSQL `LISTEN/NOTIFY` broadcasts **row changes** across server instances: on the `cora_cdc` channel when database-level change capture is active (the default wherever the database role can create triggers), otherwise via the `cora_entity_changes` channel.
 
 > **IMPORTANT FOR AGENTS:** That covers table/row subscriptions only. **Broadcast channels and presence are per-instance unless a channel bus is configured** — see [Multi-instance channels](#multi-instance-channels-and-presence). This is the single most likely cause of "collaboration works locally but not in production": behind a load balancer, two clients on different replicas see an empty room and nothing errors.
 
@@ -394,7 +394,7 @@ ws.onmessage = (event) => {
 | `error` | `{ subscriptionId?, channel?, payload: { error } }` | A refused subscription or channel frame (lowercase `type`). `error` is `{ message, code }`, or a bare string with no code |
 | `broadcast` | `{ channel, event, payload, seq? }` | Broadcast from another channel member. `seq` is present only on retained channels |
 | `broadcast_ack` | `{ channel, seq }` | Sent to the sender of a retained broadcast in place of its own message, only to a socket that opted into `channel_seq` |
-| `hello` | `{ capabilities, heartbeatMs?, clientId? }` | First frame to a socket that opened with `?rebase_caps=…` (`heartbeat`, `channel_seq`, `cancel_sql`), listing the ones honoured |
+| `hello` | `{ capabilities, heartbeatMs?, clientId? }` | First frame to a socket that opened with `?corabase_caps=…` (`heartbeat`, `channel_seq`, `cancel_sql`), listing the ones honoured |
 | `heartbeat` | — | Every `heartbeatMs` (30s) to a socket that opted into `heartbeat` |
 | `presence_state` | `{ channel, presences }` | Full presence entity |
 | `presence_diff` | `{ channel, joins, leaves }` | Incremental presence update |
@@ -908,7 +908,7 @@ For multi-instance deployments (behind a load balancer), Corabase uses PostgreSQ
 
 With database-level change capture active, a write is heard whichever process or tool made it, and the path below is not used. `REALTIME_CDC=auto`, the default, reads changes from the write-ahead log where the database allows it (`wal_level=logical`, a role that may replicate, a free replication slot and a direct connection): a write then runs no trigger and sends no `NOTIFY`. Elsewhere it falls back to capture triggers, which publish on `rebase_cdc` that every instance listens on, and logs the fallback as info. Trigger capture's `NOTIFY` takes a server-wide commit lock, so under heavy concurrent writes WAL capture is the one to enable. A WAL instance keeps the capture triggers while any other realtime instance may still listen on them (a replica that fell back, an older version mid-rollout); realtime connections name their role in `application_name` (`corabase-realtime:<instance>:cdc` / `:wal` / `:entity`). `REALTIME_CDC=trigger` forces triggers. Without capture:
 
-- A mutation on Instance A triggers `pg_notify('rebase_entity_changes', ...)`.
+- A mutation on Instance A triggers `pg_notify('cora_entity_changes', ...)`.
 - Instance B receives the notification via its dedicated `LISTEN` connection.
 - Instance B schedules a debounced refetch for its local subscribers of the affected path, under each subscriber's own scope.
 - Each instance has a unique ID (`inst_<8 hex chars>`) to skip its own notifications.

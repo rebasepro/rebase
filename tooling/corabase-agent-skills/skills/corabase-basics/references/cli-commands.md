@@ -80,12 +80,12 @@ cora init my-app --yes --database-url "postgresql://user:pass@host:5432/db" --in
 | `--docker` | — | Use the project's docker-compose `db` service, starting it if needed |
 | `--no-db` | — | Start no database at all |
 
-> **IMPORTANT FOR AGENTS:** Each project automatically receives a **unique default port** derived from its directory path (range 3001–3999), preventing collisions when running multiple Corabase instances. The resolved port is saved to `.rebase-dev-port` for affinity across restarts. The backend URL is saved to `.rebase-dev-url` so scripts can read it. The frontend receives `VITE_API_URL` automatically.
+> **IMPORTANT FOR AGENTS:** Each project automatically receives a **unique default port** derived from its directory path (range 3001–3999), preventing collisions when running multiple Corabase instances. The resolved port is saved to `.corabase-dev-port` for affinity across restarts. The backend URL is saved to `.corabase-dev-url` so scripts can read it. The frontend receives `VITE_API_URL` automatically.
 
 **Port resolution order:**
 1. Explicit `--port` flag (highest priority)
 2. `PORT` in the shell environment (a `PORT` in `.env` is not read for this)
-3. Previously saved port from `.rebase-dev-port` (port affinity)
+3. Previously saved port from `.corabase-dev-port` (port affinity)
 4. Deterministic hash from project path (unique per project)
 
 **Generated files stay current on their own.** On startup and on every save under `backend/schema/`, the CLI regenerates the Drizzle schema (`backend/src/schema.generated.ts`) and the SDK types (`generated/sdk/`). There is no flag for it and nothing to run by hand.
@@ -311,7 +311,7 @@ Act on a running app through its own API, so row-level security, field access, h
 | `cora functions list\|invoke <name> [path]` | Your `backend/functions` routes; `invoke` takes `cora api`'s flags. `--anon` shows what a visitor gets |
 | `cora storage ls\|cp\|rm\|url\|stat` | Stored files; the stored side starts with a colon: `cora storage cp <file> :avatars/<name>` |
 | `cora rls simulate --role anon` | What a role, user (`--user`) or key (`--key`) would read, table by table. Needs `cora auth login` (an admin's own session) |
-| `cora auth login\|logout\|whoami` | A person's session on the app, in `~/.rebase/sessions.json`; `--session` sends it |
+| `cora auth login\|logout\|whoami` | A person's session on the app, in `~/.corabase/sessions.json`; `--session` sends it |
 | `cora auth emails [--latest] [--links]` | The dev mailbox: sign-in, reset and magic-link mail a server with no SMTP_HOST captured |
 | `cora auth keys [list\|create\|revoke]` | Your own personal API keys (`auth.personalKeys: true`) |
 

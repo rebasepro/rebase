@@ -574,7 +574,7 @@ export const hooks: TableHooks = {
 
 > **The honest caveat:** this is defence in depth, not the authorization model.
 > Authorization is RLS — a table's `rls` is a *source for code generation*
-> (`db push` → `.rebase/sql/policies.sql` → `pg_policies`), and nothing on the
+> (`db push` → `.corabase/sql/policies.sql` → `pg_policies`), and nothing on the
 > data path reads it at runtime. Hooks run in the application, so anything
 > reaching the database by another route (psql, `corabase.sql()`, the SQL editor)
 > never sees them. Use them for redaction and validation; use RLS to decide who
@@ -685,7 +685,7 @@ cora doctor --policies
 It exits non-zero on drift, so it works as a CI gate.
 
 There is no policy file in the repository to review. `db push` and `db generate`
-write `.rebase/sql/policies.sql` from the tables on every run, and that
+write `.corabase/sql/policies.sql` from the tables on every run, and that
 directory is gitignored. The tables in `backend/schema` are the source, and
 `pg_policies` is what the database enforces.
 

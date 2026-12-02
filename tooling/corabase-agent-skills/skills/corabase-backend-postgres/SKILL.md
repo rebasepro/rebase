@@ -24,8 +24,8 @@ tables, columns and enum types, and the tables' RLS policies
 (`CORABASE_MIGRATE_ON_BOOT=ensure`, the default; `none` opts out). It never drops,
 renames or narrows — that is what step 2 is for.
 
-On the way, `db push` and `db generate` render the tables to SQL in `.rebase/sql/`
-beside the backend (`backend/.rebase/sql/` in a scaffolded project): `schema.sql` is
+On the way, `db push` and `db generate` render the tables to SQL in `.corabase/sql/`
+beside the backend (`backend/.corabase/sql/` in a scaffolded project): `schema.sql` is
 Atlas's desired state, and `policies.sql`, `search.sql`, `vector.sql` and `triggers.sql`
 are applied by Corabase itself. Both commands rewrite all five from the tables on
 every run, and the directory ignores itself — never edit or commit them. Migrations
@@ -34,7 +34,7 @@ are what you commit, in `drizzle/migrations/`.
 ## Prerequisites
 
 - A PostgreSQL to run against — or none: with `DATABASE_URL` unset (how `cora init`
-  leaves `.env`), `cora dev` starts a managed PostgreSQL (PGlite) under `.rebase/`,
+  leaves `.env`), `cora dev` starts a managed PostgreSQL (PGlite) under `.corabase/`,
   and every command below but `db branch` finds it. `cora db url` prints whichever one is in use
 - For your own PostgreSQL (local, Docker, or a cloud one): PostgreSQL 14+, and
   `DATABASE_URL` set in the project root's `.env` file
@@ -489,7 +489,7 @@ function loadEnv<E extends z.ZodObject<z.ZodRawShape>>(options: { extend: E }): 
 
 ### Dev-Mode Auto-Generated Secrets
 
-In non-production mode, `loadEnv()` **auto-generates** `JWT_SECRET` and `CORABASE_SERVICE_KEY` if not set, so developers can start without manual setup. They are cached in `.rebase-dev-secrets.json` (gitignored), so existing tokens survive a restart. Only when that file cannot be written are they regenerated on every boot, and boot warns that they are ephemeral.
+In non-production mode, `loadEnv()` **auto-generates** `JWT_SECRET` and `CORABASE_SERVICE_KEY` if not set, so developers can start without manual setup. They are cached in `.corabase-dev-secrets.json` (gitignored), so existing tokens survive a restart. Only when that file cannot be written are they regenerated on every boot, and boot warns that they are ephemeral.
 
 ### Full Environment Variable Reference
 
@@ -541,7 +541,7 @@ A project has no `drizzle.config.ts` and runs no `drizzle-kit`: do not create on
 `db push`, `db generate` and `db migrate` drive [Atlas](https://atlasgo.io)
 (`@ariga/atlas`, a dependency of `backend/package.json`) from the tables:
 
-- The desired state is `.rebase/sql/schema.sql`, rendered from the tables on
+- The desired state is `.corabase/sql/schema.sql`, rendered from the tables on
   every run (see above). Migrations go to `backend/drizzle/migrations/`, with
   Atlas's `atlas.sum` beside them.
 - Atlas plans against a second, empty database: `<db>_dev_diff` on a real server,

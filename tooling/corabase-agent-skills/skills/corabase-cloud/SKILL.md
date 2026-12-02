@@ -7,7 +7,7 @@ description: Guide for deploying and operating a project on Corabase Cloud — c
 
 Corabase Cloud is the hosted control plane at [app.corabase.dev](https://app.corabase.dev).
 It runs your project as one container per app on Kubernetes, serves it at
-`https://<subdomain>.rebase.website`, and gives it a managed PostgreSQL database.
+`https://<subdomain>.corabase.net`, and gives it a managed PostgreSQL database.
 
 <!-- docs-verify: ignore -->
 Everything here is driven by `cora cloud <command>`. There is no bare
@@ -377,7 +377,7 @@ others:
 }
 ```
 
-`admin.example.com` serves `admin`; the project's `*.rebase.website` host and
+`admin.example.com` serves `admin`; the project's `*.corabase.net` host and
 every other hostname serve `web`. Of the apps that may answer a request, the
 longest path wins, and at an equal path the one naming the hostname wins. So
 `"https://admin.example.com/cms"` takes only `/cms` on that hostname, and the

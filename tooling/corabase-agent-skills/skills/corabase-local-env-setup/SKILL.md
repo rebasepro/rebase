@@ -34,7 +34,7 @@ no `app/` directory:
 │   │                     # (add crons/ for scheduled jobs, one file per job)
 │   └── storage.ts        # storageAuthorize: who may read/write which files
 ├── scripts/              # Standalone SDK scripts
-├── .rebase/              # Dev-server state and the managed database's data
+├── .corabase/            # Dev-server state and the managed database's data
 ├── corabase.json           # Which apps this project deploys, and how
 ├── .env                  # Written by `cora init`; DATABASE_URL commented out
 ├── .env.example          # Every variable, documented inline
@@ -87,7 +87,7 @@ npm project.
 ## 3. The database — there is nothing to do
 
 With `DATABASE_URL` unset, `cora dev` starts a **managed PostgreSQL (PGlite)**
-for this project, with its data under `.rebase/`. It then generates the Drizzle
+for this project, with its data under `.corabase/`. It then generates the Drizzle
 schema from the project's collections and creates the missing tables at boot.
 The first run needs no schema command.
 
@@ -148,7 +148,7 @@ ports have working development defaults.
 | Variable | Notes |
 |---|---|
 | `DATABASE_URL` | **Leave it unset** for the managed database. Set it and yours wins, always. |
-| `JWT_SECRET` | Must be ≥ 32 characters. `cora init` writes one. Left empty, dev mode generates one and caches it in `.rebase-dev-secrets.json`, so sessions survive a restart; only where that file cannot be written is it ephemeral (boot warns), and every restart then signs everyone out. |
+| `JWT_SECRET` | Must be ≥ 32 characters. `cora init` writes one. Left empty, dev mode generates one and caches it in `.corabase-dev-secrets.json`, so sessions survive a restart; only where that file cannot be written is it ephemeral (boot warns), and every restart then signs everyone out. |
 | `PORT` / `VITE_API_URL` | `PORT` is what `cora start` binds; `cora dev` derives its ports from the project path and ignores the `.env` value (a `PORT` in the shell still counts). Leave `VITE_API_URL` empty unless the API is on another origin: it is baked in at build time, and `cora dev` injects its own. |
 | `FRONTEND_URL` | Used in password-reset and verification emails. |
 

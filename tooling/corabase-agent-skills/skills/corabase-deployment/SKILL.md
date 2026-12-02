@@ -24,7 +24,7 @@ Corabase supports multiple deployment strategies — from fully managed Corabase
 ## Corabase Cloud
 
 The simplest deployment path — a managed project at
-`https://<subdomain>.rebase.website`, with a managed PostgreSQL database, TLS,
+`https://<subdomain>.corabase.net`, with a managed PostgreSQL database, TLS,
 custom domains and rollbacks. Sign up at
 [app.corabase.dev](https://app.corabase.dev).
 
@@ -262,7 +262,7 @@ All variables recognized by the base `corabaseEnvSchema`:
 
 ### Auto-Generated Secrets (Dev Only)
 
-In non-production mode, `loadEnv()` generates these when they are unset, and caches them in `.rebase-dev-secrets.json` (gitignored) so they survive a restart:
+In non-production mode, `loadEnv()` generates these when they are unset, and caches them in `.corabase-dev-secrets.json` (gitignored) so they survive a restart:
 - `JWT_SECRET` — if not set
 - `CORABASE_SERVICE_KEY` — if not set
 
