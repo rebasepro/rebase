@@ -1,5 +1,5 @@
 ---
-sourceHash: 45a6524db2d99aac
+sourceHash: e75bffecf5b5a13c
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: O Corabase Cloud é o mesmo Corabase, operado para você. O que é, como um projeto se conecta e faz deploy, e o que o beta privado ainda não inclui.
@@ -294,7 +294,7 @@ cora cloud compute set --cpu 500m --memory 2Gi
 
 Um parâmetro vazio não é o mesmo que um fixado no mesmo valor: um parâmetro vazio segue o padrão da plataforma e se ajusta quando este mudar.
 
-Na Bélgica (europe-west1), o padrão reserva 100m de CPU e 384Mi, podendo fazer burst para 2 CPU e 2 GiB; em Falkenstein e Helsinki, a memória pode se estender até 1,4× o request e a CPU até 10× (no máximo 1,7 vCPU). `cora cloud compute` mostra os números do seu projeto.
+Na Bélgica (europe-west1), o padrão reserva 100m de CPU e 384Mi, podendo fazer burst para 2 CPU e 2 GiB; em Falkenstein e Helsinki, a memória pode se estender até 1,4× o request e a CPU até 10× (no máximo 1,6 vCPU). `cora cloud compute` mostra os números do seu projeto.
 
 Nada é validado pela CLI, propositalmente — os limites pertencem ao cluster em que o projeto é executado e variam entre provedores. O control plane recusa um valor que não pode atender e indica o campo. Execute `cora cloud compute` para ver o valor em €/mês antes e depois; uma alteração se aplica imediatamente, calculada de forma proporcional a partir de hoje. Uma alteração no banco de dados é aplicada agora, sendo faturada no tamanho atual até estar em execução. Uma nova configuração de CPU ou memória de banco de dados, ou menos instâncias, reinicia o banco de dados (cerca de 30 segundos a 3 minutos; conexões são encerradas e reconectadas): `compute set` avisa isso e pede confirmação, e fora de um terminal `--yes` serve como consentimento. Se essa reinicialização falhar, `cora cloud compute apply` tenta novamente.
 

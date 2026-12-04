@@ -139,7 +139,7 @@ cora cloud compute set --cpu 500m --memory 1Gi
 A project that never set a dial runs as a burstable pod. On Belgium
 (europe-west1) the default reserves 100m CPU and 384Mi and can burst to 2 CPU
 and 2 GiB; in Falkenstein and Helsinki memory may stretch to 1.4× the request
-and CPU to 10× (at most 1.7 vCPU). `cora cloud compute` shows your project's
+and CPU to 10× (at most 1.6 vCPU). `cora cloud compute` shows your project's
 numbers.
 
 Instances:

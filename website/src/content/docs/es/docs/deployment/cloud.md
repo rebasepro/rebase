@@ -1,5 +1,5 @@
 ---
-sourceHash: 45a6524db2d99aac
+sourceHash: e75bffecf5b5a13c
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: Corabase Cloud es el mismo Corabase, operado para ti. Qué es, cómo se vincula y despliega un proyecto, y qué no incluye aún la beta privada.
@@ -528,7 +528,7 @@ adopta el valor predeterminado de la plataforma y evoluciona cuando este cambia.
 
 En Bélgica (europe-west1) la configuración por defecto reserva 100m de CPU y 384Mi, pudiendo
 alcanzar picos de 2 CPU y 2 GiB; en Falkenstein y Helsinki la memoria puede escalar hasta 1,4×
-la solicitud y la CPU hasta 10× (como máximo 1,7 vCPU). `cora cloud compute` muestra las
+la solicitud y la CPU hasta 10× (como máximo 1,6 vCPU). `cora cloud compute` muestra las
 cifras exactas de tu proyecto.
 
 La CLI no valida ningún valor de antemano de forma intencionada: los límites dependen del

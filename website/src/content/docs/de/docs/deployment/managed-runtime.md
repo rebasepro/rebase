@@ -1,5 +1,5 @@
 ---
-sourceHash: 4f5c99e7dc7061a1
+sourceHash: 03b20c202491e367
 title: Verwaltete Backend-Runtime
 sidebar_label: Managed Runtime
 description: Was ein Backend mit der Runtime "managed" auf Corabase Cloud tun kann und was nicht — Pakete und Binärdateien, Arbeitsspeicher und CPU, Timeouts und Body-Größen, das Dateisystem, Zustand im Speicher, Secrets, Speicher für generierte Dateien und ausgehender Netzwerkverkehr.
@@ -87,7 +87,7 @@ cora cloud compute                              # what the project reserves now
 cora cloud compute set --cpu 500m --memory 1Gi
 ```
 
-Ein Projekt, für das nie eine Einstellung vorgenommen wurde, läuft als Burstable-Pod. In Belgien (europe-west1) reserviert der Standard 100m CPU und 384Mi und kann bei Bedarf auf 2 CPU und 2 GiB bursten; in Falkenstein und Helsinki kann sich der Speicher auf das 1,4-Fache der Anforderung und die CPU auf das 10-Fache (maximal 1,7 vCPU) ausdehnen. `cora cloud compute` zeigt die Werte Ihres Projekts an.
+Ein Projekt, für das nie eine Einstellung vorgenommen wurde, läuft als Burstable-Pod. In Belgien (europe-west1) reserviert der Standard 100m CPU und 384Mi und kann bei Bedarf auf 2 CPU und 2 GiB bursten; in Falkenstein und Helsinki kann sich der Speicher auf das 1,4-Fache der Anforderung und die CPU auf das 10-Fache (maximal 1,6 vCPU) ausdehnen. `cora cloud compute` zeigt die Werte Ihres Projekts an.
 
 Instanzen:
 

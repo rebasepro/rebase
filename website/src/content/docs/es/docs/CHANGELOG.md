@@ -66,6 +66,7 @@ La traducción está pendiente. El contenido siguiente está en inglés.
 
 ### Fixed
 
+- **The CPU burst cap in Falkenstein and Helsinki is 1.6 vCPU, not 1.7.** `compute set --help`, the Cloud docs and the pricing page said an app's CPU may burst "at most 1.7 vCPU". The limit a project actually runs with is half of the machine it lands on, 1.6 vCPU; the texts now say so. Nothing about a running project changes.
 - **The channel bus keeps a frame sent in parts in order** against a later frame from the same instance, and no longer hands out a retained message twice.
 
 ## [0.41.0] - 2026-12-01

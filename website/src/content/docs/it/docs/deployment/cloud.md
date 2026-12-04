@@ -1,5 +1,5 @@
 ---
-sourceHash: 45a6524db2d99aac
+sourceHash: e75bffecf5b5a13c
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: Corabase Cloud è lo stesso Corabase, gestito per te. Cos'è, come collegare ed eseguire il deploy di un progetto, e cosa la beta privata non include ancora.
@@ -527,7 +527,7 @@ eredita il valore predefinito della piattaforma e si aggiorna automaticamente in
 
 Nella regione Belgio (europe-west1) il profilo predefinito riserva 100m di CPU e 384Mi con possibilità di picco (burst)
 fino a 2 CPU e 2 GiB; nelle regioni di Falkenstein e Helsinki la memoria può estendersi fino a 1,4× la
-richiesta e la CPU fino a 10× (con un massimo di 1,7 vCPU). Il comando `cora cloud compute` mostra i valori effettivi assegnati al tuo
+richiesta e la CPU fino a 10× (con un massimo di 1,6 vCPU). Il comando `cora cloud compute` mostra i valori effettivi assegnati al tuo
 progetto.
 
 La CLI non esegue alcuna validazione preventiva sui valori, in modo del tutto intenzionale — i limiti dipendono dal cluster su cui

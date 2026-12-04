@@ -1,5 +1,5 @@
 ---
-sourceHash: 45a6524db2d99aac
+sourceHash: e75bffecf5b5a13c
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: Corabase Cloud est le même Corabase, opéré pour vous. Présentation, association et déploiement d'un projet, et ce que la bêta privée n'inclut pas encore.
@@ -526,7 +526,7 @@ suit la valeur par défaut de la plateforme et évolue avec elle.
 
 En Belgique (europe-west1), la configuration par défaut réserve 100m de CPU et 384 Mio avec possibilité d'extension
 temporaire (burst) à 2 CPU et 2 Gio ; à Falkenstein et Helsinki, la mémoire peut s'étendre jusqu'à 1,4× la
-demande (request) et le CPU jusqu'à 10× (au maximum 1,7 vCPU). `cora cloud compute` affiche les valeurs de
+demande (request) et le CPU jusqu'à 10× (au maximum 1,6 vCPU). `cora cloud compute` affiche les valeurs de
 votre projet.
 
 Rien n'est validé par la CLI, à dessein — les limites dépendent du cluster sur lequel

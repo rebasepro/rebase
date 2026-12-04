@@ -1366,7 +1366,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "A new database CPU or memory, or fewer database instances, restarts the database (about a minute, 3 minutes at worst; the app answers with an error until it is back). "
                 + "The question says so, and a yes is sent as `acknowledgeDatabaseRestart` on the same change; off a terminal `--yes` is that consent. "
                 + "Without it the control plane saves nothing (409 `database_restart_unconfirmed`).",
-            "On Belgium (europe-west1) the default reserves 100m CPU and 384Mi and can burst to 2 CPU and 2 GiB; in Falkenstein and Helsinki memory may stretch to 1.4× the request and CPU to 10× (at most 1.7 vCPU). `cora cloud compute` shows your project's numbers.",
+            "On Belgium (europe-west1) the default reserves 100m CPU and 384Mi and can burst to 2 CPU and 2 GiB; in Falkenstein and Helsinki memory may stretch to 1.4× the request and CPU to 10× (at most 1.6 vCPU). `cora cloud compute` shows your project's numbers.",
             "The valid ranges are the target cluster's, not this CLI's — GKE Autopilot bills a 250m/512Mi floor and rewrites a memory:CPU ratio outside 1:1–6.5:1, a Hetzner node has neither constraint. The control plane refuses what it cannot honour and names the field."
         ]
     },
