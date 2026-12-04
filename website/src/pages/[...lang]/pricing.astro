@@ -16,9 +16,10 @@ import Layout from '../../layouts/Layout.astro';
 import PricingContent from '../../components/pages/PricingContent.astro';
 
 const title = t("pricing.meta.title");
-// The description carries the default project's price, filled from the
-// generated list like every other number on the page.
-const description = fill(t("pricing.meta.description"), { price: eur(regionPrices().examples.default.monthlyEur) });
+// The description carries the smallest and the default project's prices, filled
+// from the generated list like every other number on the page.
+const examples = regionPrices().examples;
+const description = fill(t("pricing.meta.description"), { from: eur(examples.smallest.monthlyEur), price: eur(examples.default.monthlyEur) });
 
 const breadcrumbs = [
     { name: "Home", url: "https://corabase.dev" },

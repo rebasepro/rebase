@@ -1,5 +1,6 @@
 import { ui, defaultLang } from "../i18n/ui";
-import { CLOUD_FLAGS, CLOUD_PRICES, CLOUD_SIGNUP_URL, HOURS_IN_MONTH, REGION_FACTS, cpuLabel, defaultProjectLines, dialRates, eur, fill, fromPrice, includedItems, memoryLabel, offerKey, regionPrices } from "../data/cloud-offer";
+import { CLOUD_FLAGS, CLOUD_PRICES, CLOUD_SIGNUP_URL, HOURS_IN_MONTH, REGION_FACTS, cpuCeilingMillicores, cpuLabel, defaultProjectLines, dialRates, eur, fill, fromPrice, includedItems, memoryLabel, offerKey, projectLines, regionPrices, vcpuCount } from "../data/cloud-offer";
+import { millicores } from "../data/cloud-unit-rates.mjs";
 
 type LangKey = keyof typeof ui;
 
@@ -410,7 +411,33 @@ Corabase is the open-source backend for Postgres — REST, a typed SDK, realtime
     const ex = region.examples;
     const lines = defaultProjectLines();
     const rates = dialRates();
-    const size = (x: { cpu: string; memory: string }) => `${cpuLabel(x.cpu)} / ${memoryLabel(x.memory)}`;
+    // CPU as the page states it: what the pod may use, then the share it reserves.
+    const size = (kind: "app" | "database", x: { cpu: string; memory: string }) => {
+      const reserved = millicores(x.cpu);
+      const ceiling = cpuCeilingMillicores(kind, x.cpu);
+      const cpu = ceiling > reserved
+        ? fill(tr("pricing.dials.cpu.burst"), { ceiling: vcpuCount(ceiling), reserved: vcpuCount(reserved) })
+        : cpuLabel(x.cpu);
+      return `${cpu} / ${memoryLabel(x.memory)}`;
+    };
+    const smallest = projectLines(ex.smallest);
+    const receipt = (name: string, shape: typeof ex.default, priced: typeof lines, secondCopy: boolean) => {
+      const total = secondCopy ? priced.totalWithSecondCopy : priced.total;
+      return [
+        `### ${name}: ${eur(total)} a month`,
+        "",
+        `- ${tr("pricing.calc.line.app")} (${size("app", shape.app)}): ${eur(priced.app)}`,
+        `- ${tr("pricing.calc.line.database")} (${size("database", shape.database)}): ${eur(priced.database)}`,
+        `- ${tr("pricing.calc.line.disk")} (${shape.diskGi} GB): ${eur(priced.disk)}`,
+        ...(secondCopy ? [`- ${tr("pricing.calc.line.secondCopy")}: ${eur(priced.secondCopy)}`] : []),
+        `- About ${eur(total / HOURS_IN_MONTH, 3)} an hour.`
+      ].join("\n");
+    };
+    const receipts = [
+      receipt(tr("pricing.dials.size.smallest"), ex.smallest, smallest, false),
+      receipt(tr("pricing.dials.size.default"), ex.default, lines, false),
+      receipt(tr("pricing.dials.size.secondCopy"), ex.default, lines, true)
+    ].join("\n\n");
     const included = includedItems().map((i) => `- ${fill(tr(i.key), i.values)}`).join("\n");
     const lede = [
       fill(tr("pricing.hero.lede"), { place: facts.place }),
@@ -435,10 +462,9 @@ ${start}
 
 ## ${tr("pricing.dials.title")}
 
-- ${tr("pricing.calc.line.app")} (${size(region.defaults.app)}): ${eur(lines.app)}
-- ${tr("pricing.calc.line.database")} (${size(region.defaults.database)}): ${eur(lines.database)}
-- ${tr("pricing.calc.line.disk")} (${region.defaults.diskGi} GB): ${eur(lines.disk)}
-- **Total: ${eur(lines.total)} a month** (about ${eur(lines.total / HOURS_IN_MONTH, 3)} an hour). ${fill(tr("pricing.dials.withSecondCopy"), { price: eur(lines.totalWithSecondCopy) })}
+${tr("pricing.dials.subtitle")}
+
+${receipts}
 
 ## ${tr("pricing.dials.rates.title")} (a month)
 

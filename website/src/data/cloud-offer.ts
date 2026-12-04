@@ -25,7 +25,7 @@
  */
 import prices from "./cloud-prices.json";
 import { en } from "../i18n/en";
-import { priceAt, unitRates } from "./cloud-unit-rates.mjs";
+import { millicores, priceAt, unitRates } from "./cloud-unit-rates.mjs";
 
 /** A key of the English dictionary — the one every language falls back to. */
 export type CopyKey = keyof typeof en;
@@ -69,6 +69,24 @@ export function cpuLabel(cpu: string): string {
     return `${Number((m / 1000).toFixed(2))} vCPU`;
 }
 
+/**
+ * The most CPU an app or a database of this size may use, in millicores: its
+ * reservation times the region's burst, capped (`REGION_FACTS`), and the
+ * reservation itself where the region promises no burst or the size is already
+ * past the cap.
+ */
+export function cpuCeilingMillicores(kind: "app" | "database", cpu: string, region: RegionId = CLOUD_FLAGS.region): number {
+    const reserved = millicores(cpu);
+    const burst = kind === "app" ? REGION_FACTS[region].cpuBurst : REGION_FACTS[region].databaseCpuBurst;
+    if (!burst) return reserved;
+    return Math.max(reserved, Math.min(Math.round(reserved * burst.times), burst.capVcpu * 1000));
+}
+
+/** `1000` → "1", `313` → "0.31": millicores as a count of vCPUs. */
+export function vcpuCount(m: number): string {
+    return String(Number((m / 1000).toFixed(2)));
+}
+
 /** `"384Mi"` → "384 MB", `"2Gi"` → "2 GB". */
 export function memoryLabel(memory: string): string {
     const mib = memory.endsWith("Gi") ? Number(memory.slice(0, -2)) * 1024 : Number(memory.slice(0, -2));
@@ -103,13 +121,21 @@ export function dialRates(region: RegionId = CLOUD_FLAGS.region): {
     };
 }
 
+/** A project of given sizes, as the price list's examples describe one. */
+export interface ProjectExample {
+    app: { cpu: string; memory: string };
+    database: { cpu: string; memory: string };
+    diskGi: number;
+    monthlyEur: number;
+}
+
 /**
- * The default project, line by line, as the invoice itemises it: each line
- * priced from the rates and rounded to the cent, then summed. Throws when the
- * lines do not add up to the exported `examples.default` — the page must never
- * show a receipt whose total disagrees with the console.
+ * A project, line by line, as the invoice itemises it: each line priced from
+ * the rates and rounded to the cent, then summed. Throws when the lines do not
+ * add up to the example's exported total — the page must never show a receipt
+ * whose total disagrees with the console.
  */
-export function defaultProjectLines(region: RegionId = CLOUD_FLAGS.region): {
+export function projectLines(example: ProjectExample, region: RegionId = CLOUD_FLAGS.region): {
     app: number;
     database: number;
     disk: number;
@@ -117,21 +143,24 @@ export function defaultProjectLines(region: RegionId = CLOUD_FLAGS.region): {
     secondCopy: number;
     totalWithSecondCopy: number;
 } {
-    const p = regionPrices(region);
-    const r = unitRates(p);
-    const d = p.defaults;
-    const app = priceAt(r.app, d.app.cpu, d.app.memory);
-    const database = priceAt(r.database, d.database.cpu, d.database.memory);
-    const disk = Math.round(d.diskGi * r.diskPerGib * 100) / 100;
+    const r = unitRates(regionPrices(region));
+    const app = priceAt(r.app, example.app.cpu, example.app.memory);
+    const database = priceAt(r.database, example.database.cpu, example.database.memory);
+    const disk = Math.round(example.diskGi * r.diskPerGib * 100) / 100;
     const total = Math.round((app + database + disk) * 100) / 100;
-    if (total !== p.examples.default.monthlyEur) {
-        throw new Error(`The default project's lines add up to €${total}, the export says €${p.examples.default.monthlyEur}; re-export cloud-prices.json`);
+    if (total !== example.monthlyEur) {
+        throw new Error(`A project's lines add up to €${total}, the export says €${example.monthlyEur}; re-export cloud-prices.json`);
     }
     // A second copy is a second database instance: its CPU, memory and its own
     // copy of the volume are charged again (saas resource-pricing.ts: "Every
     // instance carries its own copy of the volume").
     const secondCopy = Math.round((database + disk) * 100) / 100;
     return { app, database, disk, total, secondCopy, totalWithSecondCopy: Math.round((total + secondCopy) * 100) / 100 };
+}
+
+/** {@link projectLines} for the sizes a new project starts at. */
+export function defaultProjectLines(region: RegionId = CLOUD_FLAGS.region): ReturnType<typeof projectLines> {
+    return projectLines(regionPrices(region).examples.default, region);
 }
 
 /**

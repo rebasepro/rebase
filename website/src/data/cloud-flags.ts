@@ -51,6 +51,11 @@ export const REGION_FACTS: Record<RegionId, {
      * `capVcpu` per app.
      */
     cpuBurst: { times: number; capVcpu: number } | null;
+    /**
+     * The same for a database: `times` × the reservation, at most one machine
+     * (`capVcpu`), or null where none is promised. Its memory never bursts.
+     */
+    databaseCpuBurst: { times: number; capVcpu: number } | null;
 }> = {
     "europe-west1": {
         place: "Belgium",
@@ -60,7 +65,8 @@ export const REGION_FACTS: Record<RegionId, {
         outboundIp: "207.175.138.15",
         mailPorts: "465, 587 and 993",
         // GKE Autopilot: no burst rule (saas provider-profile.ts GKE_AUTOPILOT).
-        cpuBurst: null
+        cpuBurst: null,
+        databaseCpuBurst: null
     },
     fsn1: {
         place: "Falkenstein, Germany",
@@ -71,10 +77,18 @@ export const REGION_FACTS: Record<RegionId, {
         // Hetzner blocks 465 (saas docs/hetzner-fleet-readiness.md item 10).
         mailPorts: "587 and 993",
         // saas provider-profile.ts `fixedNodeBurst`: CPU limit 10x the request,
-        // at most half a worker; tenant-topology.ts `burstLimitedResources`
-        // floors that to 100m. A CPX32 worker gives pods 3.55 vCPU
-        // (hetzner-fleet-cost.ts), so half is 1.775, floored to 1.7.
-        cpuBurst: { times: 10, capVcpu: 1.7 }
+        // at most half a machine; tenant-topology.ts `burstLimitedResources`
+        // floors that to 100m. The machine is the region's declared node
+        // (substrate-rates.ts `hetznerNodes`: the as-built CPX32, 3.2 vCPU for
+        // pods), so half is 1.6 — what a live 250m app carries as its limit
+        // (read on the cluster 2026-12-04; this said 1.7, from the 3.55 vCPU
+        // of a worker the limit is not computed against).
+        cpuBurst: { times: 10, capVcpu: 1.6 },
+        // tenant-topology.ts `DEFAULT_DEDICATED_DATABASE` reserves 160m with a
+        // limit of 1 vCPU, and `dialledResources` keeps that 6.25x at every
+        // size (50m → 313m, 160m → 1). A limit above one machine is that
+        // machine: 3.2 vCPU.
+        databaseCpuBurst: { times: 6.25, capVcpu: 3.2 }
     }
 };
 

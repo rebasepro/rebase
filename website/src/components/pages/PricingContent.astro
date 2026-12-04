@@ -11,10 +11,12 @@
  * typed in: the copy carries `{placeholders}`.
  *
  * Say it once: the hero states the offer, the cards the three ways to run
- * Corabase, the receipt what the default project costs and the table what each
- * dial costs, the billing rules how the bill moves, the calculator any other
- * size, the included list what is never charged, the answers what the rest
- * leave open. No rule is explained in two of them: the Cloud card names in
+ * Corabase, the receipts what three projects cost (the smallest, the default,
+ * the default with a standby database) and the table what each dial costs, the
+ * billing rules how the bill moves, the calculator any other size, the
+ * included list what is never charged, the answers what the rest leave open.
+ * A receipt's CPU reads as the customer meets it: what the project may use,
+ * then the share it reserves (`cpuCeilingMillicores`, from `REGION_FACTS`). No rule is explained in two of them: the Cloud card names in
  * one line each what running it for you means, and the sections below hold
  * the numbers and the fine print.
  */
@@ -27,6 +29,7 @@ import {
     FILE_SECOND_COPY_PLACE,
     HOURS_IN_MONTH,
     REGION_FACTS,
+    cpuCeilingMillicores,
     cpuLabel,
     defaultProjectLines,
     dialRates,
@@ -36,8 +39,11 @@ import {
     includedItems,
     memoryLabel,
     offerKey,
-    regionPrices
+    projectLines,
+    regionPrices,
+    vcpuCount
 } from "../../data/cloud-offer";
+import { millicores } from "../../data/cloud-unit-rates.mjs";
 import ClosingCta from "../ClosingCta.astro";
 import HeroBackdrop from "../HeroBackdrop.astro";
 import ChapterRule from "../ChapterRule.astro";
@@ -77,13 +83,47 @@ const lede = [
     ...(CLOUD_FLAGS.sleep ? [fill(t("pricing.hero.sleep"), { asleep: eur(examples.sleeping.asleepMonthlyEur) })] : [])
 ].join(" ");
 
-// The default project as the invoice itemises it. The lines are the rate
-// card's, priced from the generated list; `defaultProjectLines` throws at
-// build time if they stop adding up to the exported total.
-const receipt = [
-    { label: t("pricing.calc.line.app"), detail: size(region.defaults.app), amount: lines.app },
-    { label: t("pricing.calc.line.database"), detail: size(region.defaults.database), amount: lines.database },
-    { label: t("pricing.calc.line.disk"), detail: `${region.defaults.diskGi} GB`, amount: lines.disk }
+// Three projects as the invoice itemises them: the smallest on offer, the
+// default, and the default with a second database copy. The lines are the rate
+// card's, priced from the generated list; `projectLines` throws at build time
+// if they stop adding up to the exported totals. CPU is shared, so a line says
+// what the pod may use before the share it reserves, where the two differ.
+const receiptSize = (kind: "app" | "database", s: { cpu: string; memory: string }) => {
+    const reserved = millicores(s.cpu);
+    const ceiling = cpuCeilingMillicores(kind, s.cpu);
+    const cpu = ceiling > reserved
+        ? fill(t("pricing.dials.cpu.burst"), { ceiling: vcpuCount(ceiling), reserved: vcpuCount(reserved) })
+        : cpuLabel(s.cpu);
+    return `${cpu} · ${memoryLabel(s.memory)}`;
+};
+const receiptLines = (example: typeof examples.default, priced: ReturnType<typeof projectLines>) => [
+    { label: t("pricing.calc.line.app"), detail: receiptSize("app", example.app), amount: priced.app },
+    { label: t("pricing.calc.line.database"), detail: receiptSize("database", example.database), amount: priced.database },
+    { label: t("pricing.calc.line.disk"), detail: `${example.diskGi} GB`, amount: priced.disk }
+];
+const smallest = projectLines(examples.smallest);
+const receipts = [
+    {
+        name: t("pricing.dials.size.smallest"),
+        note: t("pricing.dials.size.smallest.note"),
+        lines: receiptLines(examples.smallest, smallest),
+        total: smallest.total
+    },
+    {
+        name: t("pricing.dials.size.default"),
+        note: t("pricing.dials.size.default.note"),
+        lines: receiptLines(examples.default, lines),
+        total: lines.total
+    },
+    {
+        name: t("pricing.dials.size.secondCopy"),
+        note: t("pricing.dials.size.secondCopy.note"),
+        lines: [
+            ...receiptLines(examples.default, lines),
+            { label: t("pricing.calc.line.secondCopy"), detail: "", amount: lines.secondCopy }
+        ],
+        total: lines.totalWithSecondCopy
+    }
 ];
 
 const rateRows = [
@@ -199,7 +239,7 @@ const fieldClass = "w-full rounded-lg border border-hairline bg-surface-field px
                 <span class="block text-tone-400">{burst ? t("pricing.hero.headline2") : t("pricing.hero.headline2.noburst")}</span>
             </h1>
             <p class="mt-5 text-lg leading-8 text-tone-300 max-w-2xl">{lede}</p>
-            <p class="mt-4 text-sm text-tone-500 max-w-2xl">{fill(t("pricing.hero.default"), { price: eur(examples.default.monthlyEur) })} {t("pricing.hero.vat")}</p>
+            <p class="mt-4 text-sm text-tone-500 max-w-2xl">{fill(t("pricing.hero.default"), { smallest: eur(examples.smallest.monthlyEur), price: eur(examples.default.monthlyEur) })} {t("pricing.hero.vat")}</p>
             <div class="mt-8 flex flex-col sm:flex-row gap-3">
                 <a href={cloudCta.href} data-track="pricing-hero-cloud"
                    class="inline-flex items-center justify-center gap-x-2 rounded-lg bg-primary px-8 min-h-(--control-large) text-base font-semibold text-white hover:bg-primary-dark transition-all btn-glow">
@@ -286,44 +326,51 @@ const fieldClass = "w-full rounded-lg border border-hairline bg-surface-field px
         </div>
     </section>
 
-    <!-- The dials: the default project as an invoice, and what one unit of
-         each dial costs, so any size can be estimated by hand. -->
+    <!-- The dials: three projects as invoices, and what one unit of each
+         dial costs, so any size can be estimated by hand. -->
     <section id="dials" class="relative z-0 py-chapter scroll-mt-24">
         <div class="mx-auto max-w-6xl px-6 lg:px-8">
             <ChapterRule label={t("pricing.dials.label")} index={facts.place} dot="text-cyan-300" />
         </div>
-        <div class="mt-lead mx-auto max-w-6xl px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-            <div class="lg:col-span-5">
-                <h2 class="text-3xl sm:text-4xl text-tone-max">{t("pricing.dials.title")}</h2>
-                <p class="mt-lead text-base text-tone-400 leading-relaxed">{t("pricing.dials.subtitle")}</p>
-                <div class="frame mt-8 p-6 sm:p-7">
-                    <dl class="space-y-3 text-sm">
-                        {receipt.map((line) => (
-                            <div class="flex items-baseline justify-between gap-4">
-                                <dt class="text-tone-300">
-                                    {line.label}
-                                    {line.detail && <span class="ml-2 text-tone-500 font-mono text-xs">{line.detail}</span>}
-                                </dt>
-                                <dd class="text-tone-300 font-mono tabular-nums">{eur(line.amount)}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                    <div class="mt-4 border-t border-tone-800 pt-4 flex items-baseline justify-between gap-4">
-                        <span class="text-base text-tone-300">{t("pricing.dials.total")}</span>
-                        <span class="text-4xl text-tone-max font-mono tabular-nums">{eur(lines.total)}</span>
+        <div class="mt-lead mx-auto max-w-6xl px-6 lg:px-8">
+            <h2 class="text-3xl sm:text-4xl text-tone-max">{t("pricing.dials.title")}</h2>
+            <p class="mt-lead max-w-3xl text-base text-tone-400 leading-relaxed">{t("pricing.dials.subtitle")}</p>
+            <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+                {receipts.map((receipt) => (
+                    <div class="frame p-6 sm:p-7 flex flex-col">
+                        <h3 class="text-xl text-tone-max">{receipt.name}</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-tone-400">{receipt.note}</p>
+                        <dl class="mt-6 flex-1 space-y-3 text-sm">
+                            {receipt.lines.map((line) => (
+                                <div>
+                                    <div class="flex items-baseline justify-between gap-4">
+                                        <dt class="text-tone-300">{line.label}</dt>
+                                        <dd class="text-tone-300 font-mono tabular-nums">{eur(line.amount)}</dd>
+                                    </div>
+                                    {line.detail && <p class="mt-0.5 text-xs text-tone-500">{line.detail}</p>}
+                                </div>
+                            ))}
+                        </dl>
+                        <div class="mt-5 border-t border-tone-800 pt-4 flex items-baseline justify-between gap-4">
+                            <span class="text-base text-tone-300">{t("pricing.dials.total")}</span>
+                            <span class="text-3xl text-tone-max font-mono tabular-nums">{eur(receipt.total)}</span>
+                        </div>
+                        <p class="mt-2 text-right text-xs text-tone-500">{fill(t("pricing.dials.hourly"), { price: hourly(receipt.total) })}</p>
                     </div>
-                    <p class="mt-3 text-xs leading-relaxed text-tone-500">
-                        {fill(t("pricing.dials.hourly"), { price: hourly(lines.total) })}
-                        {" "}{fill(t("pricing.dials.withSecondCopy"), { price: eur(lines.totalWithSecondCopy) })}
-                    </p>
-                </div>
+                ))}
+            </div>
+        </div>
+        <div class="mt-16 mx-auto max-w-6xl px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+            <div class="lg:col-span-5">
+                <h3 class="text-2xl text-tone-max">{t("pricing.dials.rates.title")}</h3>
+                <p class="mt-4 text-sm leading-relaxed text-tone-400">{fill(t("pricing.dials.rates.note"), { hours: String(HOURS_IN_MONTH) })} {t("pricing.hero.vat")}</p>
             </div>
             <div class="lg:col-span-7">
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="align-baseline">
-                            <th scope="col" class="pb-5 text-left font-normal text-xl text-tone-max">{t("pricing.dials.rates.title")}</th>
-                            <th scope="col" class="pb-5 text-right font-normal text-xs text-tone-500 whitespace-nowrap">{t("pricing.dials.rates.unit")}</th>
+                            <th scope="col" class="sr-only">{t("pricing.dials.rates.title")}</th>
+                            <th scope="col" class="pb-3 text-right font-normal text-xs text-tone-500 whitespace-nowrap">{t("pricing.dials.rates.unit")}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-tone-800 border-y border-tone-800">
@@ -338,7 +385,6 @@ const fieldClass = "w-full rounded-lg border border-hairline bg-surface-field px
                         ))}
                     </tbody>
                 </table>
-                <p class="mt-4 text-xs leading-relaxed text-tone-500">{fill(t("pricing.dials.rates.note"), { hours: String(HOURS_IN_MONTH) })} {t("pricing.hero.vat")}</p>
             </div>
         </div>
     </section>
