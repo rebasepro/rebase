@@ -1,5 +1,5 @@
 ---
-import { CLOUD_FLAGS, CLOUD_SIGNUP_URL, offerKey } from "../../data/cloud-offer";
+import { CLOUD_FLAGS, CLOUD_SIGNUP_URL, eur, fill, fromPrice, offerKey } from "../../data/cloud-offer";
 import HeroBackdrop from "../HeroBackdrop.astro";
 import CliInitBar from "../CliInitBar.astro";
 import ClientLogos from "../ClientLogos.astro";
@@ -55,11 +55,15 @@ const SERVICES = [
 const SELFHOST_COMMAND = "docker compose up -d";
 const CLOUD_DEPLOY_COMMAND = "corabase cloud deploy";
 
+// The cheapest project a customer can buy today, from the generated price
+// list and the flags (`fromPrice`): never a number typed into the copy.
+const cloudFrom = { price: eur(fromPrice().amount) };
+
 const CLOUD_PILLARS = [
     { title: "cloud.home.hetzner.title", desc: "cloud.home.hetzner.desc", Icon: Server, handle: "eu-central-1 · fsn1" },
     { title: "cloud.home.storage.title", desc: "cloud.home.storage.desc", Icon: HardDrive, handle: "S3 API · /api/storage" },
     { title: "cloud.home.postgres.title", desc: "cloud.home.postgres.desc", Icon: Database, handle: "PostgreSQL · nbg1 backups" },
-    { title: "cloud.home.dials.title", desc: "cloud.home.dials.desc", Icon: SlidersHorizontal, handle: "shared · reserved · dedicated" },
+    { title: "cloud.home.dials.title", desc: "cloud.home.dials.desc", Icon: SlidersHorizontal, handle: "CPU · memory · disk" },
     { title: "cloud.home.deploys.title", desc: "cloud.home.deploys.desc", Icon: Rocket, handle: "corabase cloud deploy" },
     { title: "cloud.home.exit.title", desc: "cloud.home.exit.desc", Icon: Box, handle: "docker compose up -d" },
 ] as const;
@@ -537,6 +541,10 @@ const CLOUD_PILLARS = [
                                         <span class="shrink-0 text-right font-mono text-2xs text-tone-400">Hetzner S3 · /api/storage</span>
                                     </li>
                                 </ul>
+                                <p class="mx-4 mb-3 flex items-baseline justify-between gap-4 border-t border-tone-max/8 pt-3 text-sm">
+                                    <span class="text-tone-300">{t("cloud.home.spec.price")}</span>
+                                    <span class="font-mono text-tone-max">{fill(t("cloud.home.spec.price.value"), cloudFrom)}</span>
+                                </p>
                                 <div class="mx-3 mb-3 flex items-center gap-2 rounded-lg border border-tone-max/10 bg-tone-max/[0.02] pl-3 pr-1.5 py-1.5 font-mono text-xs text-tone-200">
                                     <span class="select-none text-tone-500">$</span>
                                     <code class="select-all min-w-0 flex-1 truncate">{CLOUD_DEPLOY_COMMAND}</code>
@@ -783,7 +791,7 @@ const CLOUD_PILLARS = [
                             </span>
                             )}
                         </h3>
-                        <p class="mt-3 text-sm text-page-copy leading-relaxed">{t(offerKey("cta.lane.cloud.desc"))}</p>
+                        <p class="mt-3 text-sm text-page-copy leading-relaxed">{t(offerKey("cta.lane.cloud.desc"))} {fill(t("cta.lane.cloud.price"), cloudFrom)}</p>
                         {/* While Cloud is in private beta the lane's link asks for an
                             address (the footer form, which Layout renders on every
                             page); once self-serve is open (CLOUD_FLAGS.selfServe) it

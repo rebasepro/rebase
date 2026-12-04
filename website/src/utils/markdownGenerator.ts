@@ -114,7 +114,7 @@ ${cleanHtml(tr(offerKey("cloud.status")))}
 
 - **${inline(tr("cta.lane.local.title"))}** — ${cleanHtml(tr("cta.lane.local.desc"))}
 - **${inline(tr("cta.lane.selfhost.title"))}** — ${cleanHtml(tr("cta.lane.selfhost.desc"))}
-- **${inline(tr("cta.lane.cloud.title"))}** — ${cleanHtml(tr(offerKey("cta.lane.cloud.desc")))}
+- **${inline(tr("cta.lane.cloud.title"))}** — ${cleanHtml(tr(offerKey("cta.lane.cloud.desc")))} ${fill(tr("cta.lane.cloud.price"), { price: eur(fromPrice().amount) })}
 
 \`pnpm dlx @corabase/cli init\`
 `;
