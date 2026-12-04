@@ -892,6 +892,59 @@ describe("cora cloud sleep", () => {
         expect(errorOf(r).message).toContain(why);
     });
 
+    describe("a project with scheduled jobs", () => {
+        const needsConsent = () => Object.assign(
+            new Error("sleepWhenIdle: This project has scheduled jobs or background work, and scheduled jobs do not run while the project sleeps. Confirm that to turn sleep on."),
+            { status: 400, code: "invalid_resources", details: { violations: [{ field: "sleepWorkAcknowledged", reason: "confirm" }] } }
+        );
+        const refusingUntilConsent = () => {
+            const writes: Record<string, unknown>[] = [];
+            tables.projects = {
+                findById: () => ({ id: PROJECT_ID, sleepWhenIdle: false }),
+                update: (_id: string, data: Record<string, unknown>) => {
+                    writes.push(data);
+                    if (data.sleepWorkAcknowledged !== true) throw needsConsent();
+                    return { id: PROJECT_ID, sleepWhenIdle: true, sleepAfterMinutes: 30 };
+                }
+            };
+            return writes;
+        };
+
+        it("--yes is the consent: the same change goes again with sleepWorkAcknowledged", async () => {
+            const writes = refusingUntilConsent();
+            const r = await stdoutOf(() => sleepCommand("on", argv("sleep", "on", "--after", "30m", "--yes")));
+            expect(writes).toEqual([
+                { sleepWhenIdle: true, sleepAfterMinutes: 30 },
+                { sleepWhenIdle: true, sleepAfterMinutes: 30, sleepWorkAcknowledged: true }
+            ]);
+            expect(r.json()).toEqual({ sleepWhenIdle: true, sleepAfterMinutes: 30 });
+        });
+
+        it("without it, off a terminal, nothing is confirmed on the owner's behalf", async () => {
+            const writes = refusingUntilConsent();
+            const r = await stdoutOf(() => sleepCommand("on", argv("sleep", "on")));
+            expect(errorOf(r).code).toBe("confirmation_required");
+            expect(errorOf(r).message).toContain("they do not run while it sleeps");
+            expect(writes).toEqual([{ sleepWhenIdle: true }]);
+        });
+
+        it("another refusal is never answered with the consent", async () => {
+            const writes: Record<string, unknown>[] = [];
+            tables.projects = {
+                findById: () => ({ id: PROJECT_ID, sleepWhenIdle: false }),
+                update: (_id: string, data: Record<string, unknown>) => {
+                    writes.push(data);
+                    throw Object.assign(new Error("sleepWhenIdle: this project's region cannot wake a sleeping project yet."), {
+                        status: 400, code: "invalid_resources", details: { violations: [{ field: "sleepWhenIdle", reason: "no waker" }] }
+                    });
+                }
+            };
+            const r = await stdoutOf(() => sleepCommand("on", argv("sleep", "on", "--yes")));
+            expect(errorOf(r).code).toBe("invalid_resources");
+            expect(writes).toEqual([{ sleepWhenIdle: true }]);
+        });
+    });
+
     it("a control plane without the setting answers not_served and writes nothing", async () => {
         tables.projects = { findById: () => ({ id: PROJECT_ID, status: "active" }) };
         const on = await stdoutOf(() => sleepCommand("on", argv("sleep", "on")));

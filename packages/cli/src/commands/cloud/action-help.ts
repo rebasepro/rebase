@@ -1411,7 +1411,10 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         summary: "Turn sleep when idle on. Without `--after`, the project keeps the period it has (30 minutes when none was set).",
         flags: [["--after <period>", "How long without requests before it sleeps: 15m, 30m, 1h or 4h"]],
         examples: ["cora cloud sleep on", "cora cloud sleep on --after 4h --json"],
-        notes: ["The control plane refuses it where the project cannot sleep, and says why."]
+        notes: [
+            "A project with scheduled jobs or background workers is asked first: they do not run while it sleeps. A yes is sent as `sleepWorkAcknowledged` on the same change; off a terminal `--yes` is that consent.",
+            "The control plane refuses it where the project cannot sleep, and says why."
+        ]
     },
 
     "sleep off": {

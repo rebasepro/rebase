@@ -101,7 +101,10 @@ async function answered(run: () => unknown, absent: () => Response, present: (va
         // The error's own code when it carries one, as the server's envelope
         // would: a command that branches on a code needs to see it.
         const code = error instanceof Error && "code" in error && typeof error.code === "string" ? error.code : "TEST_REFUSAL";
-        return json({ error: { message, code } }, status);
+        // And its `details` (a refusal's field-level violations), for the
+        // same reason: the envelope carries them, and a command may read them.
+        const details = error instanceof Error && "details" in error && typeof error.details === "object" && error.details !== null ? error.details : undefined;
+        return json({ error: { message, code, ...(details ? { details } : {}) } }, status);
     }
 }
 

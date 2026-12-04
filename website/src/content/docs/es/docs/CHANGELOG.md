@@ -66,6 +66,7 @@ La traducción está pendiente. El contenido siguiente está en inglés.
 
 ### Fixed
 
+- **`cora cloud sleep on` can turn sleep on for a project with scheduled jobs.** The control plane turns sleep on for such a project only with its owner's consent that jobs and background workers stop while it sleeps, and the CLI had no way to give it: it printed "Confirm that to turn sleep on" and stopped. It now asks, and sends the same change again with the consent; off a terminal `--yes` is that consent, as for a database restart in `compute set`. Any other refusal is still printed as it came.
 - **The CPU burst cap in Falkenstein and Helsinki is 1.6 vCPU, not 1.7.** `compute set --help`, the Cloud docs and the pricing page said an app's CPU may burst "at most 1.7 vCPU". The limit a project actually runs with is half of the machine it lands on, 1.6 vCPU; the texts now say so. Nothing about a running project changes.
 - **The channel bus keeps a frame sent in parts in order** against a later frame from the same instance, and no longer hands out a retained message twice.
 

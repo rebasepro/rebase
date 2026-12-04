@@ -8,14 +8,19 @@
  *
  * The setting is two columns of the project row, written through the data API
  * like every other dial: `sleepWhenIdle` and `sleepAfterMinutes` (15, 30, 60 or
- * 240; empty is 30). The control plane refuses to turn it on where a project
- * cannot honestly sleep — no backend, reserved capacity, a customer cluster, a
+ * 240; empty is 30). A project with scheduled jobs or background workers is
+ * turned on only with its owner's consent that they stop while it sleeps: the
+ * control plane refuses the first write, this asks (or takes `--yes`), and the
+ * same change goes again with `sleepWorkAcknowledged: true` — the pattern of
+ * a database restart in `compute set`. The control plane refuses to turn it on
+ * where a project cannot honestly sleep — no backend, reserved capacity, a customer cluster, a
  * database the project brought, a region with no waker — and its sentence is
  * printed as it came. Waking, and the monthly sleep credits, are its `sleep`
  * function (`POST sleep/<project>/wake`, `GET sleep/<project>/credits`).
  */
 import chalk from "chalk";
 import {
+    confirmDestructive,
     displayProjectRef,
     emit,
     fail,
@@ -33,6 +38,28 @@ import {
 import { isRouteNotServed, reportCallError, NOT_SERVED, type Unserved } from "./not-served";
 
 export const SLEEP_ACTIONS = ["status", "on", "off", "wake"] as const;
+
+/** The column that carries the owner's consent that scheduled work stops while the project sleeps. */
+const SLEEP_WORK_FIELD = "sleepWorkAcknowledged";
+
+/** What turning sleep on without that consent is refused with, off a terminal. */
+export const SLEEP_WORK_REFUSAL =
+    "This project has scheduled jobs or background work, and they do not run while it sleeps. Turning sleep on needs your confirmation.";
+
+/**
+ * Whether a refused write is the control plane asking for that consent: a
+ * 400 `invalid_resources` whose violation names the consent's own field.
+ * Every other refusal (no waker in the region, reserved capacity, an old
+ * runtime) is final and printed as it came.
+ */
+export function isSleepWorkUnacknowledged(error: unknown): boolean {
+    if (typeof error !== "object" || error === null) return false;
+    if (!("code" in error) || error.code !== "invalid_resources") return false;
+    const details = "details" in error ? error.details : undefined;
+    const violations = typeof details === "object" && details !== null && "violations" in details ? details.violations : undefined;
+    return Array.isArray(violations)
+        && violations.some((v: unknown) => typeof v === "object" && v !== null && "field" in v && v.field === SLEEP_WORK_FIELD);
+}
 
 export const SLEEP_ON_FLAGS = { "--after": String } as const;
 
@@ -130,7 +157,7 @@ export async function sleepCommand(action: string | undefined, rawArgs: string[]
     const projectId = await requireProject(rawArgs, client);
     const ref = displayProjectRef(rawArgs) || projectId;
 
-    if (action === "on" || action === "off") return setSleep(client, projectId, ref, action === "on", after);
+    if (action === "on" || action === "off") return setSleep(client, projectId, ref, action === "on", after, Boolean(flags["--yes"]));
     if (action === "wake") return wake(client, projectId, ref);
     return status(client, projectId, ref);
 }
@@ -182,7 +209,7 @@ async function status(client: CloudClient, projectId: string, ref: string): Prom
     );
 }
 
-async function setSleep(client: CloudClient, projectId: string, ref: string, on: boolean, after: number | undefined): Promise<void> {
+async function setSleep(client: CloudClient, projectId: string, ref: string, on: boolean, after: number | undefined, yes: boolean): Promise<void> {
     // Read first: a control plane without the columns would take the write
     // and drop the fields, and "Sleep is on" would then be a lie.
     requireSetting(await readProject(client, projectId, ref));
@@ -190,12 +217,33 @@ async function setSleep(client: CloudClient, projectId: string, ref: string, on:
     const patch: Record<string, unknown> = { sleepWhenIdle: on };
     if (after !== undefined) patch.sleepAfterMinutes = after;
     let saved: Record<string, unknown> | undefined;
+    const save = async (data: Record<string, unknown>) =>
+        (await client.data.table("projects").update(projectId, data)) as Record<string, unknown> | undefined;
+    const refused = on ? "Could not turn sleep on" : "Could not turn sleep off";
+    let needsConsent = false;
     try {
-        saved = (await client.data.table("projects").update(projectId, patch)) as Record<string, unknown> | undefined;
+        saved = await save(patch);
     } catch (error: unknown) {
         // Where sleep is not available the control plane says why, in a
-        // sentence written for the owner: printed as it came.
-        reportError(error, on ? "Could not turn sleep on" : "Could not turn sleep off");
+        // sentence written for the owner: printed as it came. One refusal is
+        // a question instead: the project runs scheduled jobs or workers,
+        // which stop while it sleeps, and nothing was saved.
+        if (!on || !isSleepWorkUnacknowledged(error)) reportError(error, refused);
+        needsConsent = true;
+    }
+    if (needsConsent) {
+        // Asked outside the try: a refusal to confirm is its own outcome,
+        // not a failed write. Then the same change, with the consent on it.
+        await confirmDestructive({
+            yes,
+            prompt: `${ref} has scheduled jobs or background work, and they do not run while it sleeps. Turn sleep on anyway?`,
+            refusal: SLEEP_WORK_REFUSAL
+        });
+        try {
+            saved = await save({ ...patch, [SLEEP_WORK_FIELD]: true });
+        } catch (error: unknown) {
+            reportError(error, refused);
+        }
     }
     const setting = sleepSettingOf({ ...patch, ...(saved ?? {}) });
     const minutes = setting?.afterMinutes ?? after ?? DEFAULT_SLEEP_MINUTES;
